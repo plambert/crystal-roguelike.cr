@@ -331,6 +331,11 @@ module Roguelike
       Combat::BASE_ACCURACY + Combat::LEVEL_ACCURACY * (@level - 1)
     end
 
+    # The character's AC before armor, from level.
+    def base_ac : Fixed
+      Combat::BASE_AC + Combat::LEVEL_AC * (@level - 1)
+    end
+
     # What dexterity, *fed* and hunger add to accuracy. *fed* is what food
     # adds, in d20 points.
     private def increased(fed : Int32) : Ratio
@@ -395,9 +400,8 @@ module Roguelike
       gear = worn.map &.[1]
       held = wielded
       gear << held if held && Player.swung?(held)
-      ac = Combat::BASE_AC + Combat::LEVEL_AC * (@level - 1)
 
-      Combat.defense gear, SIZE, ac: ac,
+      Combat.defense gear, SIZE, ac: base_ac,
         dodges: [Combat.dexterity_dodge(worn_attributes.dexterity)]
     end
 
