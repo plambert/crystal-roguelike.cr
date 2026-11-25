@@ -264,12 +264,15 @@ module Roguelike
             player.pace.spend player.stride
           else
             target = band.first
-            blow = Combat.stand_in rng, player.to_hit, target.armor_class, player.damage
+            blow = Combat.resolve rng, player.offense, target.defense
             target.hurt blow.damage if blow.landed?
+            player.hurt blow.recoil
+            return Result.new false, ticks + 1, (start - player.hit_points).ceil unless player.alive?
+
             band.shift unless target.alive?
             return Result.new true, ticks + 1, (start - player.hit_points).ceil if band.empty?
 
-            player.pace.spend swing
+            player.pace.spend swing + blow.stun
           end
 
           until player.pace.ready?
@@ -293,12 +296,12 @@ module Roguelike
         paired = band.size // 2 * 2
 
         band.each_with_index do |monster, index|
-          bonus = index < paired ? Combat::FLANKING : 0
-          while monster.pace.ready?
-            monster.pace.spend act(monster, player, field, rng, bonus)
+          while monster.pace.ready? && monster.alive?
+            monster.pace.spend act(monster, player, field, rng, index < paired)
             return true unless player.alive?
           end
         end
+        band.reject! { |monster| !monster.alive? }
 
         false
       end
@@ -318,9 +321,10 @@ module Roguelike
       # It follows `Pursuit`. Closer than `Pursuit::NEAREST` it backs away
       # while the room lets it. It shoots from farther than a square. Out of
       # ammunition, or cornered beside the character, it walks in and swings,
-      # adding *flanking* to the blow.
+      # flanking the character when *flanking* says so. A parry of the
+      # character's acts on it.
       def self.act(monster : Monster, player : Player, field : Field, rng : Rng,
-                   flanking : Int32 = 0) : Int32
+                   flanking : Bool = false) : Int32
         weapon = monster.ranged_weapon
         ammunition = monster.ammunition
 
@@ -332,10 +336,9 @@ module Roguelike
           end
 
           if field.distance > 1
-            bonus = monster.to_shoot weapon, ammunition
-            damage = Combat.shot weapon, ammunition
+            offense = monster.shot weapon, ammunition
             monster.draw_shot 0
-            blow = Combat.stand_in rng, bonus, player.armor_class, damage, Reach::Missile
+            blow = Combat.resolve rng, offense, player.defense
             player.hurt blow.damage if blow.landed?
             return Costs.loose weapon
           end
@@ -346,9 +349,11 @@ module Roguelike
           return monster.stride
         end
 
-        blow = Combat.stand_in rng, monster.to_hit + flanking, player.armor_class, monster.damage
+        blow = Combat.resolve rng, monster.offense(flanking), player.defense,
+          attacker_dr: monster.defense.dr
         player.hurt blow.damage if blow.landed?
-        monster.swing
+        monster.hurt blow.recoil
+        monster.swing + blow.stun
       end
 
       # :ditto: One creature of *kind*.

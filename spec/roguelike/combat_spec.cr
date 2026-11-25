@@ -102,48 +102,76 @@ Spectator.describe Roguelike::Combat do
   end
 
   describe "what a creature brings to a fight" do
-    it "adds a monster's dexterity to its swing" do
-      goblin = Monster.new Species::Goblin, 0, 0, "band"
+    alias Chance = Roguelike::Chance
+    alias Ratio = Roguelike::Ratio
 
-      expect(goblin.to_hit).to eq Roguelike::Attributes.modifier(13)
+    it "gives a monster its kind's accuracy, with dexterity as increased accuracy" do
+      goblin = Monster.new Roguelike::Kind::GoblinShaman, 0, 0, "band"
+      facts = Roguelike::Kind::GoblinShaman.facts
+
+      expect(goblin.offense.accuracy).to eq Combat.accuracy(facts.accuracy, Ratio.new(300))
     end
 
-    it "adds a monster's hide and dexterity to its armor class" do
-      fighter = Monster.new Species::Goblin, 0, 0, "band"
-      fighter.outfit [Roguelike::Item.new(Roguelike::ItemKind::ChainMail, size: Roguelike::Size::Small)]
-
-      expect(Monster.new(Species::Goblin, 0, 0, "band").armor_class).to eq 0
-      expect(fighter.armor_class).to eq 3
-      expect(Monster.new(Species::Orc, 0, 0, "band").armor_class).to eq 4
-    end
-
-    # A slime is slow enough that its dexterity takes more off than its hide
-    # puts on. Armor class stops at zero rather than going below it.
-    it "never gives a monster an armor class below zero" do
-      expect(Monster.new(Species::Slime, 0, 0, "band").armor_class).to eq 0
-    end
-
-    it "adds a monster's strength to its damage" do
+    it "adds a wielded weapon's aim to a monster's accuracy and takes its dice" do
       orc = Monster.new Species::Orc, 0, 0, "band"
+      bare = orc.offense
+      orc.outfit [Item.new(Kind::ShortSword, 2)]
 
-      expect(orc.damage).to eq Species::Orc.damage.with_bonus(2)
+      expect(orc.offense.accuracy).to eq Combat.accuracy(Species::Orc.facts.accuracy + Fixed.whole(2), Ratio::ZERO)
+      expect(orc.offense.damage).to eq Combat::Bridge.span(Dice.new(1, 6, 4))
+      expect(bare.damage).to eq Species::Orc.facts.attack
     end
 
-    it "adds the character's dexterity to their swing" do
-      player = Player.new "floor", 0, 0,
-        Roguelike::Attributes.new(dexterity: 16)
+    it "adds worn armor to a monster's AC and stacks its dodge" do
+      fighter = Monster.new Species::Goblin, 0, 0, "band"
+      fighter.outfit [Item.new(Kind::LeatherArmor, size: Roguelike::Size::Small)]
+      facts = Species::Goblin.facts
 
-      expect(player.to_hit).to eq 3
+      expect(fighter.defense.ac).to eq facts.ac + Fixed.whole(2)
+      expect(fighter.defense.dodge).to eq Chance.stack([facts.dodge, Chance.new(300), Chance.new(500)])
     end
 
-    it "adds the wielded weapon's enchantment and condition" do
+    it "lets a shield parry, stun and deflect for a monster" do
+      orc = Monster.new Species::Orc, 0, 0, "band"
+      orc.outfit [Item.new(Kind::Shield)]
+      defense = orc.defense
+
+      expect(defense.parry).to eq Chance.new(1_200)
+      expect(defense.deflect).to eq Chance.new(1_000)
+      expect(defense.parry_effects.map &.stun).to eq [Roguelike::Costs::TURN]
+    end
+
+    it "gives a kind's own DR and parry" do
+      skeleton = Monster.new Roguelike::Kind::Skeleton, 0, 0, "band"
+
+      expect(skeleton.defense.dr).to eq Fixed.whole(1)
+      expect(skeleton.defense.parry).to eq Chance.new(800)
+    end
+
+    it "gives the character accuracy from level, with dexterity as increased accuracy" do
+      player = Player.new "floor", 0, 0, Roguelike::Attributes.new(dexterity: 16), level: 3
+
+      expect(player.offense.accuracy).to eq Combat.accuracy(Fixed.whole(12), Ratio.new(1_800))
+    end
+
+    it "adds the wielded weapon's enchantment and condition to the character's accuracy" do
       player = Player.new "floor", 0, 0
       sword = Item.new Kind::ShortSword, enchantment: 2,
         condition: Roguelike::Condition::Damaged
       letter = player.inventory.add sword
       player.equipment.put Slot::Melee, letter if letter
 
-      expect(player.to_hit).to eq 1
+      expect(player.offense.accuracy).to eq Fixed.whole(11)
+      expect(player.offense.crit).to eq Chance.new(450)
+    end
+
+    it "gives the character AC from level and armor, and dodge from dexterity" do
+      player = Player.new "floor", 0, 0, Roguelike::Attributes.new(dexterity: 13), level: 2
+      letter = player.inventory.add Item.new(Kind::ChainMail)
+      player.equipment.put Slot::Body, letter if letter
+
+      expect(player.defense.ac).to eq Fixed.new(600 + 60 + 400)
+      expect(player.defense.dodge).to eq Chance.new(300)
     end
   end
 
@@ -176,10 +204,8 @@ Spectator.describe Roguelike::Combat do
 
         creature = Monster.new combatant(index), 1, 0, "band"
 
-        forward = Combat.stand_in rng, player.to_hit, creature.armor_class,
-          player.damage
-        back = Combat.stand_in rng, creature.to_hit, player.armor_class,
-          creature.damage
+        forward = Combat.resolve rng, player.offense, creature.defense
+        back = Combat.resolve rng, creature.offense, player.defense
 
         lines << ("%3d %-14s  you %s  it %s" % [
           index, creature.label, written(forward), written(back),
@@ -210,49 +236,34 @@ Spectator.describe Roguelike::Combat do
     end
   end
 
-  describe Combat::StandIn do
-    # The chance to land under the stand-in, in basis points, in closed form.
-    def landed(bonus : Int32, against : Int32) : Int64
-      offense = Combat::StandIn.offense bonus, against, Dice.new(1, 6)
-      hit = Combat.hit_chance(offense.accuracy, Combat::StandIn::AC).value.to_i64
-      lucky = offense.lucky.value.to_i64
-
-      (hit * 10_000 + lucky * (10_000 - hit) + 5_000) // 10_000
-    end
-
-    it "lands as often as the d20 for every bonus and armor class" do
-      (-6..8).each do |bonus|
-        (0..25).each do |against|
-          d20 = (Combat.hit_chance(bonus, against) * 10_000).round.to_i64
-          expect(landed bonus, against).to be_within(1).of(d20)
-        end
-      end
-    end
-
+  describe Combat::Bridge do
     it "keeps the range of dice that never roll below one" do
-      span = Combat::StandIn.span Dice.new(2, 6, 1)
+      span = Combat::Bridge.span Dice.new(2, 6, 1)
 
       expect(span.low).to eq Fixed.whole(3)
       expect(span.high).to eq Fixed.whole(13)
       expect(span.spread).to eq Roguelike::Spread::Centered
-      expect(Combat::StandIn.span(Dice.new(1, 8)).spread).to eq Roguelike::Spread::Even
+      expect(Combat::Bridge.span(Dice.new(1, 8)).spread).to eq Roguelike::Spread::Even
     end
 
     it "keeps the mean of dice that can roll below one" do
       {Dice.new(1, 4, -2), Dice.new(1, 2, -1), Dice.new(1, 3, -1), Dice.new(2, 4, -4)}.each do |dice|
-        mean = Combat::StandIn.span(dice).mean.value / Fixed::SCALE
-
-        expect(mean).to be_within(0.01).of(Combat.mean_damage(dice))
+        expect(Combat::Bridge.span(dice).mean.value).to be_within(1).of(Combat::Bridge.mean(dice).value)
       end
     end
 
-    it "lands one attack in twenty when only the top face would" do
-      rng = Rng.new 20261124_u64
-      landed = (1..20_000).count do |index|
-        Combat.stand_in(rng.derive("combat", index), 0, 40, Dice.new(1, 6)).landed?
-      end
+    it "counts a total below one as one" do
+      expect(Combat::Bridge.mean Dice.new(1, 2, -1)).to eq Fixed.whole(1)
+      expect(Combat::Bridge.mean Dice.new(2, 6, 1)).to eq Fixed.whole(8)
+    end
 
-      expect(landed).to be_within(150).of(1_000)
+    it "carries an item's aim and armor at one point to 1.0" do
+      sword = Item.new Kind::ShortSword, 2
+      mail = Item.new Kind::ChainMail, 1
+
+      expect(Combat::Bridge.to_hit sword).to eq Fixed.whole(2)
+      expect(Combat::Bridge.ac mail, Roguelike::Size::Medium).to eq Fixed.whole(5)
+      expect(Combat::Bridge.increased 2).to eq Combat::FLANKING
     end
   end
 end

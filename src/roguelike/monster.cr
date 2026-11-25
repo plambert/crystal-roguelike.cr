@@ -443,14 +443,13 @@ module Roguelike
 
     # What it hits for, in every 100 energy, holding *weapon* in its hand.
     #
-    # `nil` is its own attack. The strength modifier is in it, so a quick
-    # weapon gains more from strength than a slow one.
-    def offense(weapon : Item?) : Float64
-      dice = weapon ? weapon.damage : kind.damage
+    # `nil` is its own attack. The strength modifier is in a weapon's, so a
+    # quick weapon gains more from strength than a slow one.
+    def blow_rate(weapon : Item?) : Fixed
       cost = weapon ? Costs.swing(weapon) : kind.swing
-      strength = @attributes.modifier Attributes::Which::Strength
+      mean = weapon ? Combat::Bridge.mean(armed(weapon)) : kind.attack.mean
 
-      dice.with_bonus(strength).average * Costs::TURN / cost
+      Fixed.new FixedPoint.divide(mean.value.to_i64 * Costs::TURN, cost.to_i64).to_i32
     end
 
     # Whether *item* is better than what it holds in the slot *item* goes in.
@@ -473,7 +472,7 @@ module Roguelike
       when .armor?
         held.nil? || item.armor(kind.size) > held.armor(kind.size)
       when .melee?
-        Player.swung?(item) && offense(item) > offense(wielded)
+        Player.swung?(item) && blow_rate(item) > blow_rate(wielded)
       when .ranged_weapon?, .ammunition?
         shoots_with? item, held
       else
@@ -491,35 +490,75 @@ module Roguelike
       item.kind.ranged_weapon == shoots && (held.nil? || held.stacks_with?(item))
     end
 
-    # What this creature adds to a swing.
-    #
-    # Its dexterity modifier, plus what its weapon adds. `Player#to_hit` has
-    # the same shape.
-    def to_hit : Int32
-      bonus = @attributes.modifier Attributes::Which::Dexterity
-      weapon = wielded
-
-      weapon ? bonus + weapon.aim : bonus
+    # The weapon it swings. `nil` for its own attack.
+    private def swung : Item?
+      wielded.try { |item| item if Player.swung? item }
     end
 
-    # How much an attack on this creature is reduced by.
-    #
-    # Its kind's hide, plus the armor it wears, plus the dexterity modifier,
-    # never below zero.
-    def armor_class : Int32
-      hide = kind.armor + worn.sum(&.armor(kind.size)) +
-             @attributes.modifier(Attributes::Which::Dexterity)
-
-      Math.max hide, 0
+    # What *weapon* hits for in its hand, its strength modifier included.
+    private def armed(weapon : Item) : Dice
+      weapon.damage.with_bonus @attributes.modifier(Attributes::Which::Strength)
     end
 
-    # What this creature hits for.
+    # What its blow hits for, as the events file writes it. A weapon's dice,
+    # or its kind's own span.
+    def roll : String
+      weapon = swung
+      weapon ? armed(weapon).to_s : kind.attack.to_s
+    end
+
+    # What its dexterity and *flanking* add to its accuracy.
+    private def increased(flanking : Bool) : Ratio
+      found = Combat.dexterity_accuracy @attributes.dexterity
+      flanking ? found + Combat::FLANKING : found
+    end
+
+    # One of its blows. *flanking* says a bandmate stands across the target.
     #
-    # The dice of the weapon in its hand, or its kind's own when it holds
-    # none, plus the strength modifier.
-    def damage : Dice
-      dice = wielded.try(&.damage) || kind.damage
-      dice.with_bonus @attributes.modifier(Attributes::Which::Strength)
+    # Its kind's accuracy plus the weapon's to-hit, and the weapon's span or
+    # its kind's own. The weapon's crit lines add to its kind's.
+    def offense(flanking : Bool = false) : Offense
+      weapon = swung
+      damage = weapon ? Combat::Bridge.span(armed(weapon)) : kind.attack
+      attack weapon, Combat::Bridge.to_hit(weapon), increased(flanking), damage, Reach::Melee
+    end
+
+    # One shot from *weapon* with *ammunition*.
+    def shot(weapon : Item, ammunition : Item) : Offense
+      flat = Combat::Bridge.to_hit(weapon) + Combat::Bridge.to_hit(ammunition)
+      attack weapon, flat, increased(false),
+        Combat::Bridge.span(Combat.shot(weapon, ammunition)), Reach::Missile
+    end
+
+    # An attack with *item*'s lines on top of its kind's.
+    private def attack(item : Item?, flat : Fixed, increased : Ratio, damage : Span,
+                       reach : Reach) : Offense
+      facts = kind.facts
+      crits = [facts.crit]
+      multiplier = facts.crit_multiplier
+      penetrations = [facts.penetration]
+      if item
+        crits << item.kind.crit
+        multiplier += item.kind.crit_multiplier
+        penetrations << item.kind.penetration
+      end
+
+      Combat.offense facts.accuracy + flat, increased, damage, crits: crits,
+        multiplier: multiplier, lucky: {facts.lucky}, penetrations: penetrations, reach: reach
+    end
+
+    # What it brings against an attack.
+    #
+    # Its kind's own numbers, with its dexterity's dodge, and every piece it
+    # wears and the weapon in its hand stacked on them.
+    def defense : Defense
+      facts = kind.facts
+      gear = worn
+      swung.try { |weapon| gear << weapon }
+
+      Combat.defense gear, kind.size, ac: facts.ac, dr: facts.dr,
+        dodges: [facts.dodge, Combat.dexterity_dodge(@attributes.dexterity)],
+        parries: [facts.parry], effects: facts.parry_effects, deflects: [facts.deflect]
     end
 
     # What one of its blows costs, in energy.
@@ -560,13 +599,6 @@ module Roguelike
       return 0 unless ammunition
 
       ranged_weapon.try(&.kind.reach) || 0
-    end
-
-    # What it adds to a shot from *weapon* with *ammunition*.
-    #
-    # The same sum `Player#to_shoot` makes, from this creature's dexterity.
-    def to_shoot(weapon : Item, ammunition : Item) : Int32
-      Combat.aim @attributes.modifier(Attributes::Which::Dexterity), weapon, ammunition
     end
 
     # Takes one piece of its ammunition out of the stack. *id* numbers the

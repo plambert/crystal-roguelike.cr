@@ -87,8 +87,8 @@ module Roguelike
     # The least damage a landed swing does.
     LEAST = 1
 
-    # What an attacker adds to its swing when the target is flanked.
-    FLANKING = 2
+    # What flanking adds to an attacker's increased accuracy.
+    FLANKING = Ratio.new 2_500
 
     # The square across *target* from *attacker*.
     #
@@ -108,12 +108,6 @@ module Roguelike
     def self.flanks?(attacker : {Int32, Int32}, target : {Int32, Int32},
                      & : {Int32, Int32} -> Bool) : Bool
       yield opposite(attacker, target)
-    end
-
-    # What *attacker* adds to a swing at *target* for flanking it.
-    def self.flanking(attacker : {Int32, Int32}, target : {Int32, Int32},
-                      & : {Int32, Int32} -> Bool) : Int32
-      flanks?(attacker, target) { |spot| yield spot } ? FLANKING : 0
     end
 
     # Whether a face of *roll* plus *bonus* lands on armor class *against*.
@@ -144,43 +138,6 @@ module Roguelike
     # A blow at a door rolls this alone. A door does not dodge.
     def self.damage(rng : Rng, damage : Dice) : Int32
       Math.max damage.roll(rng), LEAST
-    end
-
-    # The armor class a damage rate is worked out against when there is no
-    # creature to read one from. A goblin in small leather armor.
-    REFERENCE = 2
-
-    # The chance that a swing adding *bonus* lands on armor class *against*,
-    # from 0 to 1. It counts the faces `#lands?` lets through.
-    def self.hit_chance(bonus : Int32, against : Int32) : Float64
-      (1..SIDES).count { |roll| lands? roll, bonus, against } / SIDES
-    end
-
-    # What a blow of *dice* takes off when it lands, on average.
-    #
-    # Every total is counted, with `LEAST` for any below it, so a 1d2-1 fist
-    # averages one and not a half.
-    def self.mean_damage(dice : Dice) : Float64
-      totals = {0 => 1_i64}
-      dice.count.times do
-        rolled = Hash(Int32, Int64).new 0_i64
-        totals.each do |total, ways|
-          (1..dice.sides).each { |face| rolled[total + face] += ways }
-        end
-        totals = rolled
-      end
-
-      ways = totals.values.sum
-      totals.sum { |total, count| Math.max(total + dice.bonus, LEAST) * count } / ways
-    end
-
-    # What an attacker does in one turn of the world: the chance to land,
-    # times what a landed blow takes off, times the blows a turn gives.
-    #
-    # *cost* is what one blow costs in energy, with the armor in it. This is
-    # what the game shows as "dps".
-    def self.per_turn(bonus : Int32, against : Int32, dice : Dice, cost : Int32) : Float64
-      hit_chance(bonus, against) * mean_damage(dice) * Costs::TURN / cost
     end
 
     # What a shooter adds to a shot from *weapon* with *ammunition*.
@@ -285,47 +242,182 @@ module Roguelike
         offense.crit, raw, damage, [] of Riposte
     end
 
-    # One attack with today's numbers, `#swing`'s *bonus*, *against* and
-    # *damage*, rolled on the new rules. See `StandIn`.
-    def self.stand_in(rng : Rng, bonus : Int32, against : Int32, damage : Dice,
-                      reach : Reach = Reach::Melee) : Strike
-      resolve rng, StandIn.offense(bonus, against, damage, reach), StandIn.defense
+    # The character's accuracy at level 1, before gear.
+    BASE_ACCURACY = Fixed.whole 10
+
+    # What each level after the first adds to the character's accuracy.
+    LEVEL_ACCURACY = Fixed.whole 1
+
+    # The character's AC at level 1, before armor.
+    BASE_AC = Fixed.whole 6
+
+    # What each level after the first adds to the character's AC.
+    LEVEL_AC = Fixed.new 60
+
+    # Increased accuracy for each point of dexterity over `Attributes::AVERAGE`.
+    # It is negative below.
+    DEXTERITY_ACCURACY = 300
+
+    # Dodge for each point of dexterity over `Attributes::AVERAGE`.
+    DEXTERITY_DODGE = 100
+
+    # The character's own crit chance.
+    CHARACTER_CRIT = Chance.new 300
+
+    # A kind's crit chance unless it says otherwise.
+    MONSTER_CRIT = Chance.new 200
+
+    # The crit multiplier before weapons.
+    CRIT_MULTIPLIER = Ratio.new 15_000
+
+    # The highest crit chance sources add up to.
+    CRIT_CAP = Chance.new 7_500
+
+    # Every attacker's lucky chance unless its kind says otherwise.
+    LUCKY = Chance.new 100
+
+    # The highest lucky chance sources add up to.
+    LUCKY_CAP = Chance.new 2_500
+
+    # What dexterity adds to increased accuracy.
+    def self.dexterity_accuracy(dexterity : Int32) : Ratio
+      Ratio.new DEXTERITY_ACCURACY * (dexterity - Attributes::AVERAGE)
     end
 
-    # Today's d20 numbers carried onto `Offense` and `Defense`, until kinds
-    # and items have stats of their own.
+    # What dexterity adds to dodge. Nothing at or below average.
+    def self.dexterity_dodge(dexterity : Int32) : Chance
+      Chance.clamped DEXTERITY_DODGE * (dexterity - Attributes::AVERAGE)
+    end
+
+    # An attack from its sources.
     #
-    # The chance to land and the mean damage of every attack match the d20
-    # swing. The lucky roll stands in for the natural 20, which is one face
-    # in twenty. Every defender has the same AC. The attacker's accuracy is
-    # set from the faces that land against the defender's armor class, so
-    # the hit curve passes the share of the other nineteen faces that land.
-    # Nothing dodges, parries, deflects, crits or soaks.
-    module StandIn
-      # The AC every defender has. It is large, so the accuracy floor of 1.0
-      # hits it on one basis point.
-      AC = Fixed.whole 10_000
+    # *flat* and *increased* make the accuracy. Crit and lucky sources add
+    # up to their caps, and penetration sources stack.
+    def self.offense(flat : Fixed, increased : Ratio, damage : Span, *,
+                     crits : Enumerable(Chance), multiplier : Ratio,
+                     lucky : Enumerable(Chance) = {LUCKY},
+                     penetrations : Enumerable(Chance) = [] of Chance,
+                     reach : Reach = Reach::Melee) : Offense
+      Offense.new accuracy(flat, increased), damage,
+        crit: Chance.sum(crits, CRIT_CAP), crit_multiplier: multiplier,
+        lucky: Chance.sum(lucky, LUCKY_CAP), penetration: Chance.stack(penetrations),
+        reach: reach
+    end
 
-      # The natural 20.
-      LUCKY = Chance.new Chance::SCALE // SIDES
-
-      # The attack of a d20 swing with *bonus* on armor class *against*,
-      # hitting for *damage*.
-      def self.offense(bonus : Int32, against : Int32, damage : Dice,
-                       reach : Reach = Reach::Melee) : Offense
-        Offense.new accuracy(bonus, against), span(damage), lucky: LUCKY, reach: reach
+    # A defense from a defender's own numbers and its *gear*.
+    #
+    # *gear* is what it wears and the weapon in its hand. AC is the sum of
+    # *ac* and every worn piece's. Dodge, parry and deflect stack each
+    # source. Parry effects are the defender's own, then each piece's, in
+    # the order *gear* holds them.
+    def self.defense(gear : Enumerable(Item), size : Size, *, ac : Fixed,
+                     dr : Fixed = Fixed::ZERO, dodges : Array(Chance) = [] of Chance,
+                     parries : Array(Chance) = [] of Chance,
+                     effects : Array(ParryEffect) = [] of ParryEffect,
+                     deflects : Array(Chance) = [] of Chance) : Defense
+      effects = effects.dup
+      gear.each do |item|
+        ac += Bridge.ac item, size
+        dodges += [item.kind.dodge]
+        parries += [item.kind.parry]
+        effects.concat item.kind.parry_effects
+        deflects += [item.kind.deflect]
       end
 
-      # What every defender brings.
-      def self.defense : Defense
-        Defense.new ac: AC
+      Defense.new ac: ac, dr: dr, dodge: Chance.stack(dodges),
+        parry: Chance.stack(parries), parry_effects: effects,
+        deflect: Chance.stack(deflects)
+    end
+
+    # The chance that *offense* lands on *defense*, lucky hits included.
+    #
+    # `q = hit × (1 − dodge) × (1 − guard)`, and a failure turns lucky, so
+    # `land = q + lucky × (1 − q)`.
+    def self.land_chance(offense : Offense, defense : Defense) : Chance
+      hit = hit_chance(offense.accuracy, defense.ac).value.to_i64
+      scale = Chance::SCALE.to_i64
+      kept = FixedPoint.divide hit * defense.dodge.complement.value, scale
+      kept = FixedPoint.divide kept * guard_chance(offense.reach, defense).complement.value, scale
+      lucky = Chance.clamped(offense.lucky.value.to_i64 + defense.lucky_shift).value
+      Chance.new (kept + FixedPoint.divide((scale - kept) * lucky, scale)).to_i32
+    end
+
+    # What one attack of *offense* takes off *defense*, on average.
+    #
+    # The chance to land times the mean blow, with crits and DR. DR is
+    # worked out on the mean blow, so the figure is exact without DR and
+    # close with it.
+    def self.mean_damage(offense : Offense, defense : Defense) : Fixed
+      blow = offense.damage.mean
+      big = blow * Ratio.new(Math.max(offense.crit_multiplier.value, 0))
+      left = FixedPoint.divide defense.dr.clamp_positive.value.to_i64 *
+                               offense.penetration.complement.value, Chance::SCALE.to_i64
+      crit = offense.crit.value.to_i64
+      each = FixedPoint.divide through(blow, left) * (Chance::SCALE - crit) +
+                               through(big, left) * crit, Chance::SCALE.to_i64
+
+      land = land_chance(offense, defense).value.to_i64
+      Fixed.new FixedPoint.divide(each * land, Chance::SCALE.to_i64).to_i32
+    end
+
+    # What *offense* does to *defense* in one turn of the world, when one
+    # attack costs *cost* energy. This is what the game shows as "dps".
+    def self.per_turn(offense : Offense, defense : Defense, cost : Int32) : Fixed
+      each = mean_damage(offense, defense).value.to_i64
+      Fixed.new FixedPoint.divide(each * Costs::TURN, cost.to_i64).to_i32
+    end
+
+    # The mean of what a blow of *blow* leaves after a soak rolled evenly
+    # from `left / 2` to `3 × left / 2`, never below `SOAK_FLOOR` of the
+    # blow. In hundredths.
+    private def self.through(blow : Fixed, left : Int64) : Int64
+      x = blow.clamp_positive.value.to_i64
+      floor = FixedPoint.divide x * SOAK_FLOOR.value, Ratio::SCALE.to_i64
+      return x if left.zero?
+
+      low = FixedPoint.divide left, 2_i64
+      high = FixedPoint.divide left * 3, 2_i64
+      turn = x - floor
+      return x - left if turn >= high
+      return floor if turn <= low
+
+      # The soak runs evenly over `low..high`. Below `turn` the blow loses
+      # the soak, and above it the floor stands.
+      lost = (x - low) * (x - low) - floor * floor
+      FixedPoint.divide lost + floor * (high - turn) * 2, (high - low) * 2
+    end
+
+    # The defense a damage rate is worked out against when there is no
+    # creature to read one from. A goblin warrior in small leather armor.
+    REFERENCE = Monster.new(Kind::GoblinSkirmisher, 0, 0, "reference").tap do |goblin|
+      goblin.outfit [Item.new(ItemKind::LeatherArmor, size: Size::Small)]
+    end.defense
+
+    # Today's item numbers carried onto `Offense` and `Defense`, until
+    # items have stats of their own.
+    #
+    # An item's aim is its to-hit, one point to 1.0. A piece of armor's
+    # rating is its AC, one point to 1.0. A weapon's dice become a span with
+    # the same mean. A bonus that used to add to the d20 adds `STEP` of
+    # increased accuracy for each point.
+    module Bridge
+      # What one point of a d20 bonus is worth as increased accuracy.
+      # Flanking was 2 points and is 25%.
+      STEP = 1_250
+
+      # What *item* adds to accuracy. Nothing for no item.
+      def self.to_hit(item : Item?) : Fixed
+        item ? Fixed.whole(item.aim) : Fixed::ZERO
       end
 
-      # The accuracy that hits `AC` as often as the faces from 2 to 19 that
-      # land, out of those eighteen, `AC × (faces − 1) / (20 − faces)`.
-      def self.accuracy(bonus : Int32, against : Int32) : Fixed
-        faces = (1..SIDES).count { |roll| Combat.lands? roll, bonus, against }
-        Fixed.new FixedPoint.divide(AC.value.to_i64 * (faces - 1), (SIDES - faces).to_i64).to_i32
+      # What *item* adds to the AC of a wearer of size *size*.
+      def self.ac(item : Item, size : Size) : Fixed
+        Fixed.whole item.armor(size)
+      end
+
+      # *points* of d20 bonus as increased accuracy.
+      def self.increased(points : Int32) : Ratio
+        Ratio.new STEP * points
       end
 
       # A span with the mean of *dice*, `LEAST` included.

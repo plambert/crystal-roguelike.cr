@@ -53,17 +53,17 @@ Spectator.describe "how a run starts and ends" do
     Playing.open game, WINDOW[0], WINDOW[1], title: title, store: store
   end
 
-  # How many swings a spec takes before it gives up waiting for one to land.
+  # How many turns a spec waits for the orc's blow to land.
   SWINGS = 200
 
-  # A run where the orc killed the character.
+  # A run where the orc killed the character, who waited beside it.
   def died : Playing::Run
     run = playing hit_points: hp(1)
 
     SWINGS.times do
       break if run.game.over?
 
-      run.press "k"
+      run.press "."
     end
 
     run

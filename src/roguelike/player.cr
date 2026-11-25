@@ -229,9 +229,9 @@ module Roguelike
     end
 
     # What the character does in melee in one turn of the world against
-    # armor class *against*, holding *held*. See `Combat.per_turn`.
-    def per_turn(against : Int32, held : Item? = wielded) : Float64
-      Combat.per_turn to_hit(held), against, damage(held), swing(held)
+    # *against*, holding *held*. See `Combat.per_turn`.
+    def per_turn(against : Defense, held : Item? = wielded) : Fixed
+      Combat.per_turn offense(held), against, swing(held)
     end
 
     # Whether what is under *letter* is readied in any slot.
@@ -324,6 +324,81 @@ module Roguelike
     # strength does not aim one.
     def to_zap : Int32
       worn_attributes.modifier(Attributes::Which::Dexterity) - @sustenance.to_hit_penalty
+    end
+
+    # The character's accuracy before what is in hand, from level.
+    def base_accuracy : Fixed
+      Combat::BASE_ACCURACY + Combat::LEVEL_ACCURACY * (@level - 1)
+    end
+
+    # What dexterity, *fed* and hunger add to accuracy. *fed* is what food
+    # adds, in d20 points.
+    private def increased(fed : Int32) : Ratio
+      Combat.dexterity_accuracy(worn_attributes.dexterity) +
+        Combat::Bridge.increased(fed - @sustenance.to_hit_penalty)
+    end
+
+    # A melee blow with *held*. *flanking* says an ally stands across the
+    # target.
+    #
+    # The damage is `#damage` as a span. A weapon's to-hit is its aim. Bare
+    # hands, or a thing with no dice of its own, add no to-hit and no lines.
+    def offense(held : Item? = wielded, flanking : Bool = false) : Offense
+      weapon = held if held && Player.swung?(held)
+      found = increased fed_melee
+      found += Combat::FLANKING if flanking
+
+      attack weapon, Combat::Bridge.to_hit(weapon), found,
+        Combat::Bridge.span(damage(held)), Reach::Melee
+    end
+
+    # A shot from *weapon* with *ammunition*.
+    def shot(weapon : Item, ammunition : Item) : Offense
+      flat = Combat::Bridge.to_hit(weapon) + Combat::Bridge.to_hit(ammunition)
+      attack weapon, flat, increased(fed_aim),
+        Combat::Bridge.span(shot_damage(weapon, ammunition)), Reach::Missile
+    end
+
+    # A throw of *item*.
+    def throw(item : Item) : Offense
+      attack item, Combat::Bridge.to_hit(item), increased(fed_aim),
+        Combat::Bridge.span(throw_damage(item)), Reach::Missile
+    end
+
+    # A bolt from a wand that hits for *power*. *aim* is what a weakness
+    # adds, in d20 points.
+    def zap(power : Dice, aim : Int32 = 0) : Offense
+      attack nil, Fixed::ZERO, increased(aim), Combat::Bridge.span(power), Reach::Bolt
+    end
+
+    # An attack with *item*'s lines on top of the character's own.
+    private def attack(item : Item?, flat : Fixed, increased : Ratio, damage : Span,
+                       reach : Reach) : Offense
+      crits = [Combat::CHARACTER_CRIT]
+      multiplier = Combat::CRIT_MULTIPLIER
+      penetrations = [] of Chance
+      if item
+        crits << item.kind.crit
+        multiplier += item.kind.crit_multiplier
+        penetrations << item.kind.penetration
+      end
+
+      Combat.offense base_accuracy + flat, increased, damage, crits: crits,
+        multiplier: multiplier, penetrations: penetrations, reach: reach
+    end
+
+    # What the character brings against an attack.
+    #
+    # AC from level and every piece worn. Dodge from dexterity and the
+    # pieces. Parry from the pieces and the weapon in hand.
+    def defense : Defense
+      gear = worn.map &.[1]
+      held = wielded
+      gear << held if held && Player.swung?(held)
+      ac = Combat::BASE_AC + Combat::LEVEL_AC * (@level - 1)
+
+      Combat.defense gear, SIZE, ac: ac,
+        dodges: [Combat.dexterity_dodge(worn_attributes.dexterity)]
     end
 
     # Adds *amount* gold pieces. Answers the new total.

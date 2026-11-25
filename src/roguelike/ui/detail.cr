@@ -214,20 +214,20 @@ module Roguelike::Ui
     end
 
     # A damage rate written the way the game writes it, to two places.
-    def self.dps(rate : Float64) : String
-      "%.2f" % rate
+    def self.dps(rate : Fixed) : String
+      value = rate.clamp_positive.value
+      "#{value // Fixed::SCALE}.#{(value % Fixed::SCALE).to_s.rjust(2, '0')}"
     end
 
-    # The armor class a damage rate is worked out against, and what to call
-    # it.
+    # The defense a damage rate is worked out against, and what to call it.
     #
     # The creature being fought, while the bar for it shows. Otherwise
     # `Combat::REFERENCE`.
-    def self.target(game : Game) : {Int32, String}
+    def self.target(game : Game) : {Defense, String}
       creature = game.fought
-      return {Combat::REFERENCE, "AC #{Combat::REFERENCE}"} unless creature
+      return {Combat::REFERENCE, "AC #{Combat::REFERENCE.ac}"} unless creature
 
-      {creature.armor_class, Naming.creature(creature, game.fought_regard)}
+      {creature.defense, Naming.creature(creature, game.fought_regard)}
     end
 
     # How long one use of *item* takes, as a word and as a number.

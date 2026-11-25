@@ -318,7 +318,7 @@ Spectator.describe "golems guarding their posts" do
 
       expect(iron_hits).to be >= 10
       expect(stone_hits).to be <= 8
-      expect(iron.min).to be >= 6
+      expect(iron.sum // iron.size).to be >= 9
       expect(stone.max? || 0).to be <= 8
     end
   end

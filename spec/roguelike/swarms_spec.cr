@@ -87,15 +87,15 @@ Spectator.describe "ants, jellies and flanking" do
       expect(Combat.opposite({6, 4}, {5, 5})).to eq({4, 6})
     end
 
-    it "gives +2 to an attacker with another across the target, and nothing otherwise" do
+    it "flanks for an attacker with another across the target, and not otherwise" do
       target = {5, 5}
 
       Direction.values.each do |direction|
         attacker = direction.from 5, 5
         across = direction.opposite.from 5, 5
 
-        expect(Combat.flanking(attacker, target) { |spot| spot == across }).to eq 2
-        expect(Combat.flanking(attacker, target) { |spot| spot != across }).to eq 0
+        expect(Combat.flanks?(attacker, target) { |spot| spot == across }).to be_true
+        expect(Combat.flanks?(attacker, target) { |spot| spot != across }).to be_false
       end
     end
 
@@ -104,7 +104,7 @@ Spectator.describe "ants, jellies and flanking" do
       pair = [{4, 4}, {6, 6}]
 
       pair.each do |attacker|
-        expect(Combat.flanking(attacker, target) { |spot| pair.includes? spot }).to eq Combat::FLANKING
+        expect(Combat.flanks?(attacker, target) { |spot| pair.includes? spot }).to be_true
       end
     end
   end

@@ -367,12 +367,18 @@ module Roguelike::Debug
       describe game, creature
     end
 
+    # The combat numbers of one side, for `#describe`.
+    def self.fighting(offense : Offense, defense : Defense) : String
+      "accuracy #{offense.accuracy}, damage #{offense.damage}, AC #{defense.ac}, " \
+      "DR #{defense.dr}, dodge #{defense.dodge}, parry #{defense.parry}"
+    end
+
     # Writes what *creature* is.
     private def describe(game : Game, creature : Monster) : Nil
       say "#{creature.label} at #{creature.x},#{creature.y}, " \
           "#{game.floor.awareness(creature).label}"
       say "  #{creature.hit_points}/#{creature.max_hit_points} hit points, " \
-          "armor class #{creature.armor_class}, damage #{creature.damage}"
+          "#{Console.fighting creature.offense, creature.defense}"
       say "  #{creature.attributes}, band #{creature.band}, " \
           "worth #{creature.kind.experience}"
 
@@ -388,7 +394,7 @@ module Roguelike::Debug
 
       say "you at #{player.x},#{player.y} on #{game.floor.id}, turn #{game.turn}"
       say "  #{player.hit_points}/#{player.max_hit_points} hit points, " \
-          "armor class #{player.armor_class}, damage #{player.damage}"
+          "#{Console.fighting player.offense, player.defense}"
       say "  #{player.attributes}, level #{player.level}, " \
           "#{player.experience} experience, #{player.gold} gold"
 

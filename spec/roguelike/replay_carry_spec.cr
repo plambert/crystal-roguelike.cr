@@ -72,7 +72,7 @@ Spectator.describe "a replay log carried across a save" do
     store = Playing.store
 
     recording(where) do
-      game = play fresh, 30, 1_u64
+      game = play fresh, 30, 3_u64
       store.write game
       Log.ended nil
 

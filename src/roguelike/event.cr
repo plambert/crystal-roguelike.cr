@@ -78,6 +78,7 @@ module Roguelike
       "refilled"       => Refilled,
       "rearmed"        => Rearmed,
       "refused"        => Refused,
+      "riposte"        => Riposte,
       "removed"        => Removed,
       "repaired"       => Repaired,
       "resized"        => Resized,
@@ -259,10 +260,36 @@ module Roguelike
       # otherwise, so an ordinary swing writes what it wrote before.
       getter flanking : Bool?
 
+      # True when the target parried the blow. `nil` otherwise.
+      getter parried : Bool?
+
       def initialize(@hit : Bool, @attacker : Int32? = nil,
                      @target : Int32? = nil, @damage : Int32? = nil,
-                     @with : String? = nil, flanking : Bool = false)
+                     @with : String? = nil, flanking : Bool = false,
+                     parried : Bool = false)
         @flanking = true if flanking
+        @parried = true if parried
+      end
+    end
+
+    # What a parry did to the attacker whose blow it turned.
+    #
+    # *by* parried and *target* took the effect, each `nil` for the
+    # character. *with* is what parried, such as "shield". *damage* is what
+    # the attacker took, `nil` for none. *stun* is true when the attacker
+    # lost a turn.
+    class Riposte < Event
+      getter kind : String = "riposte"
+
+      getter by : Int32?
+      getter target : Int32?
+      getter with : String
+      getter damage : Int32?
+      getter stun : Bool?
+
+      def initialize(@with : String, @by : Int32? = nil, @target : Int32? = nil,
+                     @damage : Int32? = nil, stun : Bool = false)
+        @stun = true if stun
       end
     end
 

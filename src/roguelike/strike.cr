@@ -20,7 +20,9 @@ module Roguelike
     # Energy the attacker loses.
     stun : Int32 = 0,
     # What the attacker takes, through its own DR.
-    damage : Span? = nil
+    damage : Span? = nil,
+    # What the message calls the thing that parried, such as "shield".
+    source : String = "guard"
 
   # What an attacker brings to one attack.
   #
