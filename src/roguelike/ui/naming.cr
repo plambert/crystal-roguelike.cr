@@ -88,7 +88,7 @@ module Roguelike::Ui
     # is a mark in a column of its own, and the word beside it would be the
     # same thing twice.
     def self.listed(lore : Lore, item : Item) : String
-      lore.noun_for item, blessing: false
+      lore.noun_for item, blessing: false, numbers: true
     end
 
     # What *item* is called, as *lore* knows it, short enough for a column.

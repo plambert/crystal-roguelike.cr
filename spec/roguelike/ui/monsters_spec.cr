@@ -177,7 +177,9 @@ Spectator.describe "monsters on the screen" do
     # a spec about walking into a creature does not assert which it was.
     def swung?(run : Playing::Run) : Bool
       run.log.any? do |line|
-        line.starts_with?("You hit") || line.starts_with?("You miss")
+        line.starts_with?("You hit") || line.starts_with?("You miss") ||
+          line.starts_with?("You graze") || line.starts_with?("You get lucky") ||
+          line.ends_with?(" dodges.") || line.ends_with?(" parries your blow.")
       end
     end
 

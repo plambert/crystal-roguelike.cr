@@ -41,7 +41,7 @@ module Roguelike::Ui
       # The blessing is on a line of its own below, beside the mark a list
       # puts against the item. The blessing word in the name would be the
       # same thing twice.
-      name = game.name item, regard: regard, blessing: false
+      name = game.name item, regard: regard, blessing: false, numbers: false
       return [name, TOO_FAR] unless regard.everything?
 
       lines = [name]

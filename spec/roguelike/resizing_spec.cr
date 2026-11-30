@@ -35,7 +35,7 @@ Spectator.describe "an oil of resizing" do
     expect(game.quaff oil(game), armor).to be_true
 
     expect(game.player.inventory[armor].try &.size).to eq Size::Medium
-    expect(game.log.last?.to_s).to eq "Small leather armor grows to fit you."
+    expect(game.log.last?.to_s).to eq "Small leather armor (AC 2.4) grows to fit you."
   end
 
   it "cuts a large cap down" do
@@ -45,7 +45,7 @@ Spectator.describe "an oil of resizing" do
     game.quaff oil(game), cap
 
     expect(game.player.inventory[cap].try &.size).to eq Size::Medium
-    expect(game.log.last?.to_s).to eq "A large cap shrinks to fit you."
+    expect(game.log.last?.to_s).to eq "A large cap (AC 0.6) shrinks to fit you."
   end
 
   it "takes the penalty off a small shield" do
@@ -66,7 +66,7 @@ Spectator.describe "an oil of resizing" do
 
     expect(game.player.inventory[mail].try &.size).to eq Size::Small
     expect(game.player.inventory[letter]).to be_nil
-    expect(game.log.last?.to_s).to eq "The oil runs off the metal of small chain mail."
+    expect(game.log.last?.to_s).to eq "The oil runs off the metal of small chain mail (AC 4.5)."
   end
 
   it "does nothing to what is not armor" do
@@ -75,7 +75,7 @@ Spectator.describe "an oil of resizing" do
 
     game.quaff oil(game), dagger
 
-    expect(game.log.last?.to_s).to eq "Nothing about a dagger changes."
+    expect(game.log.last?.to_s).to eq "Nothing about a dagger (+1.5, 3.3dps) changes."
   end
 
   it "says it was rubbed on rather than drunk" do
@@ -85,7 +85,7 @@ Spectator.describe "an oil of resizing" do
 
     game.quaff letter, cap
 
-    expect(game.log.lines).to contain "You rub an oil of resizing on a small cap."
+    expect(game.log.lines).to contain "You rub an oil of resizing on a small cap (AC 0.6)."
   end
 
   it "is offered once for each other carried item" do

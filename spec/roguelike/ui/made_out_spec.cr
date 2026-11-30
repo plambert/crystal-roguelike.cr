@@ -98,7 +98,7 @@ Spectator.describe "naming an item lying on the floor" do
     it "names a spear inside the reach in full" do
       run = hall NEAR, spear
 
-      expect(in_sight run).to contain "a cursed spear"
+      expect(in_sight run).to contain "a cursed spear (+1.0, 3.5dps)"
     end
 
     it "takes the color off a potion past the reach" do
@@ -142,7 +142,7 @@ Spectator.describe "naming an item lying on the floor" do
     it "names a spear inside the reach in full" do
       run = hall NEAR, spear
 
-      expect(looked_at run, NEAR, 5).to eq "Here: a cursed spear"
+      expect(looked_at run, NEAR, 5).to eq "Here: a cursed spear (+1.0, 3.5dps)"
     end
 
     it "names a remembered item by what was made out of it" do
@@ -155,7 +155,7 @@ Spectator.describe "naming an item lying on the floor" do
     it "names a remembered item in full when it was made out in full" do
       run = remembering spear, Regard::Everything
 
-      expect(looked_at run, 11, 1).to eq "Here: a cursed spear"
+      expect(looked_at run, 11, 1).to eq "Here: a cursed spear (+1.0, 3.5dps)"
     end
   end
 
@@ -166,11 +166,11 @@ Spectator.describe "naming an item lying on the floor" do
 
       run.press "l"
       expect(run.at).to eq({HERE + 1, 5})
-      expect(in_sight run).to contain "a cursed spear"
+      expect(in_sight run).to contain "a cursed spear (+1.0, 3.5dps)"
 
       run.press "h"
       expect(run.at).to eq({HERE, 5})
-      expect(in_sight run).to contain "a cursed spear"
+      expect(in_sight run).to contain "a cursed spear (+1.0, 3.5dps)"
     end
   end
 
@@ -178,13 +178,13 @@ Spectator.describe "naming an item lying on the floor" do
     it "names what they are standing on in full" do
       run = hall HERE, spear
 
-      expect(underfoot run).to contain "a cursed spear"
+      expect(underfoot run).to contain "a cursed spear (+1.0, 3.5dps)"
     end
 
     it "names what they are standing on in full in the Look readout" do
       run = hall HERE, spear
 
-      expect(looked_at run, HERE, 5).to eq "Here: a cursed spear"
+      expect(looked_at run, HERE, 5).to eq "Here: a cursed spear (+1.0, 3.5dps)"
     end
 
     # A menu row has the curse as the mark beside the key rather than as a
@@ -196,7 +196,7 @@ Spectator.describe "naming an item lying on the floor" do
       run.press "i"
       found = run.menu.entries.find &.text.includes?("spear")
 
-      expect(found.try &.text).to eq " a spear"
+      expect(found.try &.text).to eq " a spear (+1.0, 3.5dps)"
       expect(found.try &.mark).to eq Roguelike::Ui::Palette::CURSED
     end
 
@@ -207,7 +207,7 @@ Spectator.describe "naming an item lying on the floor" do
       run.press ","
       found = run.menu.entries.find &.text.includes?("spear")
 
-      expect(found.try &.text).to eq " a spear"
+      expect(found.try &.text).to eq " a spear (+1.0, 3.5dps)"
       expect(found.try &.mark).to eq Roguelike::Ui::Palette::CURSED
     end
   end

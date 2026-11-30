@@ -139,7 +139,7 @@ Spectator.describe "the hover box" do
       hover run, {4, 2}
 
       expect(run.examine.litter.hidden?).to be_false
-      expect(run.examine.litter.text).to eq "Here: a dagger"
+      expect(run.examine.litter.text).to eq "Here: a dagger (+1.5, 3.3dps)"
     end
 
     it "loses the list while hover mode is on and gets it back after" do
@@ -148,11 +148,11 @@ Spectator.describe "the hover box" do
       run.press Keys::HOVER
       hover run, {4, 2}
       expect(run.examine.litter.hidden?).to be_true
-      expect(run.examine.items).to eq ["a dagger"]
+      expect(run.examine.items).to eq ["a dagger (+1.5, 3.3dps)"]
 
       run.press Keys::HOVER
       expect(run.examine.litter.hidden?).to be_false
-      expect(run.examine.litter.text).to eq "Here: a dagger"
+      expect(run.examine.litter.text).to eq "Here: a dagger (+1.5, 3.3dps)"
     end
 
     it "keeps the list for the examine cursor" do
@@ -185,7 +185,7 @@ Spectator.describe "the hover box" do
       run.render
 
       expect(up? run).to be_true
-      expect(written run).to eq ["Here", "a bow", "12 arrows"]
+      expect(written run).to eq ["Here", "a bow (+1.0, ×1.0)", "12 arrows (1.0–6.0)"]
     end
 
     it "names each item as the character has made it out, as the panel does" do
@@ -209,7 +209,7 @@ Spectator.describe "the hover box" do
       run.tick Play::HOVER_DWELL
       run.render
       expect(up? run).to be_true
-      expect(written(run)[1]).to eq "a bow"
+      expect(written(run)[1]).to eq "a bow (+1.0, ×1.0)"
     end
 
     it "draws nothing while the pointer sweeps across the map" do
@@ -303,7 +303,7 @@ Spectator.describe "the hover box" do
 
       rest run, {1, 2}
 
-      expect(written run).to eq ["a lit sconce", "Here", "a dagger"]
+      expect(written run).to eq ["a lit sconce", "Here", "a dagger (+1.5, 3.3dps)"]
     end
 
     it "names a fountain and stairs" do

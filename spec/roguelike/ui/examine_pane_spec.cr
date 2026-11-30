@@ -134,7 +134,7 @@ Spectator.describe Roguelike::Ui::ExaminePane do
       pane.show floor, 2, 1, lore, Roguelike::Vision.blind(1, 1), knowledge
 
       expect(pane.litter.hidden?).to be_false
-      expect(pane.litter.text).to eq "Here: #{lore.name arrows}, #{lore.name sword}"
+      expect(pane.litter.text).to eq "Here: #{lore.name arrows, numbers: true}, #{lore.name sword, numbers: true}"
     end
 
     it "shows the coordinates it had been hiding" do

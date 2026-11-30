@@ -86,7 +86,7 @@ Spectator.describe "items on the floor" do
       game.floor.drop 2, 2, dagger
       game.pick_up dagger
 
-      expect(game.log.last?).to eq "a - a dagger"
+      expect(game.log.last?).to eq "a - a dagger (+1.5, 3.3dps)"
     end
 
     it "takes nothing that is not there" do
@@ -164,7 +164,7 @@ Spectator.describe "items on the floor" do
       game.drop 'a'
 
       expect(game.turn).to eq 1
-      expect(game.log.last?).to eq "You drop a dagger."
+      expect(game.log.last?).to eq "You drop a dagger (+1.5, 3.3dps)."
     end
 
     it "marks what it puts down" do
@@ -316,7 +316,7 @@ Spectator.describe "items on the floor" do
 
       game.step Direction::East
 
-      expect(game.log.lines.any? &.includes?("You pick up 3 arrows.")).to be_true
+      expect(game.log.lines.any? &.includes?("You pick up 3 arrows (1.0–6.0).")).to be_true
     end
 
     # A `+1` arrow reads differently in the pack, and taking it would put it
@@ -378,7 +378,7 @@ Spectator.describe "items on the floor" do
       game.step Direction::East
 
       expect(game.here).to be_empty
-      expect(game.log.lines).to contain "You pick up 3 arrows."
+      expect(game.log.lines).to contain "You pick up 3 arrows (1.0–6.0)."
     end
 
     it "takes blessed arrows when the pack holds unknown ones" do
@@ -502,7 +502,7 @@ Spectator.describe "items on the floor" do
       game.floor.drop 3, 2, Item.new(Kind::Dagger)
       game.step Roguelike::Direction::East
 
-      expect(game.log.last?).to eq "You see a dagger here."
+      expect(game.log.last?).to eq "You see a dagger (+1.5, 3.3dps) here."
     end
 
     it "counts more than one" do

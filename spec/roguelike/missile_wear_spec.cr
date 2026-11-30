@@ -195,14 +195,14 @@ Spectator.describe "missiles wearing out" do
     it "says one arrow is damaged" do
       game = armed [] of Item
 
-      expect(game.name Item.new(Kind::Arrow, condition: Condition::Damaged)).to eq "a damaged arrow"
+      expect(game.name Item.new(Kind::Arrow, condition: Condition::Damaged)).to eq "a damaged arrow (0.9–5.1)"
     end
 
     it "says a stack is damaged" do
       game = armed [] of Item
       arrows = Item.new Kind::Arrow, quality: Roguelike::Ratio.new(5000), condition: Condition::Damaged, count: 12
 
-      expect(game.name arrows).to eq "12 damaged fine arrows"
+      expect(game.name arrows).to eq "12 damaged fine arrows (0.9–5.6)"
     end
   end
 

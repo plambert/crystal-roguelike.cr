@@ -493,9 +493,20 @@ module Roguelike
     #
     # *blessing* false leaves the blessing word out, for a readout that
     # gives the blessing some other way.
+    #
+    # An identified weapon or piece of armor, and a stack of ammunition,
+    # ends with its numbers, as "a long sword (+1.1, 3.9dps)". *numbers*
+    # false leaves them out. See `Lore.numbers`.
     def name(item : Item, regard : Regard = Regard::Everything,
-             blessing : Bool = true) : String
-      @lore.name item, blessing: blessing, regard: regard
+             blessing : Bool = true, numbers : Bool = true) : String
+      @lore.name item, blessing: blessing, regard: regard, numbers: numbers
+    end
+
+    # `#name` without the numbers. The events file names an item this way,
+    # so one kind is named alike whatever it rolled, and so does a line
+    # about a missile in flight.
+    def called(item : Item, regard : Regard = Regard::Everything) : String
+      @lore.name item, regard: regard
     end
 
     # What everything under *letter* is called, counted together.
@@ -503,11 +514,13 @@ module Roguelike
     # A letter holding twelve arrows and three more that differ only in a
     # hidden curse is "15 arrows". The character cannot tell them apart, so
     # neither does the line that names them.
-    def name_under(letter : Char) : String
+    #
+    # *numbers* false leaves the numbers out, as `#called` does.
+    def name_under(letter : Char, numbers : Bool = true) : String
       item = carried letter
       return "nothing" unless item
 
-      @lore.name item
+      @lore.name item, numbers: numbers
     end
 
     # Everything under *letter* as one item, counted together.
@@ -1445,7 +1458,7 @@ module Roguelike
     private def came_into_sight(spotted : Array(Spotted), seen : Vision) : Nil
       things = spotted.map do |one|
         regard = regard_of_item one.item, one.spot[0], one.spot[1], seen
-        Event::Thing.new one.item.id, name(one.item, regard)
+        Event::Thing.new one.item.id, called(one.item, regard)
       end
       verb = several?(spotted) ? "come" : "comes"
 
@@ -2052,7 +2065,7 @@ module Roguelike
       # The whole pile either way. The character is standing on it, so they
       # can pick any of it up, and the pane beside the map lists all of it.
       found = Event::Pile.new @player.at,
-        pile.map { |item| Event::Thing.new item.id, name(item) }
+        pile.map { |item| Event::Thing.new item.id, called(item) }
 
       if pile.size == 1
         say "You see #{name pile.first} here.", found, anew: true
@@ -2454,22 +2467,19 @@ module Roguelike
       weapon = swung_with
       held = @player.wielded
       behind = flanking ? " from behind" : ""
+      them = "the #{creature.label}"
+      event = Event::Attack.of blow, target: creature.id, with: weapon, flanking: flanking
       if blow.landed?
         creature.hurt blow.damage
-        say told(blow, "You hit the #{creature.label}#{behind}",
-          "You graze the #{creature.label}#{behind}"),
-          with_facts(Event::Attack.new(true, target: creature.id,
-            damage: blow.damage.rounded, with: weapon, flanking: flanking),
-            fight_facts(nil, creature, held, roll: roll, blow: blow))
+        say Game.told(blow, {"You hit #{them}", "You graze #{them}"},
+          {"You get lucky and hit #{them}", "You get lucky and graze #{them}"}, behind),
+          with_facts(event, fight_facts(nil, creature, held, roll: roll, blow: blow))
         tested blow, swung_item, creature.worn, wearer: creature
         kill creature, held unless creature.alive?
       else
-        line = "You miss the #{creature.label}."
-        line = "The #{creature.label} parries your blow." if blow.outcome.parried?
-        say line,
-          with_facts(Event::Attack.new(false, target: creature.id,
-            with: weapon, flanking: flanking, parried: blow.outcome.parried?),
-            fight_facts(nil, creature, held, roll: roll, blow: blow))
+        say Game.failed(blow, "You miss #{them}.", "The #{creature.label} dodges.",
+          "The #{creature.label} parries your blow."),
+          with_facts(event, fight_facts(nil, creature, held, roll: roll, blow: blow))
         tested blow, swung_item, creature.worn, wearer: creature
         riposte_on_player creature, blow
       end
@@ -2596,16 +2606,46 @@ module Roguelike
         Event::LevelUp.new(@player.level)
     end
 
-    # *hit* and what *blow* took off, or *graze* when that rounds to 0, as a
-    # line of the log.
-    private def told(blow : Strike, hit : String, graze : String) : String
+    # How a blow that landed is told, as a line of the log.
+    #
+    # *plain* is the line for a hit and for a graze, as "You hit the orc"
+    # and "You graze the orc". *lucky* is the same pair for a hit the lucky
+    # roll gave. A graze is a blow that rounds to 0. A crit adds "hard".
+    # *behind* goes in before the damage.
+    #
+    #     You hit the orc for 5.
+    #     You hit the orc hard from behind for 11.
+    #     You get lucky and hit the orc for 3.
+    #     You graze the orc.
+    def self.told(blow : Strike, plain : {String, String}, lucky : {String, String},
+                  behind : String = "") : String
+      hit, graze = blow.lucky? ? lucky : plain
       shown = blow.damage.rounded
-      shown.zero? ? "#{graze}." : "#{hit} for #{shown}."
+      return "#{graze}#{behind}." if shown.zero?
+
+      "#{hit}#{blow.crit? ? " hard" : ""}#{behind} for #{shown}."
+    end
+
+    # How an attack that failed is told: *missed* for a miss, *dodged* for
+    # a dodge, and *guarded* for a parry or a deflect.
+    def self.failed(blow : Strike, missed : String, dodged : String, guarded : String) : String
+      case blow.outcome
+      when .dodged?               then dodged
+      when .parried?, .deflected? then guarded
+      else                             missed
+      end
+    end
+
+    # What a missile glances off when *defender* deflects it: its shield, or
+    # *defender* itself when it has none. *whose* names the owner, as "the
+    # orc's" or "your", and *whom* the owner alone.
+    private def deflector(shield : Item?, whose : String, whom : String) : String
+      shield ? "#{whose} #{@lore.noun_for shield, blessing: false}" : whom
     end
 
     # What the character is swinging with. `nil` for bare hands.
     private def swung_with : String?
-      @player.wielded.try { |item| name item }
+      @player.wielded.try { |item| called item }
     end
 
     # *event*, carrying *facts* for the events file.
@@ -2636,7 +2676,7 @@ module Roguelike
       whose = holder ? "the #{holder.label}'s" : "the"
       line = "You have the measure of #{whose} #{before}."
       line += " It is #{name item}." unless @lore.noun_for(item, blessing: false) == before
-      say line, Event::Measured.new(item.id, name(item), holder.try(&.id))
+      say line, Event::Measured.new(item.id, called(item), holder.try(&.id))
     end
 
     # What the character swings, as an item that use can identify. `nil`
@@ -2760,8 +2800,8 @@ module Roguelike
       return false unless one
 
       loose one, target, ranged_weapon.kind.reach, offense, roll,
-        Costs.loose(ranged_weapon), "You shoot #{name one}.",
-        Event::Loosed.new(one.id, name(one), target, thrown: false),
+        Costs.loose(ranged_weapon), "You shoot #{called one}.",
+        Event::Loosed.new(one.id, called(one), target, thrown: false),
         ranged_weapon
       restock
       true
@@ -2778,13 +2818,13 @@ module Roguelike
       if slot && item.sticks?
         item.reveal_blessing
         say "You cannot let go of #{name item}.",
-          Event::Refused.new(:cursed, item: item.id, name: name(item))
+          Event::Refused.new(:cursed, item: item.id, name: called(item))
         return false
       end
 
       if slot && slot.armor?
         say "You have to take #{name item} off first.",
-          Event::Refused.new(:worn, item: item.id, name: name(item))
+          Event::Refused.new(:worn, item: item.id, name: called(item))
         return false
       end
 
@@ -2796,8 +2836,8 @@ module Roguelike
       return false unless one
 
       loose one, target, reach, offense, roll, Costs.loose(item),
-        "You throw #{name one}.",
-        Event::Loosed.new(one.id, name(one), target, thrown: true)
+        "You throw #{called one}.",
+        Event::Loosed.new(one.id, called(one), target, thrown: true)
       restock if slot.try &.quiver?
       true
     end
@@ -2835,9 +2875,8 @@ module Roguelike
 
       @player.quiver_memory = nil
       @player.equipment.put Slot::Quiver, letter
-      called = name_under letter
-      say "You ready #{called} (#{letter}).",
-        Event::Readied.new(Slot::Quiver, item.id, called)
+      called = name_under letter, numbers: false
+      say "You ready #{called} (#{letter}).", Event::Readied.new(Slot::Quiver, item.id, called)
     end
 
     # The letter of the best stack of *kind* in the pack, or `nil`.
@@ -2939,7 +2978,7 @@ module Roguelike
       return true unless roll < Game.wear_chance(SNAP, missile)
 
       say "The #{@lore.noun_for missile} breaks.",
-        Event::Destroyed.new(missile.id, name(missile))
+        Event::Destroyed.new(missile.id, called(missile))
       false
     end
 
@@ -2967,19 +3006,20 @@ module Roguelike
       fought_with creature
       blow = Combat.resolve exchange, offense, creature.defense
 
+      them = "the #{creature.label}"
+      event = Event::Attack.of blow, target: creature.id, with: noun
       if blow.landed?
         creature.hurt blow.damage
-        say told(blow, "The #{noun} hits the #{creature.label}",
-          "The #{noun} grazes the #{creature.label}"),
-          with_facts(Event::Attack.new(true, target: creature.id,
-            damage: blow.damage.rounded, with: noun),
-            fight_facts(nil, creature, weapon, launcher, roll, blow))
+        say Game.told(blow, {"The #{noun} hits #{them}", "The #{noun} grazes #{them}"},
+          {"By luck, the #{noun} hits #{them}", "By luck, the #{noun} grazes #{them}"}),
+          with_facts(event, fight_facts(nil, creature, weapon, launcher, roll, blow))
         tested blow, launcher || weapon, creature.worn, wearer: creature
         kill creature, weapon, launcher unless creature.alive?
       else
-        say "The #{noun} misses the #{creature.label}.",
-          with_facts(Event::Attack.new(false, target: creature.id, with: noun),
-            fight_facts(nil, creature, weapon, launcher, roll, blow))
+        shield = creature.in_slot Slot::Shield
+        say Game.failed(blow, "The #{noun} misses #{them}.", "The #{creature.label} dodges the #{noun}.",
+          "The #{noun} glances off #{deflector shield, "the #{creature.label}'s", them}."),
+          with_facts(event, fight_facts(nil, creature, weapon, launcher, roll, blow))
         tested blow, launcher || weapon, creature.worn, wearer: creature
       end
 
@@ -3464,8 +3504,8 @@ module Roguelike
       seen = regard_of creature
       shooter = seen.everything? ? creature.id : nil
       way = Pursuit.straight(@player.at, creature.at).try(&.label) || "close by"
-      say "#{shooter_name creature, seen} shoots #{name one} at you from the #{way}.",
-        Event::Shot.new(name(one), way, shooter)
+      say "#{shooter_name creature, seen} shoots #{called one} at you from the #{way}.",
+        Event::Shot.new(called(one), way, shooter)
 
       spot = shot.at
       noun = one.kind.label
@@ -3473,20 +3513,22 @@ module Roguelike
       if @player.at? spot[0], spot[1]
         fought_with creature
         blow = Combat.resolve exchange, offense, @player.defense
+        event = Event::Attack.of blow, attacker: shooter, with: noun
         if blow.landed?
           @assailed += 1
           @player.hurt blow.damage
           facts = fight_facts creature, nil, one, weapon, roll, blow
-          say told(blow, "The #{noun} hits you", "The #{noun} grazes you"),
-            with_facts(Event::Attack.new(true, attacker: shooter,
-              damage: blow.damage.rounded, with: noun), facts)
+          say Game.told(blow, {"The #{noun} hits you", "The #{noun} grazes you"},
+            {"By luck, the #{noun} hits you", "By luck, the #{noun} grazes you"}),
+            with_facts(event, facts)
           tested blow, weapon, worn_items, wielder: creature
           character_died creature, one, weapon unless @player.alive?
         else
           @assailed += 1
-          say "The #{noun} misses you.",
-            with_facts(Event::Attack.new(false, attacker: shooter, with: noun),
-              fight_facts(creature, nil, one, weapon, roll, blow))
+          shield = @player.in_slot Slot::Shield
+          say Game.failed(blow, "The #{noun} misses you.", "You dodge the #{noun}.",
+            "The #{noun} glances off #{deflector shield, "your", "you"}."),
+            with_facts(event, fight_facts(creature, nil, one, weapon, roll, blow))
           tested blow, weapon, worn_items, wielder: creature
           spot = stray creature.at, spot
         end
@@ -3596,7 +3638,7 @@ module Roguelike
       line = "The #{creature.label} "
       line += "drops #{name dropped} and " if dropped
       line += "picks up #{name taken}."
-      say line, Event::Rearmed.new(creature.id, taken.id, name(taken),
+      say line, Event::Rearmed.new(creature.id, taken.id, called(taken),
         dropped.try(&.id), dropped.try { |item| name item })
     end
 
@@ -3724,22 +3766,20 @@ module Roguelike
         attacker_dr: creature.defense.dr, adjacent: adjacent?(creature.at, @player.at)
 
       behind = flanking ? " from behind" : ""
+      who = "The #{creature.label}"
+      verb = creature.kind.verb
+      event = Event::Attack.of blow, attacker: creature.id, flanking: flanking
       if blow.landed?
         @player.hurt blow.damage
-        say told(blow, "The #{creature.label} #{creature.kind.verb} you#{behind}",
-          "The #{creature.label} grazes you#{behind}"),
-          with_facts(Event::Attack.new(true, attacker: creature.id,
-            damage: blow.damage.rounded, flanking: flanking),
-            fight_facts(creature, nil, held, roll: roll, blow: blow))
+        say Game.told(blow, {"#{who} #{verb} you", "#{who} grazes you"},
+          {"#{who} gets lucky and #{verb} you", "#{who} gets lucky and grazes you"}, behind),
+          with_facts(event, fight_facts(creature, nil, held, roll: roll, blow: blow))
         tested blow, held, worn_items, wielder: creature
         character_died creature, held unless @player.alive?
       else
-        line = "The #{creature.label} misses you."
-        line = "You parry the #{creature.label}'s blow." if blow.outcome.parried?
-        say line,
-          with_facts(Event::Attack.new(false, attacker: creature.id,
-            flanking: flanking, parried: blow.outcome.parried?),
-            fight_facts(creature, nil, held, roll: roll, blow: blow))
+        say Game.failed(blow, "#{who} misses you.", "You dodge the #{creature.label}'s blow.",
+          "You parry the #{creature.label}'s blow."),
+          with_facts(event, fight_facts(creature, nil, held, roll: roll, blow: blow))
         tested blow, held, worn_items, wielder: creature
         riposte_on_creature creature, blow
       end
@@ -3813,22 +3853,22 @@ module Roguelike
         attacker_dr: creature.defense.dr, adjacent: adjacent?(creature.at, victim.at)
       shown = regard_of(creature).everything? && regard_of(victim).everything?
 
+      who = "The #{creature.label}"
+      verb = creature.kind.verb
+      them = "the #{victim.label}"
+      event = Event::Attack.of blow, attacker: creature.id, target: victim.id
       if blow.landed?
         victim.hurt blow.damage
         if shown
-          say told(blow, "The #{creature.label} #{creature.kind.verb} the #{victim.label}",
-            "The #{creature.label} grazes the #{victim.label}"),
-            with_facts(Event::Attack.new(true, attacker: creature.id,
-              target: victim.id, damage: blow.damage.rounded),
-              fight_facts(creature, victim, creature.wielded, roll: roll, blow: blow))
+          say Game.told(blow, {"#{who} #{verb} #{them}", "#{who} grazes #{them}"},
+            {"#{who} gets lucky and #{verb} #{them}", "#{who} gets lucky and grazes #{them}"}),
+            with_facts(event, fight_facts(creature, victim, creature.wielded, roll: roll, blow: blow))
         end
       elsif shown
-        line = "The #{creature.label} misses the #{victim.label}."
-        line = "The #{victim.label} parries the #{creature.label}'s blow." if blow.outcome.parried?
-        say line,
-          with_facts(Event::Attack.new(false, attacker: creature.id,
-            target: victim.id, parried: blow.outcome.parried?),
-            fight_facts(creature, victim, creature.wielded, roll: roll, blow: blow))
+        say Game.failed(blow, "#{who} misses #{them}.",
+          "The #{victim.label} dodges the #{creature.label}'s blow.",
+          "The #{victim.label} parries the #{creature.label}'s blow."),
+          with_facts(event, fight_facts(creature, victim, creature.wielded, roll: roll, blow: blow))
       end
       tested blow, creature.wielded, victim.worn, creature, victim if shown
 
@@ -5306,18 +5346,18 @@ module Roguelike
 
       unless item.burns?
         say "You cannot light #{name item}.",
-          Event::Refused.new(:not_a_light, item: item.id, name: name(item))
+          Event::Refused.new(:not_a_light, item: item.id, name: called(item))
         return false
       end
 
       if item.lit?
         item.douse
         say "You put out #{name item}.",
-          Event::Kindled.new(name(item), lit: false, item: item.id)
+          Event::Kindled.new(called(item), lit: false, item: item.id)
       else
         item.kindle
         say "You light #{name item}.",
-          Event::Kindled.new(name(item), lit: true, item: item.id)
+          Event::Kindled.new(called(item), lit: true, item: item.id)
       end
 
       spend_turn
@@ -5470,12 +5510,12 @@ module Roguelike
         item.set_down if left
         floor.drop @player.x, @player.y, item
         say "You cannot carry any more.",
-          Event::Refused.new(:pack_full, item: item.id, name: name(item))
+          Event::Refused.new(:pack_full, item: item.id, name: called(item))
         return false
       end
 
       say "#{letter} - #{name item}",
-        with_facts(Event::PickedUp.new(taken_id(letter, item), name item),
+        with_facts(Event::PickedUp.new(taken_id(letter, item), called item),
           item_facts(item))
       refill letter
       claim item
@@ -5570,7 +5610,7 @@ module Roguelike
         @pack_moves += 1
         wrote = @log.written
         say "You pick up #{name item}.",
-          with_facts(Event::PickedUp.new(taken_id(letter, item), name item),
+          with_facts(Event::PickedUp.new(taken_id(letter, item), called item),
             item_facts(item))
         refill letter
         @overlooked += @log.written - wrote
@@ -5593,7 +5633,7 @@ module Roguelike
       @player.quiver_memory = nil
       @player.equipment.put Slot::Quiver, letter
       say Slot::Quiver.readied(name item),
-        Event::Readied.new(Slot::Quiver, item.id, name(item))
+        Event::Readied.new(Slot::Quiver, item.id, called(item))
     end
 
     # *total* gold pieces, written so one of them is one piece.
@@ -5640,11 +5680,12 @@ module Roguelike
       slot = slot_of letter
       if slot
         say "You have to take #{name item} off first.",
-          Event::Refused.new(:worn, item: item.id, name: name(item))
+          Event::Refused.new(:worn, item: item.id, name: called(item))
         return false
       end
 
       dropped = name_under letter
+      untold = name_under letter, numbers: false
       held = @player.inventory.remove letter
       @player.equipment.clean @player.inventory
       held.each do |one|
@@ -5653,7 +5694,7 @@ module Roguelike
       end
       @pack_moves += 1
       say "You drop #{dropped}.",
-        Event::Dropped.new(held.map(&.id), dropped)
+        Event::Dropped.new(held.map(&.id), untold)
       spend_turn
       true
     end
@@ -5700,7 +5741,7 @@ module Roguelike
 
       use letter, ItemClass::Potion, "drink" do |item|
         say "You drink #{name item}.",
-          with_facts(Event::Used.new(item.id, name(item), :drink), item_facts(item))
+          with_facts(Event::Used.new(item.id, called(item), :drink), item_facts(item))
         paid = @player.sustenance.quench Sustenance::Tuning::POTION_QUENCH
         record Event::Drank.new(1, "potion", paid) if paid > 0
       end
@@ -5715,7 +5756,7 @@ module Roguelike
 
       use letter, ItemClass::Potion, "use", choice do |item|
         line = target ? "You rub #{name item} on #{name target}." : "You pour out #{name item}."
-        say line, with_facts(Event::Used.new(item.id, name(item), :rub), item_facts(item))
+        say line, with_facts(Event::Used.new(item.id, called(item), :rub), item_facts(item))
       end
     end
 
@@ -5748,7 +5789,7 @@ module Roguelike
 
       use letter, ItemClass::Scroll, "read", choice do |item|
         say "You read #{name item}.",
-          with_facts(Event::Used.new(item.id, name(item), :read), item_facts(item))
+          with_facts(Event::Used.new(item.id, called(item), :read), item_facts(item))
       end
     end
 
@@ -5880,7 +5921,7 @@ module Roguelike
 
       used.reveal_blessing unless used.blessing.uncursed?
       say "You read #{name used}.",
-        with_facts(Event::Used.new(used.id, name(used), :read), item_facts(used))
+        with_facts(Event::Used.new(used.id, called(used), :read), item_facts(used))
       found_out used
       mark_for used
       spend_turn
@@ -5920,7 +5961,7 @@ module Roguelike
 
       used.reveal_blessing unless used.blessing.uncursed?
       say "You read #{name used}.",
-        with_facts(Event::Used.new(used.id, name(used), :read), item_facts(used))
+        with_facts(Event::Used.new(used.id, called(used), :read), item_facts(used))
       found_out used
       spend_turn
       used
@@ -5948,26 +5989,26 @@ module Roguelike
 
       unless item.kind.item_class.wand?
         say "You cannot zap #{name item}.",
-          Event::Refused.new(:not_a_wand, item: item.id, name: name(item))
+          Event::Refused.new(:not_a_wand, item: item.id, name: called(item))
         return false
       end
 
       if dormant? item
-        say "#{name(item).capitalize} is cracked and does nothing.",
-          Event::Refused.new(:wand_cracked, item: item.id, name: name(item))
+        say "#{Lore.sentence name(item)} is cracked and does nothing.",
+          Event::Refused.new(:wand_cracked, item: item.id, name: called(item))
         return false
       end
 
       if item.sticks? && free_hand.nil?
         item.reveal_blessing
         say "Neither hand is free.",
-          Event::Refused.new(:hands_full, item: item.id, name: name(item))
+          Event::Refused.new(:hands_full, item: item.id, name: called(item))
         return false
       end
 
       unless item.spend
         say "You zap #{name item}. Nothing happens.",
-          with_facts(Event::Used.new(item.id, name(item), :zap, spent: true),
+          with_facts(Event::Used.new(item.id, called(item), :zap, spent: true),
             item_facts(item))
         cool item
         spend_turn
@@ -5975,7 +6016,7 @@ module Roguelike
       end
 
       say "You zap #{name item}.",
-        with_facts(Event::Used.new(item.id, name(item), :zap), item_facts(item))
+        with_facts(Event::Used.new(item.id, called(item), :zap), item_facts(item))
       work item.kind.effect, item, target: target
       found_out item
       grasp letter, item
@@ -6117,8 +6158,8 @@ module Roguelike
       item.reveal_blessing
       @player.equipment.clear slot
       @player.equipment.put slot, letter
-      say "#{name(item).capitalize} twists into your hand.",
-        Event::Grasped.new(item.id, name(item), slot)
+      say "#{Lore.sentence name(item)} twists into your hand.",
+        Event::Grasped.new(item.id, called(item), slot)
     end
 
     # Takes the curse off a wand that has nothing left.
@@ -6129,8 +6170,8 @@ module Roguelike
       return unless item.sticks? && item.spent?
       return unless item.uncurse
 
-      say "#{name(item).capitalize} goes cold and lets go.",
-        Event::Uncursed.new(item.id, name(item))
+      say "#{Lore.sentence name(item)} goes cold and lets go.",
+        Event::Uncursed.new(item.id, called(item))
     end
 
     # Rolls whether the wand in the hand cracks on this swing.
@@ -6140,8 +6181,8 @@ module Roguelike
       return unless draught.rand(100) < BRITTLE
       return unless item.crack
 
-      say "#{name(item).capitalize} cracks.",
-        Event::Cracked.new(item.id, name(item))
+      say "#{Lore.sentence name(item)} cracks.",
+        Event::Cracked.new(item.id, called(item))
     end
 
     # Uses one of what is under *letter*, which has to be of *item_class*.
@@ -6155,7 +6196,7 @@ module Roguelike
 
       unless item.kind.item_class == item_class
         say "You cannot #{verb} #{name item}.",
-          Event::Refused.new(:wrong_kind, item: item.id, name: name(item))
+          Event::Refused.new(:wrong_kind, item: item.id, name: called(item))
         return false
       end
 
@@ -6271,7 +6312,7 @@ module Roguelike
 
       detect piles
       found = piles.map do |column, row, item|
-        Event::Found.new item.id, name(item), {column, row}
+        Event::Found.new item.id, called(item), {column, row}
       end
 
       say "You know where #{Game.piles piles.size}.",
@@ -6415,7 +6456,7 @@ module Roguelike
                               destroyed : Array(Item)) : Nil
       destroyed.each do |item|
         told = @lore.name item, identified: true
-        say "#{told.capitalize} - destroyed!",
+        say "#{Lore.sentence told} - destroyed!",
           Event::Destroyed.new(item.id, told)
       end
 
@@ -6425,7 +6466,7 @@ module Roguelike
 
       found.each do |column, row, item|
         say "You feel #{name item}.",
-          Event::Detected.new([Event::Found.new(item.id, name(item),
+          Event::Detected.new([Event::Found.new(item.id, called(item),
             {column, row})])
       end
     end
@@ -6471,7 +6512,7 @@ module Roguelike
       return unless @player.inventory.add scroll
 
       say "The writing is still on it.",
-        Event::ScrollKept.new(scroll.id, name(scroll))
+        Event::ScrollKept.new(scroll.id, called(scroll))
     end
 
     # Whether *x*, *y* is near enough for the scroll to reach.
@@ -6536,8 +6577,8 @@ module Roguelike
       end
 
       burned.each do |letter, item|
-        say "#{name(item).capitalize} burns away to nothing.",
-          Event::Destroyed.new(item.id, name(item))
+        say "#{Lore.sentence name(item)} burns away to nothing.",
+          Event::Destroyed.new(item.id, called(item))
         @player.inventory.relocate letter, item
         @player.inventory.strip letter, item
         @player.inventory.remove letter if @player.inventory[letter].try(&.same? item)
@@ -6962,15 +7003,16 @@ module Roguelike
       end
 
       told = name item
+      before = called item
       unless anoint_it scroll, item
         say "Nothing about #{told} changes.",
-          Event::Fizzled.new(:nothing_to_change, item: item.id, name: told)
+          Event::Fizzled.new(:nothing_to_change, item: item.id, name: before)
         return
       end
 
-      say "#{told.capitalize} is #{anointed scroll}.",
+      say "#{Lore.sentence told} is #{anointed scroll}.",
         Event::Anointed.new(1, curse: lifting?(scroll), item: item.id,
-          name: told)
+          name: before)
       settle choice, item
     end
 
@@ -6997,13 +7039,13 @@ module Roguelike
       unless anoint_it scroll, item
         say "#{picked}, to no effect.",
           Event::Fizzled.new(:nothing_to_change, item: item.id,
-            name: name(item))
+            name: called(item))
         return
       end
 
       say "#{picked}, and #{lifts scroll}.",
         Event::Anointed.new(1, curse: lifting?(scroll), item: item.id,
-          name: name(item))
+          name: called(item))
       settle letter, item
     end
 
@@ -7022,22 +7064,23 @@ module Roguelike
       end
 
       told = name item
+      before = called item
       if item.kind.metal?
         say "The oil runs off the metal of #{told}.",
-          Event::Fizzled.new(:nothing_to_change, item: item.id, name: told)
+          Event::Fizzled.new(:nothing_to_change, item: item.id, name: before)
         return
       end
 
       was = item.size
       unless item.kind.item_class.armor? && was != Player::SIZE
         say "Nothing about #{told} changes.",
-          Event::Fizzled.new(:nothing_to_change, item: item.id, name: told)
+          Event::Fizzled.new(:nothing_to_change, item: item.id, name: before)
         return
       end
 
       item.cut_for Player::SIZE
-      say "#{told.capitalize} #{was < Player::SIZE ? "grows" : "shrinks"} to fit you.",
-        Event::Resized.new(item.id, told, was)
+      say "#{Lore.sentence told} #{was < Player::SIZE ? "grows" : "shrinks"} to fit you.",
+        Event::Resized.new(item.id, before, was)
       settle choice, item
     end
 
@@ -7083,14 +7126,15 @@ module Roguelike
       end
 
       told = name item
+      before = called item
       unless item.repair
         say "Nothing about #{told} changes.",
-          Event::Fizzled.new(:nothing_to_change, item: item.id, name: told)
+          Event::Fizzled.new(:nothing_to_change, item: item.id, name: before)
         return
       end
 
-      say "#{told.capitalize} #{item.count > 1 ? "are" : "is"} as good as new.",
-        Event::Repaired.new(1, item: item.id, name: told)
+      say "#{Lore.sentence told} #{item.count > 1 ? "are" : "is"} as good as new.",
+        Event::Repaired.new(1, item: item.id, name: before)
       settle choice, item
     end
 
@@ -7115,10 +7159,11 @@ module Roguelike
 
       letter, item = whole[stream.rand whole.size]
       told = name item
+      before = called item
       item.crack
 
       said = item.count > 1 ? "buckle and crack" : "buckles and cracks"
-      say "#{told.capitalize} #{said}.", Event::Cracked.new(item.id, told)
+      say "#{Lore.sentence told} #{said}.", Event::Cracked.new(item.id, before)
       settle letter, item
     end
 
@@ -7202,7 +7247,7 @@ module Roguelike
       fresh = !@lore.known? item.kind
       news = make_out choice, item
       say news ? "It is #{name item}." : "You knew that already. It is #{name item}.",
-        with_facts(Event::Identified.new(name(item), @lore.appearance(item.kind),
+        with_facts(Event::Identified.new(called(item), @lore.appearance(item.kind),
           news: news), item_facts(item))
       say_learned item if fresh
     end
@@ -7255,12 +7300,12 @@ module Roguelike
 
       unless make_out letter, item
         say "#{picked}, to no effect.",
-          Event::Fizzled.new(:nothing_to_change, item: item.id, name: name(item))
+          Event::Fizzled.new(:nothing_to_change, item: item.id, name: called(item))
         return
       end
 
       say "#{picked}. It is #{name item}.",
-        with_facts(Event::Identified.new(name(item), @lore.appearance(item.kind)),
+        with_facts(Event::Identified.new(called(item), @lore.appearance(item.kind)),
           item_facts(item))
       say_learned item if fresh
     end
@@ -7380,7 +7425,7 @@ module Roguelike
       slot = Slot.for item
       if slot.nil? || slot.armor?
         say "You cannot wield #{name item}.",
-          Event::Refused.new(:not_a_weapon, item: item.id, name: name(item))
+          Event::Refused.new(:not_a_weapon, item: item.id, name: called(item))
         return false
       end
 
@@ -7397,21 +7442,21 @@ module Roguelike
       slot = Slot.for item
       unless slot && slot.armor?
         say "You cannot wear #{name item}.",
-          Event::Refused.new(:not_armor, item: item.id, name: name(item))
+          Event::Refused.new(:not_armor, item: item.id, name: called(item))
         return false
       end
 
       unless item.fits? Player::SIZE
         say "You cannot wear #{name item}, which was made for somebody " \
             "#{item.size < Player::SIZE ? "smaller" : "larger"}.",
-          Event::Refused.new(:wrong_size, item: item.id, name: name(item))
+          Event::Refused.new(:wrong_size, item: item.id, name: called(item))
         return false
       end
 
       held = @player.in_slot slot
       if held
         say "You are already wearing #{name held}.",
-          Event::Refused.new(:slot_filled, item: held.id, name: name(held))
+          Event::Refused.new(:slot_filled, item: held.id, name: called(held))
         return false
       end
 
@@ -7427,11 +7472,11 @@ module Roguelike
       @player.equipment.put slot, letter
       @player.quiver_memory = nil if slot.quiver?
       line = [line, repaced(was)].compact.join ' ' if slot.armor?
-      say line, Event::Readied.new(slot, item.id, name(item))
+      say line, Event::Readied.new(slot, item.id, called(item))
 
       if item.sticks? && item.reveal_blessing
-        say "#{name(item).capitalize} welds itself to you.",
-          Event::Welded.new(item.id, name(item))
+        say "#{Lore.sentence name(item)} welds itself to you.",
+          Event::Welded.new(item.id, called(item))
       end
 
       spend Costs.donning(slot)
@@ -7449,7 +7494,7 @@ module Roguelike
       if item.sticks? && !dormant?(item)
         item.reveal_blessing
         say "You cannot let go of #{name item}.",
-          Event::Refused.new(:cursed, item: item.id, name: name(item))
+          Event::Refused.new(:cursed, item: item.id, name: called(item))
         return false
       end
 
@@ -7458,7 +7503,7 @@ module Roguelike
       @player.quiver_memory = nil if slot.quiver?
       line = slot.released(name item)
       line = [line, repaced(was)].compact.join ' ' if slot.armor?
-      say line, Event::Removed.new(slot, item.id, name(item))
+      say line, Event::Removed.new(slot, item.id, called(item))
       spend Costs.donning(slot)
       true
     end
@@ -7512,7 +7557,7 @@ module Roguelike
 
       verb = slot.armor? ? "put on" : "wielded"
       say "You are interrupted, and have not #{verb} #{the item} yet!",
-        Event::Interrupted.new(halt, item.id, name(item))
+        Event::Interrupted.new(halt, item.id, called(item))
       false
     end
 

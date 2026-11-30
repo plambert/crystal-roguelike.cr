@@ -308,7 +308,7 @@ Spectator.describe Roguelike::Lore do
     it "names an item the way the character would" do
       run = Playing.open
 
-      expect(run.game.name(Item.new(Kind::Dagger))).to eq "a dagger"
+      expect(run.game.name(Item.new(Kind::Dagger))).to eq "a dagger (+1.5, 3.3dps)"
     end
 
     it "keeps its looks through a save" do

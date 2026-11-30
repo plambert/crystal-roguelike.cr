@@ -276,7 +276,7 @@ module Roguelike::Ui
       @items = if pile.empty?
                  [] of String
                elsif lore
-                 named = pile.map { |item, regard| lore.name(item, regard: regard).as(String) }
+                 named = pile.map { |item, regard| lore.name(item, regard: regard, numbers: true).as(String) }
                  ItemSearch.matches_first named, @searching
                else
                  ["#{pile.size} things"]
@@ -302,7 +302,7 @@ module Roguelike::Ui
     #
     # *lore* names each item. With no lore an item is named by its kind.
     def self.gear(creature : Monster, lore : Lore?) : String?
-      named = ->(item : Item) { lore ? lore.name(item) : Lore.bare_noun(item) }
+      named = ->(item : Item) { lore ? lore.name(item, numbers: true) : Lore.bare_noun(item) }
       clauses = [] of String
 
       creature.wielded.try { |item| clauses << "wields #{named.call item}" }

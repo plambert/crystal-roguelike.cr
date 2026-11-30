@@ -295,7 +295,7 @@ Spectator.describe "how well something is made out" do
       game = Playing.field 20, 10
       item = Item.new Kind::Spear, quality: Roguelike::Ratio.new(1000)
 
-      expect(game.name item).to eq "a spear"
+      expect(game.name item).to eq "a spear (+1.0, 3.7dps)"
       expect(game.name item, Regard::Kind).to eq "a spear"
     end
   end

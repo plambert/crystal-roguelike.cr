@@ -4,19 +4,19 @@
 8	You light an uncursed torch.
 11	You drop 3 uncursed iron spikes.
 13	You drop an uncursed torch.
-19	You are no longer wearing uncursed leather armor. You walk a tenth faster now.
-26	You are now wearing uncursed leather armor. You walk a tenth slower now.
+19	You are no longer wearing uncursed leather armor (AC 2.4). You walk a tenth faster now.
+26	You are now wearing uncursed leather armor (AC 2.4). You walk a tenth slower now.
 41	You drink from your waterskin.
-48	You are no longer holding an uncursed short sword.
-49	You drop an uncursed short sword.
+48	You are no longer holding an uncursed short sword (+1.0, 3.5dps).
+49	You drop an uncursed short sword (+1.0, 3.5dps).
 55	You open the door.
-65	You are no longer wearing uncursed leather armor. You walk a tenth faster now.
-66	You drop uncursed leather armor.
-68	You see uncursed leather armor here.
-69	a - uncursed leather armor
+65	You are no longer wearing uncursed leather armor (AC 2.4). You walk a tenth faster now.
+66	You drop uncursed leather armor (AC 2.4).
+68	You see uncursed leather armor (AC 2.4) here.
+69	a - uncursed leather armor (AC 2.4)
 70	You drink from your waterskin.
-73	You are now wearing uncursed leather armor. You walk a tenth slower now.
+73	You are now wearing uncursed leather armor (AC 2.4). You walk a tenth slower now.
 74	There is a staircase leading up here.
-80	You are no longer wearing uncursed leather armor. You walk a tenth faster now.
-84	You drop uncursed leather armor.
+80	You are no longer wearing uncursed leather armor (AC 2.4). You walk a tenth faster now.
+84	You drop uncursed leather armor (AC 2.4).
 85	You drink from your waterskin.

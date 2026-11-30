@@ -180,7 +180,8 @@ Spectator.describe "the item search" do
       run = room
       run.press "/"
 
-      expect(listed run).to eq ["a dagger", "a spear", "a spear", "a dagger", "a mace"]
+      expect(listed run).to eq ["a dagger (+1.5, 3.3dps)", "a spear (+1.0, 3.6dps)", "a spear (+1.0, 3.6dps)",
+                                "a dagger", "a mace (+0.5, 3.6dps)"]
       expect(run.text).to contain "5 items, nearest first"
       expect(run.text).to contain "no path"
     end
@@ -190,7 +191,7 @@ Spectator.describe "the item search" do
       run.press "/"
 
       run.type "SPE"
-      expect(listed run).to eq ["a spear", "a spear"]
+      expect(listed run).to eq ["a spear (+1.0, 3.6dps)", "a spear (+1.0, 3.6dps)"]
       expect(run.text).to contain "2 of 5 match"
 
       run.press "Backspace", "Backspace", "Backspace"
@@ -408,18 +409,18 @@ Spectator.describe "the item search" do
     it "lists the matching items first in the info panel while the search is open" do
       run = room
       run.hover_map 3, 3
-      expect(run.examine.items).to eq ["a spear", "a dagger"]
+      expect(run.examine.items).to eq ["a spear (+1.0, 3.6dps)", "a dagger (+1.5, 3.3dps)"]
 
       run.press "/"
       run.type "dag"
       run.press "Tab"
       run.hover_map 3, 3
-      expect(run.examine.items).to eq ["a dagger", "a spear"]
+      expect(run.examine.items).to eq ["a dagger (+1.5, 3.3dps)", "a spear (+1.0, 3.6dps)"]
 
       run.press "Escape", "Escape"
       run.hover_map 4, 3
       run.hover_map 3, 3
-      expect(run.examine.items).to eq ["a spear", "a dagger"]
+      expect(run.examine.items).to eq ["a spear (+1.0, 3.6dps)", "a dagger (+1.5, 3.3dps)"]
     end
   end
 

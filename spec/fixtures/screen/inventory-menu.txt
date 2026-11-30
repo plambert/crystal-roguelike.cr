@@ -1,24 +1,24 @@
  —              D1 Lv 1 │#####
  HP        12/12        │#...#
  XP        0/20         │#.@.#
- food             5h50m │#╭─ Inventory ──────────────╮
- water 20/20      6h50m │#│ ← [all]  weapons   arm → │
-╭───────────────────────╮ │ ⟪ a    a dagger        ⟫ │
-│ a dagger              │ │   b    9 arrows          │
-│ unknown               │ │   %      food bag 0/40   │
-│ to hit +1.5           │ ╰──────────────────────────╯
-│ damage 1.0–4.0        │
-│ crit +4.0%            │
-│ swing quick (75)      │
-│ thrown 10 squares     │
-│ 3.3 dps               │
-│ 1.89 dps against a    │
-│ typical foe here      │
-│ weight 10             │
-╰───────────────────────╯
- ▼ Seen                 │
+ food             5h50╭─ Inventory ──────────────────────╮
+ water 20/20      6h50│ ← [all]  weapons   armor   amu → │
+╭───────────────────╮ │ ⟪ a    a dagger (+1.5, 3.3dps) ⟫ │
+│ a dagger          │r│   b    9 arrows (1.0–6.0)        │
+│ unknown           │ │   %      food bag 0/40           │
+│ to hit +1.5       │ ╰──────────────────────────────────╯
+│ damage 1.0–4.0    │   │
+│ crit +4.0%        │   │
+│ swing quick (75)  │   │
+│ thrown 10 squares │ps │
+│ 3.3 dps           │   │
+│ 1.89 dps against  │ 0 │
+│ a typical foe     │ 2 │
+│ here              │   │
+│ weight 10         │   │
+╰───────────────────╯   │
    nothing              │───────────────────────────────────────────────────────
- ▼ Look                 │ a - a dagger
- Point at the map, or   │ b - 9 arrows
+ ▼ Look                 │ a - a dagger (+1.5, 3.3dps)
+ Point at the map, or   │ b - 9 arrows (1.0–6.0)
  press x.               │
                         │

@@ -18,7 +18,7 @@
    stone floor          █
    sconce               █
  ▼ Seen                 █───────────────────────────────────────────────────────
-   15 stones            │ armor and a lit torch.                               │
-   16 fine arrows       │ You carry three spikes and a potion of minor healing.█
+   15 stones (1.0–4.0)  │ armor and a lit torch.                               │
+   16 fine arrows (1.1… │ You carry three spikes and a potion of minor healing.█
    a torch              │ Press ? for the keys.                                █
  ▼ Look                 │ The granite blocks your way. (x 3)                   █

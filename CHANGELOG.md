@@ -423,6 +423,15 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   to one decimal, as "AC 9.4". Under it a row shows your dodge and parry, with DR before them and
   deflect after them when you have any. Under the walking pace a row shows your to-hit and your
   crit chance with what you hold, marked "~" while the weapon is unidentified.
+* The log says how each attack went. A crit hits hard, as "You hit the orc hard for 11.", and a
+  lucky hit says so, as "You get lucky and hit the orc for 3.". A dodge reads "The orc dodges."
+  and a shot turned by a shield reads "The arrow glances off the orc's shield.", where both read
+  as misses before. The same holds for attacks on you and for fights between creatures.
+* The name of an identified weapon or piece of armor ends with its numbers: to hit and dps for a
+  weapon, as "long sword (+1.1, 3.9dps)", to hit and draw for a bow or a sling, and AC, with any
+  DR, for armor, as "plate armor (AC 6.2, DR 1.5)". Arrows, stones and other things you shoot or
+  throw show their damage, as "fine arrows (2.5–6.0)". The short names in the equipment and pack
+  rows and the lines about a shot in flight leave them out.
 * Looking at a creature shows its AC, DR, dodge and parry, how often you land on it and for how
   much in a turn, and the same for it on you, as "you land 53.7% for 2.11 dps". While its gear is
   unidentified the figures are worked out with average gear and say "about". While your own

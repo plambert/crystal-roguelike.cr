@@ -258,7 +258,7 @@ Spectator.describe "quaffing, reading and zapping" do
       run.press "Enter"
 
       expect(run.play.aiming).to be_nil
-      expect(run.log.join " ").to match /bolt (hits|misses) the goblin/
+      expect(run.log.join " ").to match /bolt (hits|grazes|misses) the goblin|goblin fighter dodges the bolt/
     end
 
     it "spends a charge only when the bolt goes" do

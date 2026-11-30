@@ -204,7 +204,7 @@ Spectator.describe "walking a route" do
       game, _dagger = littered
       game.follow route(game, {12, 2})
 
-      expect(game.log.lines).to contain "You see a dagger here."
+      expect(game.log.lines).to contain "You see a dagger (+1.5, 3.3dps) here."
     end
 
     # The item was dropped after the character looked, so it is not on their

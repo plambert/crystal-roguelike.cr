@@ -144,7 +144,7 @@ Spectator.describe "showing a shot once it has landed" do
   end
 
   # What the log says about the arrow and the goblin, once the shot is over.
-  LANDED = /arrow (hits|misses) the goblin fighter/
+  LANDED = /arrow (hits|grazes|misses|glances off) the goblin fighter|goblin fighter dodges the arrow/
 
   # The goblin's bar on the sidebar. The sidebar clips the name and the
   # count to the bar's width.

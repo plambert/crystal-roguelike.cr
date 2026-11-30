@@ -148,11 +148,11 @@ Spectator.describe "what armor costs in pace" do
       letter = game.player.inventory.add(Item.new(Kind::ChainMail)) || raise "pack full"
 
       game.wear letter
-      expect(game.log.lines.last).to eq "You are now wearing chain mail. " \
+      expect(game.log.lines.last).to eq "You are now wearing chain mail (AC 4.5). " \
                                         "You walk 15% slower and swing a tenth slower now."
 
       game.take_off Slot::Body
-      expect(game.log.lines.last).to eq "You are no longer wearing chain mail. " \
+      expect(game.log.lines.last).to eq "You are no longer wearing chain mail (AC 4.5). " \
                                         "You walk 15% faster and swing a tenth faster now."
     end
 
@@ -161,7 +161,7 @@ Spectator.describe "what armor costs in pace" do
       letter = game.player.inventory.add(Item.new(Kind::Shield)) || raise "pack full"
 
       game.wear letter
-      expect(game.log.lines.last).to eq "You are now wearing a shield. You swing a tenth slower now."
+      expect(game.log.lines.last).to eq "You are now wearing a shield (AC 2.0). You swing a tenth slower now."
     end
 
     it "says nothing more about a cap" do
@@ -169,7 +169,7 @@ Spectator.describe "what armor costs in pace" do
       letter = game.player.inventory.add(Item.new(Kind::Cap)) || raise "pack full"
 
       game.wear letter
-      expect(game.log.lines.last).to eq "You are now wearing a cap."
+      expect(game.log.lines.last).to eq "You are now wearing a cap (AC 0.6)."
     end
   end
 
