@@ -34,6 +34,19 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   either way.
 * The debug console's `spawn` takes a size, as in `spawn small shield`, an item level, as in
   `spawn l5 long sword`, and a quality word, as in `spawn 12 fine arrow`.
+* Magic weapons and armor. A magic piece carries a named bonus before its name, after it, or
+  both, as in "keen long sword of piercing" or "sturdy leather armor of the eel". There are
+  twenty of them, from more to hit, crit, damage and quicker blows to penetration, parry, a
+  stun on a parry, AC, DR, dodge, deflect and spikes that cut an attacker you parry. Magic is
+  rare on floor 1 and common by floor 10, where more pieces carry two bonuses, the bonuses are
+  larger, and stronger ones such as "razor", "of sundering" and "adamant" turn up. A blessed
+  piece is magic more often and rolls toward the top of each range. What monsters carry is
+  magic as often as it would be one floor higher. Each bonus has its own line in the item's
+  description.
+* Banes on cursed magic pieces. Each named bonus on a cursed piece is a bane half the time:
+  "clumsy" to hit, "dull" damage, "leaden" blows, "thin" AC, or "of misfortune", which lets
+  attackers get lucky more often. A scroll of remove curse lifts the curse and leaves the bane.
+* The debug console's `spawn` takes a named bonus, as in `spawn keen dagger of piercing`.
 * Plate armor, the heaviest body armor, turns up from floor 6. It has the most AC and is the one
   armor that turns part of every blow. You attack two fifths slower in it and walk slower than in
   chain mail. Blessed plate slows your attacks only a quarter.

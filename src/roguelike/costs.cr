@@ -80,7 +80,7 @@ module Roguelike
     def self.swing(item : Item?) : Int32
       return BARE unless item && Player.swung?(item)
 
-      item.kind.swing
+      item.swing
     end
 
     # What shooting with the ranged weapon *item*, or throwing *item*, costs.

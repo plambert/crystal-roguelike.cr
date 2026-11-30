@@ -44,15 +44,16 @@ module Roguelike
     #
     # The parts come in this order and each one may be left out:
     #
-    #     [count] [blessing] [condition] [quality] [lN] [lit] [size] <kind>
+    #     [count] [blessing] [condition] [quality] [lN] [lit] [size] [prefix] <kind> [suffix]
     #
     # So `l5 bow`, `mwk sh sword`, `12 fine arrow`, `cursed chain mail`,
-    # `lit torch`, `small shield` and `pot heal` all name something. `lN` is
-    # item level N. A size means nothing on anything but armor.
+    # `lit torch`, `small shield`, `keen dagger of piercing` and `pot heal`
+    # all name something. `lN` is item level N. A size means nothing on
+    # anything but armor. An affix the kind cannot carry is dropped.
     #
-    # Nothing here rolls. A level nobody typed is 1 and a quality nobody
-    # typed is zero, so spawning an item leaves every stream of the run where
-    # it was.
+    # Nothing here rolls. A level nobody typed is 1, a quality nobody typed
+    # is zero and an affix rolls the middle of its range, so spawning an
+    # item leaves every stream of the run where it was.
     def self.item(words : Array(String)) : Item | String
       left = words.map &.downcase
       return "say what to make." if left.empty?
@@ -64,6 +65,7 @@ module Roguelike
       level = take_level left
       lit = take_alight left
       size = take SIZES, left
+      affixes = [take_affix(left, AffixForm::Prefix), take_affix(left, AffixForm::Suffix)].compact
 
       found = kinds left
       return "nothing is called #{left.join ' '}." if found.empty?
@@ -72,7 +74,26 @@ module Roguelike
       Item.new found.first, condition || Condition::Plain,
         count || 1, blessing: blessing || Blessing::Uncursed,
         blessing_known: !blessing.nil?, lit: lit, size: size || Size::Medium,
-        level: level || 1, quality: quality || Ratio::ZERO
+        level: level || 1, quality: quality || Ratio::ZERO,
+        affixes: affixes.select(&.kind.facts.fits.fits?(found.first))
+    end
+
+    # The affix of *form* named at the front of *words* for a prefix, or at
+    # the back for a suffix, taken off it. `nil` when there is none.
+    private def self.take_affix(words : Array(String), form : AffixForm) : Affix?
+      AffixKind.values.each do |kind|
+        facts = kind.facts
+        next unless facts.form == form
+
+        named = facts.name.split ' '
+        next if words.size <= named.size
+
+        at = form.prefix? ? 0 : words.size - named.size
+        next unless words[at, named.size] == named
+
+        words.delete_at at, named.size
+        return Affix.new(kind, Ratio.new(Ratio::SCALE // 2))
+      end
     end
 
     # Every kind *words* could name.

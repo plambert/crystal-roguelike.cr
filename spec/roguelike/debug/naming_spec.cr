@@ -15,6 +15,18 @@ Spectator.describe Roguelike::Debug do
     found
   end
 
+  it "names a magic item by its prefix and its suffix" do
+    sword = made "l3 keen dagger of piercing"
+
+    expect(sword.kind).to eq Kind::Dagger
+    expect(sword.level).to eq 3
+    expect(sword.affixes.map &.kind).to eq [Roguelike::AffixKind::Keen, Roguelike::AffixKind::Piercing]
+  end
+
+  it "drops an affix the kind cannot carry" do
+    expect(made("spiked dagger").affixes).to be_empty
+  end
+
   # Why *text* names nothing. Fails the example when it names something.
   def refused(text : String) : String
     found = Debug.item text.split

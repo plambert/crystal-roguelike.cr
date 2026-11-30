@@ -28,7 +28,10 @@ module Roguelike
     # Format 5 gives every item a level and a quality in place of its `+N`,
     # in the run a header carries. Item stats change with it, so every
     # older file is refused.
-    FORMAT = 5
+    #
+    # Format 6 gives magic items their affixes, so every older file is
+    # refused.
+    FORMAT = 6
 
     # The formats this build reads.
     READS = FORMAT..FORMAT
