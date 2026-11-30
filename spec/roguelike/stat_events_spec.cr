@@ -114,7 +114,7 @@ Spectator.describe Roguelike::Event::StatChanged do
 
   it "names every stat once and holds the player's numbers" do
     player = Player.new "arena", 3, 3
-    reading = Event::StatChanged.reading player
+    reading = Event::StatChanged.reading player, 1
     expect(reading.size).to eq(Event::StatChanged::NAMES.size)
     expect(reading[0]).to eq(player.hit_points.ceil)
     expect(reading[Event::StatChanged::NAMES.index!("ac")]).to eq(player.armor_class)

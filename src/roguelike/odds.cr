@@ -47,10 +47,10 @@ module Roguelike
       held = player.wielded
       defense = creature.defense depth
 
-      offense = player.offense held.try(&.shown)
-      rate = player.per_turn(defense, held.try(&.shown)) if player.rate_known?
+      offense = player.offense held.try(&.shown(depth))
+      rate = player.per_turn(defense, held.try(&.shown(depth))) if player.rate_known?
 
-      against = player.defense shown: true
+      against = player.defense depth
       blows = creature.offense seeming: depth
       worn = player.armor_known?
       taken = Combat.per_turn(blows, against, creature.swing(depth)) if worn

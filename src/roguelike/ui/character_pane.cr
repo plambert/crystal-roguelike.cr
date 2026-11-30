@@ -359,25 +359,26 @@ module Roguelike::Ui
       @number_names.put_right "Turn", Palette.faint
 
       @numbers.clear
-      @numbers.put 0, CharacterPane.armor_class(player), Palette.strong
+      @numbers.put 0, CharacterPane.armor_class(player, game.depth), Palette.strong
       @numbers.put GOLD, player.gold.to_s, Palette.coin
       @numbers.put_right game.turn.to_s, Palette.plain
 
-      written_guards player
+      written_guards player, game.depth
       written_scores player
       written_pacing game
-      written_aim player
+      written_aim player, game.depth
       written_achievements player
       written_slots game
       written_pack game
 
-      @scoring.summary = "AC #{CharacterPane.armor_class(player)}"
+      @scoring.summary = "AC #{CharacterPane.armor_class(player, game.depth)}"
     end
 
-    # The character's AC as the pane writes it, as "9.4". Unidentified
-    # armor counts as `Item#shown` gives it, and a `~` in front says so.
-    def self.armor_class(player : Player) : String
-      shown = player.defense(shown: true).ac.to_s
+    # The character's AC on the floor at *depth* as the pane writes it, as
+    # "9.4". Unidentified armor counts as `Item#shown` gives it at *depth*,
+    # and a `~` in front says so.
+    def self.armor_class(player : Player, depth : Int32) : String
+      shown = player.defense(depth).ac.to_s
       player.armor_known? ? shown : "~#{shown}"
     end
 
@@ -390,9 +391,9 @@ module Roguelike::Ui
     # Each takes the room of its widest value and one cell more, so the
     # four fit the narrow panel. DR and deflect are left out at zero, and
     # the ones after them move left. Unidentified armor counts as
-    # `Item#shown` gives it, as for the AC.
-    private def written_guards(player : Player) : Nil
-      defense = player.defense shown: true
+    # `Item#shown` gives it at *depth*, as for the AC.
+    private def written_guards(player : Player, depth : Int32) : Nil
+      defense = player.defense depth
       found = [
         {"DR", defense.dr.to_s, !defense.dr.zero?},
         {"Dodge", defense.dodge.to_s, true},
@@ -413,11 +414,11 @@ module Roguelike::Ui
     end
 
     # The to-hit and the crit chance of the character's blow, with what is
-    # in the hand. An unidentified weapon counts as `Item#shown` gives it,
-    # and a `~` in front says so.
-    private def written_aim(player : Player) : Nil
+    # in the hand. An unidentified weapon counts as `Item#shown` gives it at
+    # *depth*, and a `~` in front says so.
+    private def written_aim(player : Player, depth : Int32) : Nil
       held = player.wielded
-      offense = player.offense held.try(&.shown)
+      offense = player.offense held.try(&.shown(depth))
       mark = held.nil? || held.identified? ? "" : "~"
 
       @aim.clear
@@ -429,11 +430,11 @@ module Roguelike::Ui
 
     # The melee rate the pacing row writes against *against*. "?" while a
     # stat it needs is not identified, and a `~` in front while *exact* is
-    # false.
-    def self.rate(player : Player, against : Defense, exact : Bool) : String
+    # false. The weapon counts as `Item#shown` gives it at *depth*.
+    def self.rate(player : Player, against : Defense, exact : Bool, depth : Int32) : String
       return "? dps" unless player.rate_known?
 
-      "#{exact ? "" : "~"}#{Detail.dps player.per_turn(against, player.wielded.try(&.shown))} dps"
+      "#{exact ? "" : "~"}#{Detail.dps player.per_turn(against, player.wielded.try(&.shown(depth)))} dps"
     end
 
     # The experience bar: how far through the level the character is.
@@ -570,7 +571,7 @@ module Roguelike::Ui
       @pacing.clear
       @pacing.put 0, "Walk", Palette.faint
       @pacing.put VALUE, "#{player.speed * 100 // player.stride}%", Palette.plain
-      @pacing.put_right CharacterPane.rate(player, against, exact), Palette.plain
+      @pacing.put_right CharacterPane.rate(player, against, exact, game.depth), Palette.plain
     end
 
     # The noise bar: how many squares the character's recent noise carries.

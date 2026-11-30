@@ -245,10 +245,10 @@ module Roguelike
     # The events file and the observation carry this in place of the old
     # armor class. Combat reads `#defense`.
     #
-    # *seen* counts each unidentified piece as `Item#seeming` gives it, which
-    # is what the character can be shown.
-    def armor_class(seen : Bool = false) : Int32
-      total = worn.sum(Fixed::ZERO) { |_slot, item| (seen ? item.seeming : item).ac SIZE }
+    # A *seeming* level counts each unidentified piece as `Item#seeming`
+    # gives it at that level, which is what the character can be shown.
+    def armor_class(seeming : Int32? = nil) : Int32
+      total = worn.sum(Fixed::ZERO) { |_slot, item| (seeming ? item.seeming(seeming) : item).ac SIZE }
 
       Math.max total.rounded + worn_attributes.modifier(Attributes::Which::Dexterity), 0
     end
@@ -279,13 +279,14 @@ module Roguelike
     #
     # *held* is the wielded weapon unless another is named.
     #
-    # *seen* counts an unidentified weapon as `Item#seeming` gives it.
-    def to_hit(held : Item? = wielded, seen : Bool = false) : Int32
+    # A *seeming* level counts an unidentified weapon as `Item#seeming`
+    # gives it at that level.
+    def to_hit(held : Item? = wielded, seeming : Int32? = nil) : Int32
       bonus = worn_attributes.modifier(Attributes::Which::Dexterity) - @sustenance.to_hit_penalty +
               fed_melee
       return bonus unless held && Player.swung?(held)
 
-      bonus + (seen ? held.seeming : held).to_hit.rounded
+      bonus + (seeming ? held.seeming(seeming) : held).to_hit.rounded
     end
 
     # Whether what is in the hand is swung for its own span.
@@ -448,13 +449,13 @@ module Roguelike
     # AC from level and every piece worn. Dodge from dexterity and the
     # pieces. Parry from the pieces and the weapon in hand.
     #
-    # *shown* counts each piece as `Item#shown` gives it, which is what the
-    # character can be shown.
-    def defense(shown : Bool = false) : Defense
+    # A *seeming* level counts each piece as `Item#shown` gives it at that
+    # level, which is what the character can be shown.
+    def defense(seeming : Int32? = nil) : Defense
       gear = worn.map &.[1]
       held = wielded
       gear << held if held && Player.swung?(held)
-      gear = gear.map { |item| item.shown.as(Item) } if shown
+      gear = gear.map { |item| item.shown(seeming).as(Item) } if seeming
 
       Combat.defense gear, SIZE, ac: base_ac,
         dodges: [Combat.dexterity_dodge(worn_attributes.dexterity)]

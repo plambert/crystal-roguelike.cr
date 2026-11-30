@@ -297,17 +297,19 @@ module Roguelike
                      @deflect : Chance? = nil)
       end
 
-      # The block for *player*. *sustained* false leaves out hunger, thirst
-      # and the waterskin. *lore* names what is in the food bag.
-      def self.of(player : Player, sustained : Bool = true,
+      # The block for *player* on the floor at *depth*. Unidentified gear
+      # counts as `Item#shown` gives it at *depth*. *sustained* false leaves
+      # out hunger, thirst and the waterskin. *lore* names what is in the
+      # food bag.
+      def self.of(player : Player, depth : Int32, sustained : Bool = true,
                   lore : Lore? = nil) : Character
         statuses = [] of Status
         statuses << Status::Blind if player.blind?
         statuses << Status::Hurried if player.pace.hurried?
         statuses << Status::Dragging if player.pace.dragging?
         body = player.sustenance
-        blow = player.offense player.wielded.try(&.shown)
-        guard = player.defense shown: true
+        blow = player.offense player.wielded.try(&.shown(depth))
+        guard = player.defense depth
 
         new pos: player.at,
           hit_points: player.hit_points,
@@ -865,7 +867,7 @@ module Roguelike
       new turn: game.turn,
         floor: ground.id,
         depth: World.depth(ground.id),
-        player: Character.of(game.player, game.sustenance?, game.lore),
+        player: Character.of(game.player, game.depth, game.sustenance?, game.lore),
         map: Grid.new(ground.columns, ground.rows,
           known.to_map(ground, UNKNOWN)),
         visible: Grid.new(ground.columns, ground.rows,
