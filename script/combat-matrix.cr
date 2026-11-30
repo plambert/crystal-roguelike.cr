@@ -5,6 +5,7 @@
 #     crystal run script/combat-matrix.cr -- solve
 #     crystal run script/combat-matrix.cr -- plan
 #     crystal run script/combat-matrix.cr -- affixes
+#     crystal run script/combat-matrix.cr -- range
 #
 # Every figure is closed form, from `Combat.land_chance` and
 # `Combat.mean_damage`, so it runs in a moment and draws no numbers. Each row
@@ -32,6 +33,10 @@
 # the d20, so `solve` also prints the damage factor, in basis points, that
 # brings its mean damage per attack back down. `plan` prints
 # how the example kinds in the plan would land against the par character.
+#
+# `range` prints the d20 figures of the build before the revamp for each
+# kind on every floor of its range, against that build's par character:
+# the chance to land each way, the turns to kill and the turns to die.
 #
 # `affixes` prints, for each floor from 1 to 10 and each kind that lives
 # there, the turns to kill and the turns to die of three par characters.
@@ -356,6 +361,24 @@ when "plan"
     puts "%-16s %2d | %6.1f%% %8s | %5.1f%% %8s" % {kind.label, floor, you * 100,
                                                     Combat.land_chance(player.offense, planned),
                                                     it * 100, Combat.land_chance(attack, player.defense)}
+  end
+  exit
+when "range"
+  puts "kind              fl | you land  turns | it land  turns"
+  kinds.each do |kind|
+    old = OLD[kind]
+    health = kind.hit_points.value / 100.0
+    (first_floor(kind)..Math.min(kind.depths.end, PAR.keys.max)).each do |floor|
+      par = PAR[floor]
+      mine = Costs::TURN / character(floor).swing
+      theirs = kind.speed / creature(kind, floor).swing
+      you = faces(par.aim, old.armor_class)
+      it = faces(old.to_hit, par.armor)
+      dice = floor == 1 ? ItemKind::ShortSword.damage : ItemKind::Dagger.damage.with_bonus(par.bonus)
+      kill = health / (you * mean(dice) * mine)
+      die = par.hit_points / (it * mean(Dice.parse(old.damage)) * theirs)
+      puts "%-16s %3d | %7.1f%% %6.1f | %6.1f%% %6.1f" % {kind.label, floor, you * 100, kill, it * 100, die}
+    end
   end
   exit
 when "affixes"
