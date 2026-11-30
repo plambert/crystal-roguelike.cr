@@ -329,27 +329,15 @@ module Roguelike::Ui
     # average one for the floor, and the figures that read it say "about".
     # A rate that reads the character's own unidentified gear is left out.
     def self.measure(game : Game, creature : Monster) : Array(String)
-      player = game.player
-      depth = game.depth
-      theirs = creature.gear_known?
-      held = player.wielded
-      defense = creature.defense depth
-
-      offense = player.offense held.try(&.shown)
-      land = Combat.land_chance offense, defense
-      rate = player.per_turn(defense, held.try(&.shown)).as(Fixed?) if player.rate_known?
-      mine = held.nil? || !Player.swung?(held) || held.identified?
-
-      against = player.defense shown: true
-      blows = creature.offense seeming: depth
-      landed = Combat.land_chance blows, against
-      worn = player.armor_known?
-      taken = Combat.per_turn(blows, against, creature.swing(depth)).as(Fixed?) if worn
+      odds = Odds.of game, creature
+      theirs = odds.exact?
+      mine = theirs && odds.held_known?
+      worn = theirs && odds.worn_known?
 
       [
-        "#{theirs ? "" : "about "}#{guarded defense}",
-        "you land #{chance land, theirs && mine}#{per_turn rate, theirs && mine}",
-        "it lands #{chance landed, theirs && worn} on you#{per_turn taken, theirs && worn}",
+        "#{theirs ? "" : "about "}#{guarded odds.defense}",
+        "you land #{chance odds.lands, mine}#{per_turn odds.dps, mine}",
+        "it lands #{chance odds.lands_on_you, worn} on you#{per_turn odds.dps_on_you, worn}",
       ]
     end
 
