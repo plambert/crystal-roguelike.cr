@@ -14,9 +14,9 @@
 # 400 baseline bot runs. Under the d20 its gear was a dagger and leather
 # armor, with enchantments that gave the median aim, damage bonus and armor
 # class. Its gear now is the same dagger and leather armor at item level
-# `ITEM_LEVEL`, quality 0, plain. A kind carries its average kit: the weapon
+# `item_level`, quality 0, plain. A kind carries its average kit: the weapon
 # and the garb it always has, a short sword when it is armed half the time
-# or more, plain condition, at `ITEM_LEVEL` as well.
+# or more, plain condition, at `item_level` as well.
 #
 # Columns, each way: the chance to land, the mean damage of one attack,
 # damage per turn, and the turns it takes to kill. "you" is the character
@@ -49,12 +49,10 @@ PAR = {
   11 => Par.new(12, 20, 3, 3, 56),
 }
 
-# The item level of the par kit and a kind's average kit on *floor*.
-#
-# The character arrives with gear from the floors above, and what a monster
-# carries rolls a floor shallower, so both are one floor up.
+# The item level of the par kit and a kind's average kit on *floor*, which
+# is the floor itself.
 def item_level(floor : Int32) : Int32
-  Math.max floor - 1, 1
+  floor
 end
 
 # A kind's d20 numbers in its average kit, before the revamp.

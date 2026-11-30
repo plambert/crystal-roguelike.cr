@@ -146,21 +146,11 @@ module Roguelike
     # The whole stack comes out one step up or none of it does.
     FLETCHED = [0, 0, 10, 20, 30, 35, 40, 45, 50, 50]
 
-    # What a monster carries rolls its level from this many floors
-    # shallower than the floor it lives on.
-    SHALLOWER = 1
-
     # The level of an item with *blessing* turning up on the floor at
     # *depth*, rolled on *rng*. Never below 1.
     def self.level(rng : Rng, depth : Int32, blessing : Blessing) : Int32
       shift = Items.pick rng, blessing.cursed? ? CURSED_SHIFTS : SHIFTS
       Math.max depth + shift, 1
-    end
-
-    # The floor what a monster on the floor at *depth* carries rolls its
-    # level from. `nil` stays `nil`.
-    def self.carried(depth : Int32?) : Int32?
-      depth.try { |deep| Math.max deep - SHALLOWER, 1 }
     end
 
     # The shallowest floor *kind* turns up on.
@@ -339,7 +329,7 @@ module Roguelike
     # stream derived for it, so what else the creature carries is what it
     # carried before its armor could be cursed.
     #
-    # Everything rolls its level from `#carried`.
+    # Everything rolls its level from *depth*, as anything lying about does.
     #
     # The weapon comes first, so `Monster#outfit` readies it before anything
     # else that wants the hand.
@@ -377,7 +367,7 @@ module Roguelike
       ammunition = ranged_weapon.try &.ammunition
       return [] of Item unless ranged_weapon && ammunition
 
-      weapon = Items.make rng, ranged_weapon, CONDITIONS, carried(depth)
+      weapon = Items.make rng, ranged_weapon, CONDITIONS, depth
       count = Math.max kind.quiver.roll(rng), 1
       step = rng.rand(100) < fletched(depth) ? Item::STEPS[3] : 0
 
@@ -387,12 +377,11 @@ module Roguelike
     # The body armor *piece*, cut for *size*, with its blessing, level and
     # quality rolled on *rng*.
     #
-    # They roll the way they do on anything lying about, with the level from
-    # `#carried`.
+    # They roll the way they do on anything lying about.
     private def self.dressed(rng : Rng, piece : ItemKind, condition : Condition,
                              size : Size, depth : Int32?) : Item
       blessing = Items.pick rng, Items::BLESSINGS
-      level, quality = Items.made rng, piece, blessing, carried(depth)
+      level, quality = Items.made rng, piece, blessing, depth
 
       Item.new piece, condition, blessing: blessing, size: size, level: level, quality: quality
     end
@@ -415,7 +404,7 @@ module Roguelike
       kind = Items.pick rng, kinds
       return Item.new kind, count: rng.rand(draw.count) if kind.item_class.treasure?
 
-      item = Items.make rng, kind, CONDITIONS, carried(depth), size
+      item = Items.make rng, kind, CONDITIONS, depth, size
       item.kindle
       item
     end

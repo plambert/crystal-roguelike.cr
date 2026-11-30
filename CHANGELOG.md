@@ -331,8 +331,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * Weapons and armor no longer carry a plus. Each piece has an item level from the floor it turns
   up on, and a quality that says how good this one is. Both size its numbers: to hit, damage, AC
   and DR. A deeper piece is a little better, about a sixth better by floor 10, and quality moves
-  a piece up to a fifth either way. What monsters carry is from a floor shallower. Dodge, parry,
-  deflect and crit stay the same on every piece of a kind.
+  a piece up to a fifth either way. Dodge, parry, deflect and crit stay the same on every piece
+  of a kind.
 * Arrows, stones, darts and rocks come crude, rough, plain, fine or superb in place of a plus,
   and their name says which. An orc archer's arrows are sometimes fine.
 * A cursed piece is from no deeper than the floor and is worse than most. A blessed one is better

@@ -98,28 +98,22 @@ Spectator.describe Roguelike::Loot do
 
         expect(worn.all?(&.kind.item_class.armor?)).to be_true
         expect(cursed).to be_within(1.0).of(5.0)
-        expect(worn.max_of(&.level)).to be <= 3 + 2
+        expect(worn.max_of(&.level)).to be <= 4 + 2
       end
     end
   end
 
   describe "the level of what a monster carries" do
-    it "rolls a floor shallower than the floor it lives on" do
+    it "rolls from the floor it lives on" do
       rng = Rng.new(SEED).derive "levels"
       levels = [] of Int32
       2_000.times do
         Loot.for(Creature::Orc, rng, 6).each { |item| levels << item.level if item.kind.sized? && !item.kind.stacks? }
       end
 
-      expect(levels.min).to be >= 4
-      expect(levels.max).to be <= 7
-      expect(levels.count(5)).to be > levels.size // 2
-    end
-
-    it "holds the level at 1 on the first floor" do
-      expect(Loot.carried 1).to eq 1
-      expect(Loot.carried 6).to eq 5
-      expect(Loot.carried nil).to be_nil
+      expect(levels.min).to be >= 5
+      expect(levels.max).to be <= 8
+      expect(levels.count(6)).to be > levels.size // 2
     end
   end
 

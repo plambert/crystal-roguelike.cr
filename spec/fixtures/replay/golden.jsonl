@@ -1,4 +1,4 @@
-{"type":"header","format":5,"game_version":"0.7.0+gb5327c4+","crystal_version":"1.22.3","seed":4273,"generate":true,"streams":{"generator":10,"litter":5,"loot":8,"ammunition":3,"lore":1,"combat":1,"handling":1,"use":1,"wander":1,"mend":1,"sizes":2,"stray":1,"split":2,"brawl":1,"pantry":1},"player":"tester","source":"human","started_at":"2026-11-30T04:27:31Z","turn":0,"log":["You are in a dungeon with a short sword, leather armor and a lit torch.","You carry three spikes and a potion of minor healing. Press ? for the keys."],"state":"sha256s:39e4440e93e9ef9ad5e05158b3cf7fb0613ceb62e0c0fc71dbc425d96d227d27","every":25}
+{"type":"header","format":5,"game_version":"0.7.0+gffe36ec+","crystal_version":"1.22.3","seed":4273,"generate":true,"streams":{"generator":10,"litter":5,"loot":8,"ammunition":3,"lore":1,"combat":1,"handling":1,"use":1,"wander":1,"mend":1,"sizes":2,"stray":1,"split":2,"brawl":1,"pantry":1},"player":"tester","source":"human","started_at":"2026-11-30T04:43:16Z","turn":0,"log":["You are in a dungeon with a short sword, leather armor and a lit torch.","You carry three spikes and a potion of minor healing. Press ? for the keys."],"state":"sha256s:39e4440e93e9ef9ad5e05158b3cf7fb0613ceb62e0c0fc71dbc425d96d227d27","every":25}
 {"type":"act","turn":1,"action":{"t":"apply","item":355}}
 {"type":"act","turn":2,"action":{"t":"move","dir":"nw"}}
 {"type":"act","turn":3,"action":{"t":"drop","item":358}}
@@ -82,4 +82,4 @@
 {"type":"act","turn":88,"action":{"t":"move","dir":"sw"}}
 {"type":"act","turn":88,"action":{"t":"move","dir":"n"}}
 {"type":"act","turn":89,"action":{"t":"drink"}}
-{"type":"footer","turn":89,"outcome":"truncated","ending":"playing","ended_at":"2026-11-30T04:27:31Z"}
+{"type":"footer","turn":89,"outcome":"truncated","ending":"playing","ended_at":"2026-11-30T04:43:16Z"}

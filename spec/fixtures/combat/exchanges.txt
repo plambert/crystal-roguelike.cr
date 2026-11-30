@@ -5,13 +5,13 @@
   4 violet jelly    you hit     hit  5682 lk 100   185  it missed  hit  1429 lk 100
   5 rat             you missed  hit  5435 lk 100        it hit     hit  6042 lk 100   100
   6 wolf            you hit     hit  4310 lk 100   126  it missed  hit  3348 lk 100
-  7 bear            you hit     hit  4444 lk 100   144  it missed  hit  1429 lk 100
+  7 bear            you hit     hit  4464 lk 100   144  it missed  hit  1429 lk 100
   8 boar            you hit     hit  4082 lk 100   190  it hit     hit  1781 lk 100   322
-  9 giant snake     you hit     hit  3704 lk 100   148  it hit     hit  1501 lk 100   499
+  9 giant snake     you hit     hit  3663 lk 100   148  it hit     hit  1501 lk 100   499
  10 zombie          you hit     hit  5405 lk 100   141  it hit     hit  1429 lk 100   846
- 11 imp             you hit     hit  4695 lk 100   110  it missed  hit  1814 lk 100
+ 11 imp             you hit     hit  4651 lk 100   110  it missed  hit  1814 lk 100
  12 gelatinous cube  you hit     hit  5556 lk 100   103  it missed  hit  1429 lk 100
- 13 stone golem     you missed  hit  2899 lk 100        it missed  hit  1429 lk 100
+ 13 stone golem     you missed  hit  2924 lk 100        it missed  hit  1429 lk 100
  14 white slime     you missed  hit  5208 lk 100        it missed  hit  3808 lk 100
  15 goblin fighter  you missed  hit  4902 lk 100        it missed  hit  2665 lk 100
  16 orc             you hit     hit  3610 lk 100   168  it missed  hit  1429 lk 100
@@ -19,13 +19,13 @@
  18 violet jelly    you missed  hit  5682 lk 100        it missed  hit  1429 lk 100
  19 rat             you hit     hit  5435 lk 100   135  it missed  hit  6042 lk 100
  20 wolf            you hit     hit  4310 lk 100   141  it missed  hit  3348 lk 100
- 21 bear            you missed  hit  4444 lk 100        it hit     hit  1429 lk 100  1055
+ 21 bear            you missed  hit  4464 lk 100        it hit     hit  1429 lk 100  1055
  22 boar            you missed  hit  4082 lk 100        it hit     hit  1781 lk 100   281
- 23 giant snake     you missed  hit  3704 lk 100        it missed  hit  1501 lk 100
+ 23 giant snake     you missed  hit  3663 lk 100        it missed  hit  1501 lk 100
  24 zombie          you hit     hit  5405 lk 100   104  it missed  hit  1429 lk 100
- 25 imp             you hit     hit  4695 lk 100   183  it hit     hit  1814 lk 100   166
+ 25 imp             you hit     hit  4651 lk 100   183  it hit     hit  1814 lk 100   166
  26 gelatinous cube  you hit     hit  5556 lk 100   174  it missed  hit  1429 lk 100
- 27 stone golem     you hit     hit  2899 lk 100   131  it hit     hit  1429 lk 100  1704
+ 27 stone golem     you hit     hit  2924 lk 100   131  it hit     hit  1429 lk 100  1704
  28 white slime     you hit     hit  5208 lk 100   110  it missed  hit  3808 lk 100
  29 goblin fighter  you hit     hit  4902 lk 100   147  it missed  hit  2665 lk 100
  30 orc             you hit     hit  3610 lk 100   117  it missed  hit  1429 lk 100
@@ -33,13 +33,13 @@
  32 violet jelly    you missed  hit  5682 lk 100        it missed  hit  1429 lk 100
  33 rat             you hit     hit  5435 lk 100   163  it hit     hit  6042 lk 100   100
  34 wolf            you missed  hit  4310 lk 100        it missed  hit  3348 lk 100
- 35 bear            you missed  hit  4444 lk 100        it missed  hit  1429 lk 100
+ 35 bear            you missed  hit  4464 lk 100        it missed  hit  1429 lk 100
  36 boar            you hit     hit  4082 lk 100   180  it missed  hit  1781 lk 100
- 37 giant snake     you hit     hit  3704 lk 100   108  it missed  hit  1501 lk 100
+ 37 giant snake     you hit     hit  3663 lk 100   108  it missed  hit  1501 lk 100
  38 zombie          you missed  hit  5405 lk 100        it missed  hit  1429 lk 100
- 39 imp             you hit     hit  4695 lk 100   125  it missed  hit  1814 lk 100
+ 39 imp             you hit     hit  4651 lk 100   125  it missed  hit  1814 lk 100
  40 gelatinous cube  you hit     hit  5556 lk 100   124  it missed  hit  1429 lk 100
- 41 stone golem     you hit     hit  2899 lk 100   115  it missed  hit  1429 lk 100
+ 41 stone golem     you hit     hit  2924 lk 100   115  it missed  hit  1429 lk 100
  42 white slime     you missed  hit  5208 lk 100        it hit     hit  3808 lk 100   192
  43 goblin fighter  you missed  hit  4902 lk 100        it missed  hit  2665 lk 100
  44 orc             you hit     hit  3610 lk 100   135  it missed  hit  1429 lk 100
@@ -47,13 +47,13 @@
  46 violet jelly    you hit     hit  5682 lk 100   133  it missed  hit  1429 lk 100
  47 rat             you hit     hit  5435 lk 100   193  it hit     hit  6042 lk 100   100
  48 wolf            you missed  hit  4310 lk 100        it missed  hit  3348 lk 100
- 49 bear            you hit     hit  4444 lk 100   184  it hit     hit  1429 lk 100  1388
+ 49 bear            you hit     hit  4464 lk 100   184  it hit     hit  1429 lk 100  1388
  50 boar            you missed  hit  4314 lk 100        it missed  hit  1781 lk 100
- 51 giant snake     you hit     hit  3929 lk 100   364  it lucky   hit  1501 lk 100   956
+ 51 giant snake     you hit     hit  3887 lk 100   364  it lucky   hit  1501 lk 100   956
  52 zombie          you missed  hit  5641 lk 100        it missed  hit  1429 lk 100
- 53 imp             you dodged  hit  4933 lk 100        it missed  hit  1814 lk 100
+ 53 imp             you dodged  hit  4889 lk 100        it missed  hit  1814 lk 100
  54 gelatinous cube  you hit     hit  5789 lk 100   283  it missed  hit  1429 lk 100
- 55 stone golem     you missed  hit  3099 lk 100        it hit     hit  1429 lk 100  1593
+ 55 stone golem     you missed  hit  3125 lk 100        it hit     hit  1429 lk 100  1593
  56 white slime     you hit     hit  5446 lk 100   286  it hit     hit  3808 lk 100   266
  57 goblin fighter  you hit     hit  5140 lk 100   322  it missed  hit  2665 lk 100
  58 orc             you hit     hit  3833 lk 100   464  it hit     hit  1429 lk 100   766
@@ -61,13 +61,13 @@
  60 violet jelly    you hit     hit  5914 lk 100   308  it missed  hit  1429 lk 100
  61 rat             you missed  hit  5670 lk 100        it hit     hit  6042 lk 100   100
  62 wolf            you missed  hit  4545 lk 100        it missed  hit  3348 lk 100
- 63 bear            you missed  hit  4681 lk 100        it missed  hit  1429 lk 100
+ 63 bear            you missed  hit  4701 lk 100        it missed  hit  1429 lk 100
  64 boar            you missed  hit  4314 lk 100        it missed  hit  1781 lk 100
- 65 giant snake     you missed  hit  3929 lk 100        it missed  hit  1501 lk 100
+ 65 giant snake     you missed  hit  3887 lk 100        it missed  hit  1501 lk 100
  66 zombie          you hit     hit  5641 lk 100   387  it missed  hit  1429 lk 100
- 67 imp             you missed  hit  4933 lk 100        it missed  hit  1814 lk 100
+ 67 imp             you missed  hit  4889 lk 100        it missed  hit  1814 lk 100
  68 gelatinous cube  you hit     hit  5789 lk 100   343  it missed  hit  1429 lk 100
- 69 stone golem     you missed  hit  3099 lk 100        it missed  hit  1429 lk 100
+ 69 stone golem     you missed  hit  3125 lk 100        it missed  hit  1429 lk 100
  70 white slime     you missed  hit  5446 lk 100        it missed  hit  3808 lk 100
  71 goblin fighter  you missed  hit  5140 lk 100        it missed  hit  2665 lk 100
  72 orc             you missed  hit  3833 lk 100        it hit     hit  1429 lk 100   952
@@ -75,13 +75,13 @@
  74 violet jelly    you missed  hit  5914 lk 100        it hit     hit  1429 lk 100   434
  75 rat             you hit     hit  5670 lk 100   454  it missed  hit  6042 lk 100
  76 wolf            you hit     hit  4545 lk 100   381  it missed  hit  3348 lk 100
- 77 bear            you hit     hit  4681 lk 100   446  it missed  hit  1429 lk 100
+ 77 bear            you hit     hit  4701 lk 100   446  it missed  hit  1429 lk 100
  78 boar            you missed  hit  4314 lk 100        it missed  hit  1781 lk 100
- 79 giant snake     you missed  hit  3929 lk 100        it missed  hit  1501 lk 100
+ 79 giant snake     you missed  hit  3887 lk 100        it missed  hit  1501 lk 100
  80 zombie          you hit     hit  5641 lk 100   330  it missed  hit  1429 lk 100
- 81 imp             you dodged  hit  4933 lk 100        it missed  hit  1814 lk 100
+ 81 imp             you dodged  hit  4889 lk 100        it missed  hit  1814 lk 100
  82 gelatinous cube  you missed  hit  5789 lk 100        it missed  hit  1429 lk 100
- 83 stone golem     you hit     hit  3099 lk 100   393  it hit     hit  1429 lk 100  1735
+ 83 stone golem     you hit     hit  3125 lk 100   393  it hit     hit  1429 lk 100  1735
  84 white slime     you missed  hit  5446 lk 100        it hit     hit  3808 lk 100   160
  85 goblin fighter  you missed  hit  5140 lk 100        it hit     hit  2665 lk 100   297
  86 orc             you hit     hit  3833 lk 100   275  it hit     hit  1429 lk 100   385
@@ -89,12 +89,12 @@
  88 violet jelly    you hit     hit  5914 lk 100   453  it missed  hit  1429 lk 100
  89 rat             you hit     hit  5670 lk 100   446  it hit     hit  6042 lk 100   100
  90 wolf            you missed  hit  4545 lk 100        it missed  hit  3348 lk 100
- 91 bear            you hit     hit  4681 lk 100   288  it missed  hit  1429 lk 100
+ 91 bear            you hit     hit  4701 lk 100   288  it missed  hit  1429 lk 100
  92 boar            you missed  hit  4314 lk 100        it hit     hit  1781 lk 100   490
- 93 giant snake     you missed  hit  3929 lk 100        it missed  hit  1501 lk 100
+ 93 giant snake     you missed  hit  3887 lk 100        it missed  hit  1501 lk 100
  94 zombie          you hit     hit  5641 lk 100   344  it missed  hit  1429 lk 100
- 95 imp             you missed  hit  4933 lk 100        it missed  hit  1814 lk 100
+ 95 imp             you missed  hit  4889 lk 100        it missed  hit  1814 lk 100
  96 gelatinous cube  you hit     hit  5789 lk 100   376  it missed  hit  1429 lk 100
- 97 stone golem     you missed  hit  3099 lk 100        it missed  hit  1429 lk 100
+ 97 stone golem     you missed  hit  3125 lk 100        it missed  hit  1429 lk 100
  98 white slime     you hit     hit  5446 lk 100   380  it missed  hit  3808 lk 100
  99 goblin fighter  you missed  hit  5140 lk 100        it missed  hit  2665 lk 100
