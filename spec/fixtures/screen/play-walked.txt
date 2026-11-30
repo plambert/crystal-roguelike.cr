@@ -5,8 +5,8 @@
  water 20/20      6h50m │ #...................#
  ▼ Scores               │ #....<..............+
  AC   Gold         Turn │ #...................#
- 2    0              13 │ #.[.................#
- St Dx Cn In Sl         │ #...|..........@....#
+ 2    0              13 │ #.................).#
+ St Dx Cn In Sl         │ #...|.....(..).@....#
  10 10 10 10 10         │  ########+###########
  Walk 100%     1.57 dps │
  ▶ Equipment          2 │
@@ -15,10 +15,10 @@
    stone floor          │
    sconce               │
  ▼ Seen                 │
-   nothing              │
- ▼ Look                 │
- Point at the map, or   │───────────────────────────────────────────────────────
- press x.               │ armor and a lit torch.                               │
-                        │ You carry three spikes and a potion of minor healing.█
-                        │ Press ? for the keys.                                █
+   15 stones            │
+   16 fine arrows       │
+   a torch              │───────────────────────────────────────────────────────
+ ▼ Look                 │ armor and a lit torch.                               │
+ Point at the map, or   │ You carry three spikes and a potion of minor healing.█
+ press x.               │ Press ? for the keys.                                █
                         │ The granite blocks your way. (x 3)                   █

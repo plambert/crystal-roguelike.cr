@@ -4,10 +4,9 @@ module Roguelike
   # Whether one item is better than another, as far as the character can
   # tell.
   #
-  # Everything here reads what the character knows. The level, quality and
-  # condition of a thing are known when its kind is, and a blessing is known
-  # only when the item says so. An answer the character could not reach is
-  # `nil`.
+  # Everything here reads what the character knows. The stats of a thing
+  # are known once it is identified, and a blessing is known only when the
+  # item says so. An answer the character could not reach is `nil`.
   module Appraisal
     # Whether *item* is better than what *player* has readied where it
     # would go. `nil` when that cannot be known, and for anything that is
@@ -23,6 +22,7 @@ module Roguelike
     def self.better?(item : Item, player : Player, lore : Lore) : Bool?
       return unless lore.known? item.kind
       return false if item.known_cursed?
+      return unless item.identified?
 
       case item.kind.item_class
       when .melee? then sharper? item, player, lore
@@ -40,7 +40,7 @@ module Roguelike
     private def self.sharper?(item : Item, player : Player, lore : Lore) : Bool?
       held = player.wielded
       return item.per_turn > bare_hands unless held && Player.swung?(held)
-      return unless lore.known? held.kind
+      return unless lore.known?(held.kind) && held.identified?
 
       item.per_turn > held.per_turn
     end
@@ -54,7 +54,7 @@ module Roguelike
 
       worn = player.in_slot slot
       return item.ac(Player::SIZE) > Fixed::ZERO unless worn
-      return unless lore.known? worn.kind
+      return unless lore.known?(worn.kind) && worn.identified?
 
       item.ac(Player::SIZE) > worn.ac(Player::SIZE)
     end

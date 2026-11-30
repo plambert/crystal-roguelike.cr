@@ -5,8 +5,8 @@
  water 20/20         7h █ #..........
  ▼ Scores               █ #....@......
  AC   Gold         Turn █ #..........
- 2    0               0 █ #.[........
- St Dx Cn In Sl         █ #...|......
+ 2    0               0 █ #..........
+ St Dx Cn In Sl         █ #...|.....(
  10 10 10 10 10         █  ########+
  Walk 100%     1.57 dps █
  ▶ Equipment          2 █
@@ -19,7 +19,7 @@
  ▼ Here                 │ swing normal (100)      │
    staircase up         │ thrown 9 squares        │─────────────────────────────
  ▼ Seen                 │ 1.57 dps against AC 8.5 │ a short sword, leather
-   a padded jacket      │ weight 30               │
+   a torch              │ weight 30               │
  ▼ Look                 ╰─────────────────────────╯d a potion of minor healing.
  Point at the map, or   │ Press ? for the keys.
 

@@ -70,6 +70,7 @@ module Roguelike
       "looming"        => Looming,
       "loosed"         => Loosed,
       "marked"         => Marked,
+      "measured"       => Measured,
       "noticed"        => Noticed,
       "over"           => Over,
       "picked_up"      => PickedUp,
@@ -681,6 +682,21 @@ module Roguelike
       end
     end
 
+    # A weapon or a piece of armor identified by use.
+    #
+    # *item* is its id and *name* what it is called now. *holder* is the
+    # creature that holds it, and `nil` for the character's own.
+    class Measured < Event
+      getter kind : String = "measured"
+
+      getter item : Int32
+      getter name : String
+      getter holder : Int32?
+
+      def initialize(@item : Int32, @name : String, @holder : Int32? = nil)
+      end
+    end
+
     # A blessing or a curse the character has made out on one item.
     class BlessingKnown < Event
       getter kind : String = "blessing_known"
@@ -1202,15 +1218,18 @@ module Roguelike
                      @cause : String)
       end
 
-      # The numbers *player* has now, in the order of `NAMES`.
+      # The numbers *player* has now, in the order of `NAMES`, as the
+      # character can be shown them. An unidentified piece of gear counts as
+      # `Item#seeming` gives it.
       def self.reading(player : Player) : Array(Value)
-        ranged = Stats.ranged player
+        ranged = Stats.ranged player, seen: true
         attributes = player.attributes
 
         [player.hit_points.ceil, player.max_hit_points.ceil, player.experience,
          player.level, attributes.strength, attributes.dexterity,
          attributes.constitution, attributes.intelligence, attributes.stealth,
-         player.gold, player.armor_class, player.to_hit, player.damage.to_s,
+         player.gold, player.armor_class(seen: true), player.to_hit(seen: true),
+         player.damage.to_s,
          ranged.try(&.[0]), ranged.try(&.[1]), player.speed] of Value
       end
 
@@ -1269,12 +1288,15 @@ module Roguelike
       end
 
       # The to-hit and damage dice of a shot, or `nil` unless *player* has
-      # a ranged weapon readied with ammunition it shoots.
-      def self.ranged(player : Player) : {Int32, String}?
+      # a ranged weapon readied with ammunition it shoots. *seen* counts an
+      # unidentified weapon as `Item#seeming` gives it.
+      def self.ranged(player : Player, seen : Bool = false) : {Int32, String}?
         weapon = player.ranged_weapon
         ammunition = player.quivered
         return unless weapon && ammunition
         return unless ammunition.kind.ranged_weapon == weapon.kind
+
+        weapon = weapon.seeming if seen
 
         {player.to_shoot(weapon, ammunition),
          player.shot_damage(weapon, ammunition).to_s}

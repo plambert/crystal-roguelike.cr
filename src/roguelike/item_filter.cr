@@ -103,7 +103,7 @@ module Roguelike
       # The character knows the item is blessed.
       KnownBlessed
 
-      # The character knows what kind of thing the item is.
+      # The character knows what kind of thing the item is, and its stats.
       Identified
 
       # The item could be more of a pile the character carries.
@@ -198,7 +198,7 @@ module Roguelike
         in .dropped?       then item.dropped?
         in .known_cursed?  then item.known_cursed?
         in .known_blessed? then item.blessing_known? && item.blessed?
-        in .identified?    then @lore.known? item.kind
+        in .identified?    then @lore.known?(item.kind) && item.identified?
         in .stacks?        then @held.any?(&.might_be?(item))
         in .quiver?        then quiver? item
         in .spoiled?       then item.food? && item.freshness.rotten?

@@ -13,10 +13,8 @@ module Roguelike
       include JSON::Serializable
     end
 
-    # Which facts about an item the character had made out.
-    #
-    # The level and the quality are always known today. The *stats* flag is
-    # here so that a reader needs no change on the day they are not.
+    # Which facts about an item the character had made out. *stats* says the
+    # item is identified, so its level, quality and affixes are known.
     record Known, kind : Bool, stats : Bool, blessing : Bool do
       include JSON::Serializable
     end
@@ -46,7 +44,7 @@ module Roguelike
       # things, and `nil` for a creature's.
       def self.of(item : Item, lore : Lore?) : ItemFacts
         known = lore.try do |found|
-          Known.new found.known?(item.kind), true, item.blessing_known?
+          Known.new found.known?(item.kind), item.identified?, item.blessing_known?
         end
 
         sized = item.kind.sized?

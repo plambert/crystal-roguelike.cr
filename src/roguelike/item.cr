@@ -99,6 +99,17 @@ module Roguelike
     @lain : Int32? = nil
     protected setter lain : Int32?
 
+    # Set while the character does not know its rolled stats. A save holds
+    # the field only when it is set. Only a kind that `Affixes.carries?`
+    # is ever unidentified.
+    @unidentified : Bool? = nil
+
+    # How many uses the character has witnessed. `nil` for none.
+    @uses : Int32? = nil
+
+    # How many uses identify it. `nil` for an item that is identified.
+    @uses_to_know : Int32? = nil
+
     def initialize(@kind : ItemKind,
                    @condition : Condition = Condition::Plain,
                    count : Int32 = 1,
@@ -112,7 +123,9 @@ module Roguelike
                    creature : Kind? = nil,
                    level : Int32 = 1,
                    quality : Ratio = Ratio::ZERO,
-                   affixes : Array(Affix) = NO_AFFIXES)
+                   affixes : Array(Affix) = NO_AFFIXES,
+                   uses_to_know : Int32? = nil,
+                   uses : Int32 = 0)
       @lit = @kind.light? && lit
       @age = age if Food.facts?(@kind).try &.spoils?
       @creature = creature if @kind.corpse?
@@ -123,6 +136,82 @@ module Roguelike
       @level = @kind.sized? && !@kind.stacks? ? Math.max(level, 1) : 1
       @quality = Item.quality_for @kind, quality
       @affixes = Item.kept @kind, affixes
+      unmeasured uses_to_know, uses
+    end
+
+    # Marks it unidentified, with *uses* of *uses_to_know* witnessed. A
+    # `nil` *uses_to_know*, and a kind that `Affixes.carries?` leaves out,
+    # leave it identified.
+    private def unmeasured(uses_to_know : Int32?, uses : Int32) : Nil
+      return unless uses_to_know && Affixes.carries?(@kind)
+
+      @unidentified = true
+      @uses_to_know = uses_to_know
+      @uses = uses if uses > 0
+    end
+
+    # The fewest and the most uses that identify an item.
+    USES_TO_KNOW = 3..10
+
+    # Whether the character knows its rolled stats and its hidden affixes.
+    #
+    # An item of a kind that stacks, or that has no rolled stats, is always
+    # identified.
+    def identified? : Bool
+      @unidentified != true
+    end
+
+    # How many uses the character has witnessed.
+    def uses : Int32
+      @uses || 0
+    end
+
+    # How many uses identify it. Zero for an item that is identified.
+    def uses_to_know : Int32
+      @uses_to_know || 0
+    end
+
+    # Marks it identified. Answers whether that was news.
+    def identify : Bool
+      return false if identified?
+
+      @unidentified = nil
+      @uses = nil
+      @uses_to_know = nil
+      true
+    end
+
+    # Counts one witnessed use. Answers whether that use identified it.
+    def use : Bool
+      return false if identified?
+
+      count = uses + 1
+      @uses = count
+      count >= uses_to_know ? identify : false
+    end
+
+    # The affixes the character can see: every one once it is identified,
+    # and only the obvious ones before.
+    def shown_affixes : Array(Affix)
+      return affixes if identified?
+
+      affixes.select &.kind.obvious?
+    end
+
+    # What the character can tell of this item.
+    #
+    # Itself, once it is identified. Otherwise an average one of its kind
+    # at *level*, of quality 0 and with no affixes. Its condition, its size
+    # and a blessing the character knows carry over. Every stat of the
+    # average one is a stat the character may be shown.
+    def seeming(level : Int32 = 1) : Item
+      return self if identified?
+
+      found = Item.new @kind, @condition, @count, @charges,
+        @blessing_known ? @blessing : Blessing::Uncursed, @blessing_known, @lit,
+        @handling, size, age, @creature, level
+      found.enroll @id
+      found
     end
 
     # *affixes* as an item of *kind* holds them. `nil` when there are none
@@ -795,8 +884,9 @@ module Roguelike
     #
     # The count and the id are left out, because a stack that grows is the
     # same stack. `Inventory#signature` adds these up.
-    def known : Tuple(ItemKind, Int32, Ratio, Array(Affix), Condition, Blessing, Bool, Bool, Size)
-      {@kind, @level, @quality, affixes, @condition, @blessing, @blessing_known, @lit, size}
+    def known : Tuple(ItemKind, Int32, Ratio, Array(Affix), Condition, Blessing, Bool, Bool, Size, Bool)
+      {@kind, @level, @quality, affixes, @condition, @blessing, @blessing_known, @lit, size,
+       identified?}
     end
 
     # Whether this and *other* have the same level, quality and affixes.
@@ -883,7 +973,7 @@ module Roguelike
     def with_count(count : Int32, id : Int32 = @id) : Item
       found = Item.new @kind, @condition, count, @charges,
         @blessing, @blessing_known, @lit, @handling, size, age, @creature, @level, @quality,
-        affixes
+        affixes, @uses_to_know, uses
       found.eat_raw @eaten || 0
       found.enroll id
       found.set_down if dropped?
@@ -908,8 +998,9 @@ module Roguelike
     # What shows at a distance comes from this item: its kind, how many,
     # whether it is lit, how far it is eaten. What only a close look shows
     # comes from *before*: the level, the quality, the condition, the
-    # charges and the blessing. An item that is now of another kind keeps none of
-    # *before*, since none of it applies.
+    # charges, the blessing and what the character knows of its stats. An
+    # item that is now of another kind keeps none of *before*, since none of
+    # it applies.
     def seen_from_afar(before : Item) : Item
       found = copy
       found.hide_behind before if before.kind == @kind
@@ -925,6 +1016,9 @@ module Roguelike
       @charges = before.charges
       @blessing = before.blessing
       @blessing_known = before.blessing_known?
+      @unidentified = before.identified? ? nil : true
+      @uses = before.uses.zero? ? nil : before.uses
+      @uses_to_know = before.identified? ? nil : before.uses_to_know
     end
 
     # A copy with *amount* added to the count.
@@ -969,7 +1063,8 @@ module Roguelike
         @condition == other.condition && @count == other.count &&
         @charges == other.charges && @blessing == other.blessing &&
         @blessing_known == other.blessing_known? && @lit == other.lit? &&
-        size == other.size && eaten == other.eaten && @creature == other.creature
+        size == other.size && eaten == other.eaten && @creature == other.creature &&
+        identified? == other.identified?
     end
 
     # :ditto:, where either may be no item. Two absent items are alike.
@@ -981,7 +1076,7 @@ module Roguelike
 
     def hash(hasher)
       {@kind, @level, @quality, affixes, @condition, @count, @charges,
-       @blessing, @blessing_known, @lit, size, age, eaten, @creature}.hash hasher
+       @blessing, @blessing_known, @lit, size, age, eaten, @creature, identified?}.hash hasher
     end
 
     def to_s(io : IO) : Nil
@@ -992,6 +1087,7 @@ module Roguelike
       io << " L" << @level if @level > 1
       io << " q" << @quality.value unless @quality.value.zero?
       affixes.each { |affix| io << ' ' << affix.kind << ':' << affix.roll.value }
+      io << " unknown " << uses << '/' << uses_to_know unless identified?
       io << " lit" if @lit
       io << ' ' << size unless size.medium?
       io << " age " << age if @age

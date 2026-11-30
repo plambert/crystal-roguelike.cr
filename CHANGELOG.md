@@ -47,6 +47,21 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   "clumsy" to hit, "dull" damage, "leaden" blows, "thin" AC, or "of misfortune", which lets
   attackers get lucky more often. A scroll of remove curse lifts the curse and leaves the bane.
 * The debug console's `spawn` takes a named bonus, as in `spawn keen dagger of piercing`.
+* Weapons and armor you find are unidentified. Until you identify one, its name shows only the
+  bonuses you can see on it, which are "heavy", "adamant", "spiked" and "leaden", and its
+  description gives none of its numbers: no to hit, damage, AC, DR or dps. A bonus you can see is
+  described in words. Its swing, weight and slot still show. Your starting kit is identified.
+* A piece identifies itself after 3 to 10 uses, a different number for each piece. A weapon is
+  used by a blow or a shot that lands, and armor and shields by every attack on whoever wears
+  them. Uses count whoever holds the piece, so an orc's sword that has hit you is partly known
+  when you pick it up. Watching two monsters fight counts when you can see both. The log says
+  "You have the measure of the long sword." and gives the full name when it changed.
+* A scroll of identify identifies a weapon or a piece of armor, and one that is unidentified is
+  something left to learn for it.
+* While you wear unidentified armor the character pane counts it as an average piece and writes
+  the AC with a "~", as "~5". While you wield an unidentified weapon it writes "? dps". Against a
+  creature whose gear is unidentified the rate is counted with average gear, written "~2.10 dps"
+  in the pane and "about 2.10 dps" in a weapon's description.
 * Plate armor, the heaviest body armor, turns up from floor 6. It has the most AC and is the one
   armor that turns part of every blow. You attack two fifths slower in it and walk slower than in
   chain mail. Blessed plate slows your attacks only a quarter.

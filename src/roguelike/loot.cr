@@ -381,7 +381,8 @@ module Roguelike
     # The body armor *piece*, cut for *size*, with its blessing, level,
     # quality and affixes rolled on *rng*.
     #
-    # They roll the way they do on anything a monster carries.
+    # They roll the way they do on anything a monster carries, and it
+    # starts unidentified.
     private def self.dressed(rng : Rng, piece : ItemKind, condition : Condition,
                              size : Size, depth : Int32?) : Item
       blessing = Items.pick rng, Items::BLESSINGS
@@ -389,7 +390,7 @@ module Roguelike
       affixes = depth ? Affixes.roll(rng, piece, level, depth, blessing, SHALLOWER) : Item::NO_AFFIXES
 
       Item.new piece, condition, blessing: blessing, size: size, level: level, quality: quality,
-        affixes: affixes
+        affixes: affixes, uses_to_know: Items.uses_to_know(rng, piece)
     end
 
     # The kind *kind* stands for.

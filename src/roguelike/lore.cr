@@ -42,6 +42,11 @@ module Roguelike
     @[JSON::Field(converter: Roguelike::Sorted(Set(Roguelike::ItemKind)))]
     getter known : Set(ItemKind)
 
+    # Whether this lore names every item in full, hidden affixes included.
+    # Only `#revealed` sets it, and a save never holds it.
+    @[JSON::Field(ignore: true)]
+    @all_seen : Bool = false
+
     def initialize(@appearances : Hash(ItemKind, String) = {} of ItemKind => String,
                    @known : Set(ItemKind) = Set(ItemKind).new)
     end
@@ -118,13 +123,20 @@ module Roguelike
       @known.includes? kind
     end
 
-    # A copy that knows every kind.
+    # A copy that knows every kind and names every affix.
     #
     # The screen a run ends with names what the character was carrying whether
     # or not they ever found out what it was. A person who died holding a wand
     # they never zapped is told what it was.
     def revealed : Lore
-      Lore.new @appearances.dup, ItemKind.values.to_set
+      found = Lore.new @appearances.dup, ItemKind.values.to_set
+      found.see_all
+      found
+    end
+
+    # Makes this lore name every affix.
+    protected def see_all : Nil
+      @all_seen = true
     end
 
     # Records that the character has found out what *kind* is. Answers whether
@@ -144,11 +156,15 @@ module Roguelike
     #     3 cursed arrows
     #     a swirly potion
     #     a potion of healing
+    #
+    # An item the character has not identified shows its obvious affixes
+    # and no others. See `Item#shown_affixes`.
+    #
     # *blessing* false leaves the blessing word out, however much the
     # character knows. A line that has already said a thing is cursed does
     # not want to call it "a cursed dagger" as well.
     # *identified* true names the kind whether or not the character has found
-    # it out, and teaches them nothing by it. A scroll that says what it
+    # it out, and its hidden affixes too, and teaches them nothing by it. A scroll that says what it
     # destroyed says what it was; it does not say what color that kind comes
     # in for the rest of the run.
     #
@@ -208,11 +224,23 @@ module Roguelike
       words << (item.condition.label || "") unless item.condition.plain?
       item.quality_word.try { |word| words << word }
       words << item.size.word unless item.size.medium?
-      item.prefix.try { |affix| words << affix.kind.name }
+      shown = shown_affixes item, identified
+      words.concat Lore.affix_words(shown, AffixForm::Prefix)
       words << (plural ? kind.plural : kind.label)
-      item.suffix.try { |affix| words << affix.kind.name }
+      words.concat Lore.affix_words(shown, AffixForm::Suffix)
 
       words.reject(&.empty?).join ' '
+    end
+
+    # The affixes the name of *item* shows. All of them with *identified*
+    # or on a lore that `#revealed` made, and `Item#shown_affixes` otherwise.
+    private def shown_affixes(item : Item, identified : Bool) : Array(Affix)
+      identified || @all_seen ? item.affixes : item.shown_affixes
+    end
+
+    # The names of the affixes of *form* in *affixes*.
+    def self.affix_words(affixes : Array(Affix), form : AffixForm) : Array(String)
+      affixes.compact_map { |affix| affix.kind.name if affix.kind.facts.form == form }
     end
 
     # What an unidentified item is called.
