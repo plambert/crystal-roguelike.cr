@@ -25,6 +25,9 @@
 # * `floors` prints, for every floor, the par character's accuracy, AC and
 #   damage per turn, and the mean turns to kill and to die over the kinds
 #   that live there. Armed kinds are averaged apart.
+# * `shots` prints, for every floor, the par character's melee beside a
+#   shot from a plain bow and a plain sling at the median launcher level,
+#   raw and against the kinds that live there.
 # * `solve` prints, for every kind, the accuracy and AC that put its turns
 #   to kill and to die on its first floor at the middle of its role's band.
 #   Where that would push a chance to land outside `Tuning.you_land` or
@@ -64,6 +67,13 @@ module Tuning
   # The character's increased damage for each level after the first, in
   # basis points.
   class_property level_damage = 0
+
+  # Whether the level damage term applies to shots as well as blows.
+  class_property? level_damage_shots = false
+
+  # Each launcher's draw at level 1, in basis points, that replaces its
+  # kind's.
+  class_property draws = {} of ItemKind => Int32
 
   # The chances to land each way that `solve` keeps a kind inside, the
   # character's on it and its on the character. Past either end it scales
@@ -118,7 +128,8 @@ module Roguelike
     end
 
     def draw : Ratio
-      Ratio.new sized(Fixed.new(@kind.facts.draw.value), Tuning.span_share || Tuning.base_share).value
+      base = Tuning.draws[@kind]? || @kind.facts.draw.value
+      Ratio.new sized(Fixed.new(base), Tuning.span_share || Tuning.base_share).value
     end
 
     def stopgap : Fixed
@@ -138,6 +149,14 @@ module Roguelike
 
     def base_ac : Fixed
       Combat::BASE_AC + Tuning.level_ac * (@level - 1)
+    end
+
+    def shot_damage(weapon : Item, ammunition : Item) : Span
+      found = previous_def
+      return found unless Tuning.level_damage_shots?
+
+      change = Ratio.new Ratio::SCALE + Tuning.level_damage * (@level - 1)
+      Span.new found.low * change, found.high * change, found.spread
     end
 
     def melee_span(held : Item? = wielded) : Span
@@ -534,6 +553,13 @@ parser = OptionParser.new do |options|
   options.on("--level-accuracy N", "Accuracy per level, display units") do |value|
     Tuning.level_accuracy = Fixed.new (value.to_f * 100).round.to_i
   end
+  options.on("--level-damage-shots", "Apply the level damage term to shots too") do
+    Tuning.level_damage_shots = true
+  end
+  options.on("--draw KIND=N", "A launcher's draw at level 1, basis points") do |value|
+    name, number = value.split('=')
+    Tuning.draws[ItemKind.parse(name)] = number.to_i
+  end
   options.on("--level-damage N", "Increased damage per level, basis points") do |value|
     Tuning.level_damage = value.to_i
   end
@@ -631,6 +657,45 @@ when "floors"
           fights.size, mean.call(fights, ->(one : Fight) { one.kill }), mean.call(fights, ->(one : Fight) { one.die }),
           armed.size, mean.call(armed, ->(one : Fight) { one.kill }), mean.call(armed, ->(one : Fight) { one.die }),
           mean.call(armed, ->(one : Fight) { one.it_dps })}
+  end
+when "shots"
+  puts "Par's melee and its shot from a plain bow or sling at the median launcher level, by floor."
+  puts "raw: damage per turn before defenses. vs kinds: the mean over the kinds on the floor of the"
+  puts "chance to land and the damage per turn. ratio: shot over melee, damage per turn against kinds."
+  puts "fl | melee raw  land   dps | launcher lvl  acc   raw  land   dps ratio"
+  pars.keys.sort!.each do |floor|
+    par = pars[floor]
+    here = kinds.select(&.depths.includes?(floor))
+    next if here.empty?
+
+    player = par.player
+    mine = Costs::TURN / player.swing
+    blow = par.offense player
+    lands = here.map { |kind| Combat.land_chance(blow, creature(kind, floor).defense).value / 10_000.0 }
+    dps = here.map { |kind| Combat.mean_damage(blow, creature(kind, floor).defense).value / 100.0 * mine }
+    melee = dps.sum / dps.size
+    puts "%2d | %9.2f %4.0f%% %5.2f |" % {floor, par.medians.dps, lands.sum / lands.size * 100, melee}
+    {ItemKind::Bow, ItemKind::Sling}.each do |launcher|
+      levels = arrivals.select(&.floor.== floor).compact_map do |arrival|
+        held = arrival.worn["Ranged"]?
+        held["level"]?.try(&.as_i) if held && held["kind"].as_s == launcher.to_s.underscore
+      end
+      levels = arrivals.select(&.floor.== floor).compact_map { |one| one.worn["Ranged"]?.try(&.["level"]?.try(&.as_i)) } if levels.empty?
+      level = levels.empty? ? 1 : median(levels)
+      ammunition = launcher.bow? ? ItemKind::Arrow : ItemKind::Stone
+      bow = Item.new launcher, level: level
+      shot = player.shot bow, Item.new(ammunition)
+      shot = shot.copy_with accuracy: shot.accuracy + (par.medians.accuracy - player.offense.accuracy)
+      rate = Costs::TURN / Costs.loose(bow)
+      crits = 1 + shot.crit.value / 10_000.0 * (shot.crit_multiplier.value / 10_000.0 - 1)
+      raw = shot.damage.mean.value / 100.0 * crits * rate
+      lands = here.map { |kind| Combat.land_chance(shot, creature(kind, floor).defense).value / 10_000.0 }
+      dps = here.map { |kind| Combat.mean_damage(shot, creature(kind, floor).defense).value / 100.0 * rate }
+      mean = dps.sum / dps.size
+      puts "   |                       | %-8s %3d %4.1f %5.2f %4.0f%% %5.2f %5.2f" %
+           {launcher.to_s.downcase, level, shot.accuracy.value / 100.0, raw, lands.sum / lands.size * 100,
+            mean, mean / melee}
+    end
   end
 when "solve"
   puts "kind             fl | accuracy    AC  hp × dmg × | kill   die | land you  it | member"
