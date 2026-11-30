@@ -29,7 +29,10 @@ module Roguelike
       #
       # Format 3 adds the combat numbers to each observation, beside the old
       # fields, and `scale` and `chance_scale` to the header.
-      FORMAT = 3
+      #
+      # Format 4 drops the old item and character fields. Hit points and an
+      # item's mean and rate keep their names and become `Fixed`.
+      FORMAT = 4
 
       # What exporting one replay found.
       record Report,

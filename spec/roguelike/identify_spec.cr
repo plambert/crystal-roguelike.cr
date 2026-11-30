@@ -344,14 +344,15 @@ Spectator.describe "identification" do
       expect(player.armor_class).to be > seen
       expect(Roguelike::Ui::CharacterPane.armor_class player)
         .to eq "~#{player.base_ac + Item.new(ItemKind::ChainMail).ac(Player::SIZE)}"
-      expect(Observation::Character.of(player).armor_class).to eq seen
+      expect(Observation::Character.of(player).ac).to eq player.defense(shown: true).ac
     end
 
-    it "gives the bot the average numbers of an unidentified item" do
+    it "gives the bot no stats of an unidentified item" do
       mail = unmeasured ItemKind::ChainMail, AffixKind::Sturdy, level: 9
       seen = Observation::Seen.of Lore.new, mail, Roguelike::Regard::Everything
 
-      expect(seen.armor).to eq Item.new(ItemKind::ChainMail).ac(Player::SIZE).rounded
+      expect(seen.stats_known?).to be_false
+      expect(seen.ac).to be_nil
     end
 
     it "writes no dps while the weapon in hand is unidentified" do

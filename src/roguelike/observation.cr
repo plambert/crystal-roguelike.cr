@@ -218,28 +218,21 @@ module Roguelike
       # Where they stand.
       getter pos : {Int32, Int32}
 
-      # What they have left, and what they have when they are whole.
-      getter hit_points : Int32
-      getter max_hit_points : Int32
+      # What they have left, and what they have when they are whole, in
+      # `Fixed`, unrounded.
+      getter hit_points : Fixed
+      getter max_hit_points : Fixed
 
       # How far they have got.
       getter level : Int32
       getter experience : Int32
 
-      # What an attack on them is reduced by. An unidentified piece counts as
-      # `Item#seeming` gives it.
-      getter armor_class : Int32
-
-      # `#hit_points` and `#max_hit_points` in `Fixed`, unrounded.
-      #
-      # These and the fields after them up to `#deflect` are `nil` only in an
-      # observation written before format 3.
-      getter hit_points_fixed : Fixed? = nil
-      getter max_hit_points_fixed : Fixed? = nil
-
       # The accuracy and the crit lines of a blow with what is in the hand,
       # as the character pane writes them. An unidentified weapon counts as
       # `Item#shown` gives it.
+      #
+      # These and the fields after them up to `#deflect` are `nil` only in an
+      # observation written before format 3.
       getter accuracy : Fixed? = nil
       getter crit : Chance? = nil
       getter crit_multiplier : Ratio? = nil
@@ -286,9 +279,9 @@ module Roguelike
       # one.
       getter food : Bag? = nil
 
-      def initialize(@pos : {Int32, Int32}, @hit_points : Int32,
-                     @max_hit_points : Int32, @level : Int32,
-                     @experience : Int32, @armor_class : Int32,
+      def initialize(@pos : {Int32, Int32}, @hit_points : Fixed,
+                     @max_hit_points : Fixed, @level : Int32,
+                     @experience : Int32,
                      @gold : Int32, @attributes : Attributes,
                      @statuses : Array(Status),
                      @hunger : HungerStage? = nil,
@@ -297,8 +290,6 @@ module Roguelike
                      @food : Bag? = nil,
                      @hunger_debt : Int32? = nil, @thirst_debt : Int32? = nil,
                      @severity : Float64? = nil,
-                     @hit_points_fixed : Fixed? = nil,
-                     @max_hit_points_fixed : Fixed? = nil,
                      @accuracy : Fixed? = nil, @crit : Chance? = nil,
                      @crit_multiplier : Ratio? = nil, @lucky : Chance? = nil,
                      @ac : Fixed? = nil, @dr : Fixed? = nil,
@@ -319,11 +310,10 @@ module Roguelike
         guard = player.defense shown: true
 
         new pos: player.at,
-          hit_points: player.hit_points.ceil,
-          max_hit_points: player.max_hit_points.ceil,
+          hit_points: player.hit_points,
+          max_hit_points: player.max_hit_points,
           level: player.level,
           experience: player.experience,
-          armor_class: player.armor_class(seen: true),
           gold: player.gold,
           attributes: player.attributes,
           statuses: statuses,
@@ -335,8 +325,6 @@ module Roguelike
           hunger_debt: sustained ? body.hunger : nil,
           thirst_debt: sustained ? body.thirst : nil,
           severity: sustained ? body.severity.round(3) : nil,
-          hit_points_fixed: player.hit_points,
-          max_hit_points_fixed: player.max_hit_points,
           accuracy: blow.accuracy,
           crit: blow.crit,
           crit_multiplier: blow.crit_multiplier,
@@ -501,51 +489,6 @@ module Roguelike
       # How well it was made. `nil` short of a kind the character knows.
       getter condition : Condition?
 
-      # Always zero on anything sized, and `nil` on anything else or short
-      # of a kind the character knows. Items no longer carry a `+N`. The
-      # field stays until the bot reads the new item fields.
-      getter enchantment : Int32?
-
-      # What it does to whatever it hits. `nil` short of a kind the character
-      # knows.
-      #
-      # `nil` as well for anything that is not swung, thrown or shot. A bow
-      # has none, because what a shot does comes from the arrow.
-      # `Ui::Detail` draws the line in the same place and writes the same
-      # dice beside the name.
-      #
-      # These are the kind's dice. Level, quality and condition are not in
-      # them. See `Item#damage`.
-      getter damage : Dice?
-
-      # The mean of what one blow does. `nil` wherever `#damage` is `nil`.
-      #
-      # It is the mean of `Item#span`, so level, quality and condition are
-      # in it. For an unidentified item it is the mean of `Item#seeming`,
-      # which is all the character can be shown.
-      getter damage_average : Float64?
-
-      # What it does in one turn of the world. `nil` wherever `#damage` is.
-      #
-      # `#damage_average` over how many turns a swing takes, which is
-      # `Item#per_turn`. A dagger swings in less than a turn, so its
-      # rate is above its mean. A long sword swings in more, so its rate is
-      # below.
-      #
-      # A bot choosing which weapon to fight with wants this one. One
-      # choosing which to throw wants `#damage_average`, because a throw is
-      # one blow. An unidentified item gives the rate of `Item#seeming`.
-      getter damage_per_turn : Float64?
-
-      # What it takes off an attack against whoever wears it. `nil` short of
-      # a kind the character knows, and `nil` for anything that is not
-      # armor.
-      #
-      # `Item#ac`, rounded. Level, quality and condition are in it and it is
-      # never below zero. An unidentified item gives the AC of
-      # `Item#seeming`.
-      getter armor : Int32?
-
       # How many uses a wand has left. `nil` for anything else.
       getter charges : Int32?
 
@@ -564,18 +507,40 @@ module Roguelike
       getter level : Int32? = nil
       getter quality : Ratio? = nil
 
-      # What it adds to an attack made with it.
+      # What it adds to an attack made with it: to-hit, crit chance, crit
+      # multiplier, the share of DR it ignores, and lucky chance.
       getter to_hit : Fixed? = nil
       getter crit : Chance? = nil
+      getter crit_multiplier : Ratio? = nil
+      getter penetration : Chance? = nil
+      getter lucky : Chance? = nil
 
       # The least and the most one blow, shot or throw of it does, and its
       # mean. `nil` as well for anything with no span, such as a bow.
       getter damage_low : Fixed? = nil
       getter damage_high : Fixed? = nil
-      getter damage_average_fixed : Fixed? = nil
+      getter damage_average : Fixed? = nil
 
-      # What it does in one turn of the world, as `#damage_per_turn` gives it.
-      getter damage_per_turn_fixed : Fixed? = nil
+      # What it does in one turn of the world. `nil` wherever
+      # `#damage_average` is.
+      #
+      # `#damage_average` over how many turns a swing takes, which is
+      # `Item#per_turn`. A dagger swings in less than a turn, so its rate is
+      # above its mean. A long sword swings in more, so its rate is below.
+      #
+      # A bot choosing which weapon to fight with wants this one. One
+      # choosing which to throw wants `#damage_average`, because a throw is
+      # one blow.
+      getter damage_per_turn : Fixed? = nil
+
+      # What one swing, throw or shot of it costs, in energy. A turn is
+      # `Costs::TURN`. `nil` for anything that is not a melee weapon, a
+      # thrown thing or a ranged weapon.
+      getter swing : Int32? = nil
+
+      # What a ranged weapon multiplies its ammunition's span by. `nil` for
+      # anything else.
+      getter draw : Ratio? = nil
 
       # What it adds against an attack on whoever wears or holds it. AC is
       # the AC on the character, so a shield of another size has lost
@@ -585,6 +550,11 @@ module Roguelike
       getter dodge : Chance? = nil
       getter parry : Chance? = nil
       getter deflect : Chance? = nil
+
+      # The slot a piece of armor goes in. `nil` for anything that is not
+      # armor and short of a kind the character knows. It does not wait for
+      # the stats.
+      getter worn_on : Slot? = nil
 
       # Its affixes, the prefix first. Every one with its value once the
       # stats are known, and the obvious ones by name before. `nil` for an
@@ -616,11 +586,7 @@ module Roguelike
                      @count : Int32, @regard : Regard, @identified : Bool,
                      @lit : Bool, @kind : ItemKind? = nil,
                      @appearance : String? = nil, @blessing : Blessing? = nil,
-                     @condition : Condition? = nil,
-                     @enchantment : Int32? = nil, @damage : Dice? = nil,
-                     @damage_average : Float64? = nil,
-                     @damage_per_turn : Float64? = nil,
-                     @armor : Int32? = nil, @charges : Int32? = nil,
+                     @condition : Condition? = nil, @charges : Int32? = nil,
                      @letter : String? = nil, @slot : Slot? = nil,
                      @pos : {Int32, Int32}? = nil,
                      @last_seen_turn : Int32? = nil)
@@ -629,9 +595,11 @@ module Roguelike
       # Fills the stat fields from *item*, which the character has made out
       # as a kind they know.
       protected def measure(item : Item) : Nil
+        kind = item.kind
         @affixes = Seen.affixed item
+        @worn_on = kind.slot.try { |worn| Slot.for worn }
         @stats_known = item.identified?
-        return unless @stats_known && item.kind.sized?
+        return unless @stats_known && kind.sized?
 
         shown = item.shown
         span = shown.span
@@ -639,10 +607,15 @@ module Roguelike
         @quality = shown.quality
         @to_hit = shown.to_hit
         @crit = shown.crit
+        @crit_multiplier = shown.crit_multiplier
+        @penetration = shown.penetration
+        @lucky = shown.lucky
         @damage_low = span.try &.low
         @damage_high = span.try &.high
-        @damage_average_fixed = span.try &.mean
-        @damage_per_turn_fixed = shown.per_turn if span
+        @damage_average = span.try &.mean
+        @damage_per_turn = shown.per_turn if span
+        @swing = shown.swing if Seen.swung? kind
+        @draw = shown.draw if kind.item_class.ranged_weapon?
         @ac = shown.ac Player::SIZE
         @dr = shown.dr
         @dodge = shown.dodge
@@ -670,9 +643,6 @@ module Roguelike
 
         kind = item.kind
         known = lore.known? kind
-        hits = known ? Seen.hitting(item) : nil
-        shown = item.seeming
-        average, per_turn = hits ? Seen.rates(shown) : {nil, nil}
 
         found = new id: item.id,
           name: lore.name(item),
@@ -685,11 +655,6 @@ module Roguelike
           appearance: known ? nil : lore.appearance(kind),
           blessing: item.blessing_known? ? item.blessing : nil,
           condition: known ? item.condition : nil,
-          enchantment: known && kind.sized? ? 0 : nil,
-          damage: hits,
-          damage_average: average,
-          damage_per_turn: per_turn,
-          armor: known ? Seen.guarding(shown) : nil,
           charges: item.charges,
           letter: letter,
           slot: slot,
@@ -728,32 +693,11 @@ module Roguelike
           last_seen_turn: last_seen_turn
       end
 
-      # What *item* does to whatever it hits. `nil` for one that hits
-      # nothing.
-      #
-      # A weapon swung by hand, a thrown thing and ammunition each throw
-      # dice. Every other class throws none. `ItemKind#damage` answers for
-      # all of them, so the class is what decides rather than the dice.
-      def self.hitting(item : Item) : Dice?
-        found = item.kind.item_class
-        return unless found.melee? || found.thrown? || found.ammunition?
-
-        item.damage
-      end
-
-      # What *item* takes off an attack against the character wearing it.
-      # `nil` for one that is not armor.
-      def self.guarding(item : Item) : Int32?
-        return unless item.kind.item_class.armor?
-
-        item.ac(Player::SIZE).rounded
-      end
-
-      # The mean of one blow of *item* and what it does in a turn, as
-      # decimals.
-      def self.rates(item : Item) : {Float64, Float64}
-        mean = item.span.try(&.mean) || Fixed::ZERO
-        {mean.value / Fixed::SCALE, item.per_turn.value / Fixed::SCALE}
+      # Whether one use of an item of *kind* takes a swing, a throw or a
+      # shot, which the detail pane writes as its pace.
+      def self.swung?(kind : ItemKind) : Bool
+        found = kind.item_class
+        found.melee? || found.thrown? || found.ranged_weapon?
       end
     end
 

@@ -73,7 +73,7 @@ Spectator.describe Roguelike::Replay::Export do
     it "gives the scales the observations are written in" do
       opening = exported(recorded).first
 
-      expect(Export::FORMAT).to eq 3
+      expect(Export::FORMAT).to eq 4
       expect(opening["scale"]).to eq 100
       expect(opening["chance_scale"]).to eq 10_000
     end
@@ -82,7 +82,8 @@ Spectator.describe Roguelike::Replay::Export do
       pair = exported(recorded).find! { |line| line["type"] == "pair" }
       player = pair["obs"]["player"]
 
-      expect(player["hit_points_fixed"].as_i).to eq player["hit_points"].as_i * 100
+      expect(player["hit_points"].as_i).to be > player["max_hit_points"].as_i // 100
+      expect(player.as_h).not_to have_key "hit_points_fixed"
     end
 
     it "writes one pair per action, and a footer" do

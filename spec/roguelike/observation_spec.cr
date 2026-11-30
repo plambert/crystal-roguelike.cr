@@ -275,30 +275,24 @@ Spectator.describe Roguelike::Observation do
   end
 
   describe "what a weapon does" do
-    # A short sword throws 1d6, which is 3.5 a swing.
-    it "gives the dice and the mean" do
+    alias Fixed = Roguelike::Fixed
+
+    # A short sword hits for 3.5 on average and swings in one turn, so the
+    # rate and the mean are equal.
+    it "gives the mean and what it does in a turn" do
       game = played ROOMS, items: [Item.new(Kind::ShortSword)]
       found = Observation.of(game).inventory.first
 
-      expect(found.damage).to eq Roguelike::Dice.new(1, 6)
-      expect(found.damage_average).to eq 3.5
-    end
-
-    # A short sword swings in one turn, so the rate and the mean are equal.
-    it "gives what it does in a turn beside what one blow does" do
-      game = played ROOMS, items: [Item.new(Kind::ShortSword)]
-      found = Observation.of(game).inventory.first
-
-      expect(found.damage_per_turn).to eq 3.5
-      expect(found.damage_per_turn).to eq found.damage_average
+      expect(found.damage_average).to eq Fixed.new(350)
+      expect(found.damage_per_turn).to eq Fixed.new(350)
     end
 
     it "divides by the turns a swing takes" do
       game = played ROOMS, items: [Item.new(Kind::Dagger)]
       found = Observation.of(game).inventory.first
 
-      expect(found.damage_average).to eq 2.5
-      expect(found.damage_per_turn).to eq 3.33
+      expect(found.damage_average).to eq Fixed.new(250)
+      expect(found.damage_per_turn).to eq Fixed.new(333)
     end
 
     it "gives no rate where it gives no damage" do
@@ -308,26 +302,13 @@ Spectator.describe Roguelike::Observation do
         .to eq [nil, nil]
     end
 
-    it "puts the quality and the condition in the mean and leaves the dice alone" do
+    it "puts the quality and the condition in the mean" do
       game = played ROOMS, items: [Item.new(Kind::ShortSword,
         quality: Roguelike::Ratio.new(5_000), condition: Roguelike::Condition::Masterwork)]
       found = Observation.of(game).inventory.first
 
-      expect(found.damage).to eq Roguelike::Dice.new(1, 6)
-      expect(found.damage_average).to eq 4.24
-      expect(found.damage_per_turn).to eq 4.24
-      expect(found.enchantment).to eq 0
-    end
-
-    it "leaves a blessing out of it" do
-      plain = Item.new Kind::ShortSword
-      blessed = Item.new Kind::ShortSword,
-        blessing: Roguelike::Blessing::Blessed, blessing_known: true
-      game = played ROOMS, items: [plain, blessed]
-      found = Observation.of(game).inventory
-
-      expect(found.size).to eq 2
-      expect(found.map &.damage).to eq [plain.damage, plain.damage]
+      expect(found.damage_average).to eq Fixed.new(424)
+      expect(found.damage_per_turn).to eq Fixed.new(424)
     end
 
     it "gives the mean of the span the readout writes" do
@@ -336,21 +317,17 @@ Spectator.describe Roguelike::Observation do
       found = Observation.of(game).inventory.first
 
       expect(Roguelike::Ui::Detail.about(game, item)).to contain "damage #{item.span}"
-      expect(found.damage_average).to eq 4.95
+      expect(found.damage_average).to eq Fixed.new(495)
     end
 
-    it "gives ammunition its dice" do
-      game = played ROOMS, items: [Item.new(Kind::Arrow, count: 3)]
-      found = Observation.of(game).inventory.first
+    it "gives ammunition and a thrown thing their mean" do
+      arrows = Item.new Kind::Arrow, count: 3
+      darts = Item.new Kind::Dart, count: 2
+      game = played ROOMS, items: [arrows, darts]
+      found = Observation.of(game).inventory
 
-      expect(found.damage).to eq Roguelike::Dice.new(1, 6)
-    end
-
-    it "gives a thrown thing its dice" do
-      game = played ROOMS, items: [Item.new(Kind::Dart, count: 2)]
-      found = Observation.of(game).inventory.first
-
-      expect(found.damage).to eq Roguelike::Dice.new(1, 4)
+      expect(found.map &.damage_average)
+        .to eq [arrows, darts].map { |item| (item.span || raise "no span").mean }
     end
 
     # What a shot does comes from the arrow. `Ui::Detail` writes no damage
@@ -359,7 +336,7 @@ Spectator.describe Roguelike::Observation do
       game = played ROOMS, items: [Item.new(Kind::Bow)]
       found = Observation.of(game).inventory.first
 
-      expect(found.damage).to be_nil
+      expect(found.damage_low).to be_nil
       expect(found.damage_average).to be_nil
     end
 
@@ -369,8 +346,45 @@ Spectator.describe Roguelike::Observation do
       found = Observation.of(game).inventory.first
 
       expect(found.identified?).to be_true
-      expect(found.damage).to be_nil
-      expect(found.armor).to be_nil
+      expect(found.damage_average).to be_nil
+      expect(found.ac).to be_nil
+    end
+
+    it "gives the swing the detail pane writes" do
+      sword = Item.new Kind::LongSword
+      game = played ROOMS, items: [sword]
+      found = Observation.of(game).inventory.first
+
+      expect(Roguelike::Ui::Detail.about(game, sword).any? &.includes?("(#{sword.swing})")).to be_true
+      expect(found.swing).to eq sword.swing
+    end
+
+    it "gives a thrown thing and a bow a swing, and ammunition and armor none" do
+      kinds = [Kind::Dart, Kind::Bow, Kind::Arrow, Kind::LeatherArmor]
+      game = played ROOMS, items: kinds.map { |kind| Item.new kind }
+
+      expect(Observation.of(game).inventory.map &.swing)
+        .to eq [Kind::Dart.swing, Kind::Bow.swing, nil, nil]
+    end
+
+    it "gives a bow its draw, and nothing else one" do
+      bow = Item.new Kind::Bow
+      game = played ROOMS, items: [bow, Item.new(Kind::ShortSword)]
+      found = Observation.of(game).inventory
+
+      expect(Roguelike::Ui::Detail.about(game, bow)).to contain "draw #{bow.draw}"
+      expect(found.map &.draw).to eq [bow.draw, nil]
+    end
+
+    it "gives the crit multiplier, the DR it ignores and the lucky chance" do
+      sword = Item.new Kind::LongSword, blessing: Roguelike::Blessing::Blessed, blessing_known: true
+      game = played ROOMS, items: [sword]
+      found = Observation.of(game).inventory.first
+
+      expect(found.crit_multiplier).to eq sword.crit_multiplier
+      expect(found.penetration).to eq sword.penetration
+      expect(found.lucky).to eq sword.lucky
+      expect(found.lucky.try &.zero?).to be_false
     end
   end
 
@@ -399,20 +413,11 @@ Spectator.describe Roguelike::Observation do
       expect(found.crit).to eq sword.crit
       expect(found.damage_low).to eq span.low
       expect(found.damage_high).to eq span.high
-      expect(found.damage_average_fixed).to eq span.mean
-      expect(found.damage_per_turn_fixed).to eq sword.per_turn
+      expect(found.damage_average).to eq span.mean
+      expect(found.damage_per_turn).to eq sword.per_turn
       expect(found.parry).to eq sword.parry
       expect(found.ac).to eq Roguelike::Fixed::ZERO
       expect(found.affixes).to eq [] of Observation::Affixed
-    end
-
-    it "keeps the decimal fields beside the fixed-point ones" do
-      game = played ROOMS, items: [Item.new(Kind::ShortSword)]
-      found = Observation.of(game).inventory.first
-
-      expect(found.damage_average).to eq 3.5
-      expect(found.damage_average_fixed).to eq Roguelike::Fixed.new(350)
-      expect(found.damage_per_turn_fixed).to eq Roguelike::Fixed.new(350)
     end
 
     it "gives every stat of a piece of armor" do
@@ -425,7 +430,7 @@ Spectator.describe Roguelike::Observation do
       expect(found.dodge).to eq mail.dodge
       expect(found.deflect).to eq mail.deflect
       expect(found.damage_low).to be_nil
-      expect(found.damage_average_fixed).to be_nil
+      expect(found.damage_average).to be_nil
     end
 
     it "writes each number as a raw fixed-point integer" do
@@ -463,8 +468,10 @@ Spectator.describe Roguelike::Observation do
       expect(found.crit).to be_nil
       expect(found.damage_low).to be_nil
       expect(found.damage_high).to be_nil
-      expect(found.damage_average_fixed).to be_nil
-      expect(found.damage_per_turn_fixed).to be_nil
+      expect(found.damage_average).to be_nil
+      expect(found.damage_per_turn).to be_nil
+      expect(found.swing).to be_nil
+      expect(found.crit_multiplier).to be_nil
       expect(found.ac).to be_nil
       expect(found.dr).to be_nil
       expect(found.dodge).to be_nil
@@ -476,8 +483,8 @@ Spectator.describe Roguelike::Observation do
       game = played ROOMS, items: [unmeasured]
       written = JSON.parse(Observation.of(game).inventory.first.to_json).as_h
 
-      %w[level quality to_hit crit damage_low damage_high damage_average_fixed
-        damage_per_turn_fixed ac dr dodge parry deflect].each do |key|
+      %w[level quality to_hit crit crit_multiplier penetration lucky damage_low damage_high
+        damage_average damage_per_turn swing ac dr dodge parry deflect].each do |key|
         expect(written).not_to have_key key
       end
       expect(written["stats_known"].as_bool).to be_false
@@ -490,16 +497,6 @@ Spectator.describe Roguelike::Observation do
       expect(found.affixes).to eq [
         Observation::Affixed.new("heavy", Roguelike::AffixStat::Damage),
       ]
-    end
-
-    it "keeps the seeming numbers in the old fields while unidentified" do
-      sword = unmeasured
-      game = played ROOMS, items: [sword]
-      found = Observation.of(game).inventory.first
-      average, per_turn = Observation::Seen.rates sword.seeming
-
-      expect(found.damage_average).to eq average
-      expect(found.damage_per_turn).to eq per_turn
     end
 
     it "gives the stats once use identifies it" do
@@ -544,26 +541,24 @@ Spectator.describe Roguelike::Observation do
     end
   end
 
-  describe "what armor takes off an attack" do
-    it "gives the rating" do
-      game = played ROOMS, items: [Item.new(Kind::LeatherArmor)]
+  describe "where armor goes" do
+    it "gives the slot the detail pane writes" do
+      cap = Item.new Kind::Cap
+      game = played ROOMS, items: [cap, Item.new(Kind::Shield), Item.new(Kind::ShortSword)]
+      found = Observation.of(game).inventory
+
+      expect(Roguelike::Ui::Detail.about(game, cap)).to contain "worn on the head"
+      expect(found.map &.worn_on).to eq [Roguelike::Slot::Head, Roguelike::Slot::Shield, nil]
+    end
+
+    it "gives the slot before the stats are known" do
+      mail = Item.new Kind::ChainMail, uses_to_know: 3
+      game = played ROOMS, items: [mail]
       found = Observation.of(game).inventory.first
 
-      expect(found.armor).to eq 2
-      expect(found.damage).to be_nil
-    end
-
-    it "puts the quality and the condition in it, rounded" do
-      game = played ROOMS, items: [Item.new(Kind::ChainMail,
-        quality: Roguelike::Ratio.new(10_000), condition: Roguelike::Condition::Masterwork)]
-
-      expect(Observation.of(game).inventory.first.armor).to eq 6
-    end
-
-    it "gives a weapon none" do
-      game = played ROOMS, items: [Item.new(Kind::ShortSword)]
-
-      expect(Observation.of(game).inventory.first.armor).to be_nil
+      expect(found.stats_known?).to be_false
+      expect(found.worn_on).to eq Roguelike::Slot::Body
+      expect(JSON.parse(found.to_json)["worn_on"].as_s).to eq "body"
     end
   end
 
@@ -603,7 +598,7 @@ Spectator.describe Roguelike::Observation do
 
       expect(found.regard).to eq Regard::Kind
       expect(found.kind).to eq Kind::Spear
-      expect(found.enchantment).to be_nil
+      expect(found.stats_known?).to be_false
       expect(found.name).to eq "a spear"
     end
 
@@ -614,7 +609,6 @@ Spectator.describe Roguelike::Observation do
       game.floor.drop FAR[0], FAR[1], Item.new(Kind::Spear, quality: Roguelike::Ratio.new(10_000))
       found = Observation.of(game).items.first
 
-      expect(found.damage).to be_nil
       expect(found.damage_average).to be_nil
       expect(found.damage_per_turn).to be_nil
     end
@@ -625,7 +619,8 @@ Spectator.describe Roguelike::Observation do
       found = Observation.of(game).items.first
 
       expect(found.kind).to eq Kind::ChainMail
-      expect(found.armor).to be_nil
+      expect(found.ac).to be_nil
+      expect(found.worn_on).to be_nil
     end
 
     it "writes no damage into the JSON from across the room" do
@@ -905,22 +900,23 @@ Spectator.describe Roguelike::Observation do
       found = Observation.of(game).player
 
       expect(found.pos).to eq game.player.at
-      expect(found.hit_points).to eq game.player.hit_points.ceil
-      expect(found.max_hit_points).to eq game.player.max_hit_points.ceil
+      expect(found.hit_points).to eq game.player.hit_points
+      expect(found.max_hit_points).to eq game.player.max_hit_points
       expect(found.level).to eq game.player.level
       expect(found.experience).to eq game.player.experience
-      expect(found.armor_class).to eq game.player.armor_class
       expect(found.gold).to eq game.player.gold
     end
 
-    it "gives the hit points in fixed point beside the rounded ones" do
+    it "gives the hit points unrounded, as raw fixed-point integers" do
       game = played ROOMS
       game.player.hurt hp(1) - Roguelike::Fixed.new(50)
       found = Observation.of(game).player
+      written = JSON.parse(found.to_json)
 
-      expect(found.hit_points_fixed).to eq game.player.hit_points
-      expect(found.max_hit_points_fixed).to eq game.player.max_hit_points
-      expect(found.hit_points).to eq game.player.hit_points.ceil
+      expect(found.hit_points).to eq game.player.hit_points
+      expect(written["hit_points"].as_i).to eq game.player.hit_points.value
+      expect(written["max_hit_points"].as_i).to eq game.player.max_hit_points.value
+      expect(written.as_h).not_to have_key "armor_class"
     end
 
     it "gives the attack and the defenses the character pane writes" do
@@ -1119,16 +1115,15 @@ Spectator.describe Roguelike::Observation do
       expect(Observation.from_json(written.to_json).depth).to be_nil
     end
 
-    it "reads a player block written before format 3" do
+    it "reads a player block written without the combat numbers" do
       game = played ROOMS
       written = JSON.parse(Observation.of(game).to_json).as_h
       block = written["player"].as_h
-      %w[hit_points_fixed max_hit_points_fixed accuracy crit crit_multiplier lucky
-        ac dr dodge parry deflect].each { |key| block.delete key }
+      %w[accuracy crit crit_multiplier lucky ac dr dodge parry deflect].each { |key| block.delete key }
 
       found = Observation.from_json(written.to_json).player
       expect(found.accuracy).to be_nil
-      expect(found.hit_points).to eq game.player.hit_points.ceil
+      expect(found.hit_points).to eq game.player.hit_points
     end
 
     it "gives the turn and the floor" do
