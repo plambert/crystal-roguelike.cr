@@ -331,6 +331,9 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Changed
 
+* An item's own dodge, parry, deflect and DR penetration combine the way pieces do, as the
+  chance that at least one source comes through, instead of adding up. A shield that deflects
+  10% and carries an 18.4% suffix now deflects 26.6%, not 28.4%. A blessing counts as a source.
 * The debug console opens and closes on `~` instead of the backquote.
 * The character pane shows food and water as rough times rather than exact turns. The food line
   gives about how long until you next grow hungrier, and the water line gives the water in the

@@ -252,11 +252,11 @@ Spectator.describe Roguelike::Item do
       expect(described_class.new(Kind::PlateArmor, blessing: Roguelike::Blessing::Blessed).blow_drag).to eq 25
     end
 
-    it "adds deflect, dodge and parry where the piece says" do
-      expect(described_class.new(Kind::Shield, blessing: Roguelike::Blessing::Blessed).deflect).to eq Roguelike::Chance.new(1_300)
-      expect(described_class.new(Kind::PaddedJacket, blessing: Roguelike::Blessing::Blessed).dodge).to eq Roguelike::Chance.new(900)
+    it "stacks a blessing's deflect, dodge and parry with the piece's own" do
+      expect(described_class.new(Kind::Shield, blessing: Roguelike::Blessing::Blessed).deflect).to eq Roguelike::Chance.new(1_270)
+      expect(described_class.new(Kind::PaddedJacket, blessing: Roguelike::Blessing::Blessed).dodge).to eq Roguelike::Chance.new(882)
       expect(described_class.new(Kind::Gloves, blessing: Roguelike::Blessing::Blessed).parry).to eq Roguelike::Chance.new(200)
-      expect(described_class.new(Kind::Boots, blessing: Roguelike::Blessing::Blessed).dodge).to eq Roguelike::Chance.new(400)
+      expect(described_class.new(Kind::Boots, blessing: Roguelike::Blessing::Blessed).dodge).to eq Roguelike::Chance.new(396)
     end
 
     it "takes off an attacker's lucky for a cap" do

@@ -164,7 +164,7 @@ Spectator.describe Roguelike::Affixes do
     it "does not size a chance" do
       eel = magic Kind::LeatherArmor, AffixKind::Eel, level: 10, roll: Ratio::SCALE
 
-      expect(eel.dodge).to eq Chance.new(500 + 600)
+      expect(eel.dodge).to eq Chance.new(1_070)
     end
 
     it "widens the span of a heavy weapon" do
@@ -188,6 +188,48 @@ Spectator.describe Roguelike::Affixes do
       mace = magic Kind::Mace, AffixKind::Piercing
 
       expect(mace.penetration).to eq Chance.new(3_200)
+    end
+
+    # Each stat below stacks as `1 − Π(1 − p)`, folded from the smallest
+    # source up. Some of these items carry two affixes of one stat, which no
+    # roll gives, to reach three sources.
+    describe "stacking the sources of one item" do
+      it "stacks two and three sources of dodge" do
+        two = magic Kind::LeatherArmor, AffixKind::Eel
+        three = Item.new Kind::PaddedJacket, blessing: Blessing::Blessed,
+          affixes: [Affix.new(AffixKind::Wind, Ratio.new(0))]
+
+        expect(two.dodge).to eq Chance.new(785)
+        expect(three.dodge).to eq Chance.new(1_520)
+      end
+
+      it "stacks two and three sources of parry" do
+        expect(magic(Kind::Rapier, AffixKind::Parrying).parry).to eq Chance.new(976)
+        expect(magic(Kind::Rapier, AffixKind::Parrying, AffixKind::Stunning).parry)
+          .to eq Chance.new(1_517)
+      end
+
+      it "stacks two and three sources of deflect, rounding the product half up" do
+        expect(magic(Kind::Shield, AffixKind::Attracting).deflect).to eq Chance.new(1_450)
+        expect(magic(Kind::Shield, AffixKind::Attracting, AffixKind::BrokenArrows).deflect)
+          .to eq Chance.new(2_732)
+      end
+
+      it "stacks two and three sources of penetration" do
+        expect(magic(Kind::Mace, AffixKind::Piercing).penetration).to eq Chance.new(3_200)
+        expect(magic(Kind::Mace, AffixKind::Piercing, AffixKind::Sundering).penetration)
+          .to eq Chance.new(5_580)
+      end
+
+      it "stacks a shield of broken arrows to 26.6%" do
+        shield = magic Kind::Shield, AffixKind::BrokenArrows, roll: 3_400
+
+        expect(shield.deflect.to_s).to eq "26.6%"
+      end
+
+      it "still adds crit" do
+        expect(magic(Kind::Dagger, AffixKind::Razor).crit).to eq Chance.new(400 + 500)
+      end
     end
 
     it "gives a spiked shield a parry that always cuts" do
