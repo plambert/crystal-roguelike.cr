@@ -4,21 +4,21 @@
  food                6h │ #..........
  water 20/20         7h │ #..........
  ▼ Scores               │ #....@......
- AC   Gold         Turn │ #..........
- 2    0               0 │ #..........
- St Dx Cn In Sl         │ #...|.....(
- 10 10 10 10 10         │  ########+
+ AC     Gold       Turn │ #..........
+ 8.4    0             0 │ #..........
+ Dodge Parry            │ #...|.....(
+ 5.0%  0%               │  ########+
+ St Dx Cn In Sl         │
+ 10 10 10 10 10         │
  Walk 100%     1.93 dps │
+ Hit  11.0  Crit 4.5%   │
  ▶ Equipment          2 │
  ▶ Pack               5 │
  ▼ Here                 │
    staircase up         │
  ▼ Seen                 │
-   a torch              │
- ▼ Look                 │
- Point at the map, or   │
- press x.               │───────────────────────────────────────────────────────
-                        │ Something number 0 happened.                         │
-                        │ Something number 1 happened.                         │
-                        │ Something number 2 happened.                         █
+   a torch              │───────────────────────────────────────────────────────
+ ▼ Look                 │ Something number 0 happened.                         │
+ Point at the map, or   │ Something number 1 happened.                         │
+ press x.               │ Something number 2 happened.                         █
                         │ Something number 3 happened.               ↓ 2 newer │

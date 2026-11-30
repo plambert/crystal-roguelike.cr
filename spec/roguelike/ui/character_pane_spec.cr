@@ -78,7 +78,7 @@ Spectator.describe Roguelike::Ui::CharacterPane do
       run.play.refresh
 
       expect(run.play.character.number_names.text).to eq "ACGoldTurn"
-      expect(run.play.character.numbers.text).to eq ["0", "40", "0"].join
+      expect(run.play.character.numbers.text).to eq ["6.0", "40", "0"].join
     end
 
     it "writes the five scores under their names" do
@@ -86,6 +86,45 @@ Spectator.describe Roguelike::Ui::CharacterPane do
 
       expect(run.play.character.score_names.text).to eq "StDxCnInSl"
       expect(run.play.character.scores.text).to eq "10" * 5
+    end
+
+    it "writes the dodge and parry under their names, and leaves DR and deflect out at zero" do
+      run = playing
+
+      expect(run.play.character.guard_names.text).to eq "DodgeParry"
+      expect(run.play.character.guards.text).to eq "0%0%"
+    end
+
+    it "writes DR and deflect when the character has them" do
+      run = playing
+      player = run.game.player
+      plate = player.inventory.add(Item.new(Kind::PlateArmor)) || raise "pack full"
+      shield = player.inventory.add(Item.new(Kind::Shield)) || raise "pack full"
+      player.equipment.put Slot::Body, plate
+      player.equipment.put Slot::Shield, shield
+      run.play.refresh
+      defense = player.defense
+
+      expect(run.play.character.guard_names.text).to eq "DRDodgeParryDefl"
+      expect(run.play.character.guards.text).to eq "#{defense.dr}0%#{defense.parry}#{defense.deflect}"
+      expect(info_row run, run.play.character.guards.rect.y).not_to contain Roguelike::Ui::Line::ELLIPSIS
+    end
+
+    it "writes the to-hit and the crit of the character's blow" do
+      run = playing
+      offense = run.game.player.offense
+
+      expect(run.play.character.aim.text).to eq "Hit#{offense.accuracy}Crit#{offense.crit}"
+    end
+
+    it "marks the to-hit and crit of an unidentified weapon" do
+      run = playing
+      letter = run.game.player.inventory.add(Item.new(Kind::LongSword, uses_to_know: 4)) || raise "pack full"
+      run.game.wield letter
+      run.play.refresh
+
+      expect(run.play.character.aim.text).to contain "~"
+      expect(run.play.character.pacing.text).to end_with "? dps"
     end
 
     it "writes how fast the character walks and what they do in a turn" do
@@ -283,7 +322,7 @@ Spectator.describe Roguelike::Ui::CharacterPane do
       run = playing
       run.play.character.scoring.toggle
 
-      expect(run.play.character.scoring.header.text).to eq "#{Pane::SHUT} #{Pane::SCORES} AC 0"
+      expect(run.play.character.scoring.header.text).to eq "#{Pane::SHUT} #{Pane::SCORES} AC 6.0"
     end
 
     it "counts the filled slots on a shut equipment header" do

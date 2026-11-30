@@ -405,7 +405,7 @@ Spectator.describe "wielding, wearing and taking off" do
       run.press "W"
       run.press "a"
 
-      expect(run.play.character.numbers.text).to start_with "5"
+      expect(run.play.character.numbers.text).to start_with "10.5"
     end
 
     it "shows the wielded weapon on the weapon row" do

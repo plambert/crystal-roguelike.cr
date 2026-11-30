@@ -4,21 +4,21 @@
  food                6h │#########
  water 20/20         7h │
  ▼ Scores               │
- AC   Gold         Turn │
- 0    37              0 │
- St Dx Cn In Sl         │
- 10 10 10 10 10         │
- Walk 111%╭─ crystal-roguelike version       · seed 20260915 ─╮
- ▶ Equipme│ ⟪ a - new character                             ⟫ │
- ▶ Pack   │   o - options                                     │
- ▼ Here   │   Q - quit                                        │
-   stairca╰───────────────────────────────────────────────────╯
+ AC     Gold       Turn │
+ 6.0    37            0 │
+ Dodge Parry            │
+ 0%    0%               │
+ St Dx Cn ╭─ crystal-roguelike version       · seed 20260915 ─╮
+ 10 10 10 │ ⟪ a - new character                             ⟫ │
+ Walk 111%│   o - options                                     │
+ Hit  11.0│   Q - quit                                        │
+ ▶ Equipme╰───────────────────────────────────────────────────╯
+ ▶ Pack               4 │
+ ▼ Here                 │
+   staircase up         │
  ▼ Seen                 │
-   orc                  │
+   orc                  │───────────────────────────────────────────────
  ▼ Look                 │
  Point at the map, or   │
- press x.               │───────────────────────────────────────────────
-                        │
-                        │
-                        │
+ press x.               │
                         │

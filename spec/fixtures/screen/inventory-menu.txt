@@ -16,9 +16,9 @@
 │ typical foe here      │
 │ weight 10             │
 ╰───────────────────────╯
- Point at the map, or   │
- press x.               │───────────────────────────────────────────────────────
-                        │ a - a dagger
-                        │ b - 9 arrows
-                        │
+ ▼ Seen                 │
+   nothing              │───────────────────────────────────────────────────────
+ ▼ Look                 │ a - a dagger
+ Point at the map, or   │ b - 9 arrows
+ press x.               │
                         │

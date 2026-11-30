@@ -59,7 +59,7 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * A scroll of identify identifies a weapon or a piece of armor, and one that is unidentified is
   something left to learn for it.
 * While you wear unidentified armor the character pane counts it as an average piece and writes
-  the AC with a "~", as "~5". While you wield an unidentified weapon it writes "? dps". Against a
+  the AC with a "~", as "~10.5". While you wield an unidentified weapon it writes "? dps". Against a
   creature whose gear is unidentified the rate is counted with average gear, written "~2.10 dps"
   in the pane and "about 2.10 dps" in a weapon's description.
 * Plate armor, the heaviest body armor, turns up from floor 6. It has the most AC and is the one
@@ -419,6 +419,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   number it changes, as "crit +4.2% (keen +3.2%)", and so does a known blessing. It also gives
   what the weapon does in a turn on its own, as "3.8 dps", above the rate against a creature.
 * A shield's description says what a parry with it does, as "a parry has a 10% chance to stun".
+* The character pane shows your AC as combat counts it, your own from your level and your armor's,
+  to one decimal, as "AC 9.4". Under it a row shows your dodge and parry, with DR before them and
+  deflect after them when you have any. Under the walking pace a row shows your to-hit and your
+  crit chance with what you hold, marked "~" while the weapon is unidentified.
 * Looking at a creature shows its AC, DR, dodge and parry, how often you land on it and for how
   much in a turn, and the same for it on you, as "you land 53.7% for 2.11 dps". While its gear is
   unidentified the figures are worked out with average gear and say "about". While your own

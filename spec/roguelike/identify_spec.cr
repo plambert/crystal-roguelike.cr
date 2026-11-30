@@ -342,7 +342,8 @@ Spectator.describe "identification" do
 
       expect(player.armor_class(seen: true)).to eq seen
       expect(player.armor_class).to be > seen
-      expect(Roguelike::Ui::CharacterPane.armor_class player).to eq "~#{seen}"
+      expect(Roguelike::Ui::CharacterPane.armor_class player)
+        .to eq "~#{player.base_ac + Item.new(ItemKind::ChainMail).ac(Player::SIZE)}"
       expect(Observation::Character.of(player).armor_class).to eq seen
     end
 
