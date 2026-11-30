@@ -18,7 +18,7 @@ module Roguelike::Ui
   # would flicker as the two took turns.
   class Tooltip < Widgets::Popover
     # How many lines it holds. Nothing written about one item is longer.
-    MOST_LINES = 14
+    MOST_LINES = 20
 
     # The most cells the box takes across, border and all.
     #
@@ -145,7 +145,7 @@ module Roguelike::Ui
       beside = @target
       return super unless app && beside
 
-      Layout::Sizing.fit min: LEAST_WIDTH, max: Tooltip.room(app, beside, @dx)
+      Layout::Sizing.fit min: LEAST_WIDTH, max: Tooltip.room(app, beside, @dx, written)
     end
 
     # How wide the box may be beside *beside*, without landing on it.
@@ -154,15 +154,40 @@ module Roguelike::Ui
     # no room there. So the room it has is the wider of the two sides, less
     # the gap *dx* asks for. A box sized to that is never clamped back over
     # what it hangs off.
-    def self.room(app : Widgets::App, beside : Widgets::Widget, dx : Int32) : Int32
+    #
+    # A side too narrow for *lines* to wrap into the screen's height, or
+    # narrower than `LEAST_WIDTH`, puts the box over what it hangs off. It
+    # then takes `WIDTH`, or the screen less a cell on each side, so its
+    # lines wrap as little as they can.
+    def self.room(app : Widgets::App, beside : Widgets::Widget, dx : Int32,
+                  lines : Array(String) = [] of String) : Int32
       screen = app.tree.screen
       box = beside.rect
       gap = dx.abs
 
       left = box.x - screen.x - gap
       right = screen.x + screen.width - (box.x + box.width) - gap
+      side = Math.min WIDTH, Math.max(left, right)
+      fits = side >= LEAST_WIDTH &&
+             Tooltip.rows(lines, side, app.tree.policy) + CHROME[1] <= screen.height
+      return side if fits
 
-      Math.max Math.min(WIDTH, Math.max(left, right)), LEAST_WIDTH
+      Math.max Math.min(WIDTH, screen.width - 2), LEAST_WIDTH
+    end
+
+    # The rows and columns a box with no text takes: the border and the
+    # padding.
+    CHROME = {4, 2}
+
+    # How many rows *lines* take in a box *width* cells wide, border and
+    # padding included, once each has wrapped at a word.
+    def self.rows(lines : Array(String), width : Int32,
+                  policy : TermBuf::Unicode::WidthPolicy) : Int32
+      inside = Math.max width - CHROME[0], 1
+      lines.sum do |line|
+        measured = Layout::TextMeasure.measure line, policy
+        Math.max Layout::TextMeasure.wrap(measured, inside, Layout::Wrap::Words).size, 1
+      end
     end
 
     # Whether what it hangs off is still on the screen.

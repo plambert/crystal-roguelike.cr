@@ -872,7 +872,9 @@ module TermBuf::Widgets
       entry.shortcut || (entry.key == '\0' ? nil : entry.key)
     end
 
-    # Draws the pointer, the mark facing it, and the row's own tail.
+    # Draws the pointer, the mark facing it, and the row's own tail. The
+    # cell between the tail and the pointer is cleared, so a row too long
+    # for the box shows no letter beside its tail.
     private def draw_marks(view : View, entry : Entry, lit : Bool,
                            plain : Style) : Nil
       near = lit ? @pointer : nil
@@ -890,6 +892,7 @@ module TermBuf::Widgets
       return if edge - MIRROR < row_gutter
 
       view.write edge - MIRROR, 0, tail.to_s, entry.tail_style || plain
+      view.write edge - MIRROR + 1, 0, " ", plain
     end
 
     # Takes the menu down. Runs `#on_choose` with *key*.

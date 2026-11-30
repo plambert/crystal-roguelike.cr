@@ -467,4 +467,21 @@ Spectator.describe Roguelike::Ui::Tooltip do
       expect(run.examine.what.text).to eq "goblin fighter"
     end
   end
+  describe "its height" do
+    it "counts the rows each line wraps into, and the border" do
+      policy = TermBuf::Unicode.policy
+      lines = ["a long sword", "2.20 dps against a typical foe here"]
+
+      expect(described_class.rows lines, 44, policy).to eq 2
+      expect(described_class.rows lines, 20, policy).to eq 4
+    end
+
+    it "does not cut a line too long for the box" do
+      run = playing 16
+      run.press "i"
+
+      expect(run.play.tooltip.written).to contain "weight 40"
+      expect(run.text).to contain "weight 40"
+    end
+  end
 end

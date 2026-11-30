@@ -439,7 +439,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   unidentified the figures are worked out with average gear and say "about". While your own
   weapon or armor is unidentified, the rate that reads it is left out.
 * A description or a menu's item box no longer cuts off lines that do not fit. A long line wraps
-  onto the next row, and a box shows up to fourteen lines.
+  onto the next row, and a box shows up to twenty lines. When the room beside a menu is too
+  narrow for the box to fit the screen's height, the box goes over the menu instead.
 
 ### Fixed
 
