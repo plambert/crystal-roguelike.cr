@@ -512,10 +512,7 @@ module Roguelike
     # The share of a target's DR an attack made with it ignores. Its kind's
     # and its affixes' stack.
     def penetration : Chance
-      found = affixed AffixStat::Penetration
-      return @kind.penetration if found.zero?
-
-      Chance.stack [@kind.penetration, Chance.clamped(found)]
+      stacked AffixStat::Penetration, @kind.penetration
     end
 
     # The damage the old `+N` gave the median character, by item level. A
@@ -569,18 +566,27 @@ module Roguelike
 
     # What it adds to its wearer's dodge.
     def dodge : Chance
-      Chance.clamped @kind.dodge.value + blessed_line.dodge.value + affixed(AffixStat::Dodge)
+      stacked AffixStat::Dodge, @kind.dodge, blessed_line.dodge
     end
 
     # What it adds to its holder's parry against a blow.
     def parry : Chance
-      Chance.clamped @kind.parry.value + blessed_line.parry.value + affixed(AffixStat::Parry)
+      stacked AffixStat::Parry, @kind.parry, blessed_line.parry
     end
 
     # What it adds to its wearer's deflect against a missile.
     def deflect : Chance
-      Chance.clamped @kind.deflect.value + blessed_line.deflect.value +
-                     affixed(AffixStat::Deflect)
+      stacked AffixStat::Deflect, @kind.deflect, blessed_line.deflect
+    end
+
+    # Stacks *own* with each affix that changes *stat*, the way
+    # `Chance.stack` stacks sources across items.
+    private def stacked(stat : AffixStat, *own : Chance) : Chance
+      sources = own.to_a
+      affixes.each do |affix|
+        sources << Chance.clamped(affix.value(@level)) if affix.kind.facts.stat == stat
+      end
+      Chance.stack sources
     end
 
     # What it does to an attacker whose blow it parried.
