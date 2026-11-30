@@ -125,6 +125,20 @@ Spectator.describe Roguelike::Affixes do
       end
     end
 
+    it "rolls a cursed item's bonus across the whole range" do
+      rng = stream
+      rolls = [] of Int32
+
+      2_000.times do
+        described_class.roll(rng, Kind::LongSword, 10, 10, Blessing::Cursed).each do |affix|
+          rolls << affix.roll.value unless affix.kind.bane?
+        end
+      end
+
+      expect(rolls.min).to be < Ratio::SCALE // 4
+      expect(rolls.max).to be > Ratio::SCALE * 3 // 4
+    end
+
     it "gives a cursed magic item banes about half the time" do
       rng = stream
       banes = 0

@@ -34,14 +34,16 @@ Spectator.describe "identification" do
   end
 
   # A lit room with the character at 2,1 and *creature* beside them at 3,1,
-  # hunting them. *wielded* and *worn* go on the character.
-  def beside(creature : Monster, wielded : Item? = nil, worn : Item? = nil) : Game
-    floor = Floor.parse "room", ["#######", "#.<...#", "#######"].join('\n')
+  # hunting them. *wielded* and *worn* go on the character. *id* names the
+  # floor, and "floor-5" puts it at depth 5.
+  def beside(creature : Monster, wielded : Item? = nil, worn : Item? = nil,
+             id : String = "room") : Game
+    floor = Floor.parse id, ["#######", "#.<...#", "#######"].join('\n')
     floor.ambient = 1
     floor.place creature
     floor.band(creature.band).try &.awareness=(Awareness::Hunting)
 
-    player = Player.new("room", 2, 1, hit_points: hp(5_000))
+    player = Player.new(id, 2, 1, hit_points: hp(5_000))
     wielded.try do |item|
       letter = player.inventory.add item
       player.equipment.put Slot::Melee, letter if letter
@@ -50,7 +52,7 @@ Spectator.describe "identification" do
       letter = player.inventory.add item
       player.equipment.put Slot::Body, letter if letter
     end
-    Game.new World.new(SEED, {"room" => floor}), player
+    Game.new World.new(SEED, {id => floor}), player
   end
 
   # A creature of *kind* that cannot die of a few blows.
@@ -334,17 +336,34 @@ Spectator.describe "identification" do
   end
 
   describe "what the character is shown" do
-    it "counts unidentified armor as an average piece, and marks the AC" do
+    it "counts unidentified armor as an average piece for the floor, and marks the AC" do
       mail = unmeasured ItemKind::ChainMail, AffixKind::Sturdy, level: 9
-      game = beside sturdy(Kind::Orc), worn: mail
+      game = beside sturdy(Kind::Orc), worn: mail, id: "floor-5"
       player = game.player
-      seen = Item.new(ItemKind::ChainMail).ac(Player::SIZE).rounded
+      average = Item.new(ItemKind::ChainMail, level: 5).ac(Player::SIZE)
 
-      expect(player.armor_class(seen: true)).to eq seen
-      expect(player.armor_class).to be > seen
-      expect(Roguelike::Ui::CharacterPane.armor_class player)
-        .to eq "~#{player.base_ac + Item.new(ItemKind::ChainMail).ac(Player::SIZE)}"
-      expect(Observation::Character.of(player).ac).to eq player.defense(shown: true).ac
+      expect(game.depth).to eq 5
+      expect(average).to be > Item.new(ItemKind::ChainMail).ac(Player::SIZE)
+      expect(player.armor_class(seeming: 5)).to eq average.rounded
+      expect(player.armor_class).to be > average.rounded
+      expect(Roguelike::Ui::CharacterPane.armor_class player, game.depth)
+        .to eq "~#{player.base_ac + average}"
+      expect(Observation::Character.of(player, game.depth).ac).to eq player.defense(5).ac
+      expect(Observation.of(game).player.ac).to eq player.defense(5).ac
+    end
+
+    it "counts an unidentified weapon in hand as an average one for the floor" do
+      sword = unmeasured ItemKind::LongSword, AffixKind::True, level: 9
+      orc = sturdy Kind::Orc
+      game = beside orc, wielded: sword, id: "floor-5"
+      player = game.player
+      average = Item.new ItemKind::LongSword, level: 5
+
+      expect(average.to_hit).not_to eq Item.new(ItemKind::LongSword).to_hit
+      expect(player.to_hit(seeming: 5)).to eq player.to_hit(average)
+      expect(Observation.of(game).player.accuracy).to eq player.offense(average).accuracy
+      expect(Roguelike::Odds.of(game, orc).lands)
+        .to eq Roguelike::Combat.land_chance(player.offense(average), orc.defense(5))
     end
 
     it "gives the bot no stats of an unidentified item" do
@@ -359,7 +378,7 @@ Spectator.describe "identification" do
       game = beside sturdy(Kind::Orc), wielded: unmeasured(ItemKind::LongSword)
       against, _whom, _exact = Detail.target game
 
-      expect(Roguelike::Ui::CharacterPane.rate game.player, against, true).to eq "? dps"
+      expect(Roguelike::Ui::CharacterPane.rate game.player, against, true, game.depth).to eq "? dps"
     end
   end
 end

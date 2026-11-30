@@ -924,7 +924,7 @@ Spectator.describe Roguelike::Observation do
       game.player.equipment.put Roguelike::Slot::Melee, 'a'
       found = Observation.of(game).player
       blow = game.player.offense
-      guard = game.player.defense shown: true
+      guard = game.player.defense 1
 
       expect(found.accuracy).to eq blow.accuracy
       expect(found.crit).to eq blow.crit
@@ -944,7 +944,7 @@ Spectator.describe Roguelike::Observation do
       game.player.equipment.put Roguelike::Slot::Body, 'a'
       found = Observation.of(game).player
 
-      expect(found.ac).to eq game.player.defense(shown: true).ac
+      expect(found.ac).to eq game.player.defense(1).ac
       expect(found.ac || raise "no ac").to be < game.player.defense.ac
     end
 

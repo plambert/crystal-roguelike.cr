@@ -327,7 +327,7 @@ module Roguelike::Ui
     # fought is not all identified.
     def self.rate(game : Game, item : Item? = game.player.wielded) : String
       against, whom, exact = target game
-      "#{exact ? "" : "about "}#{dps game.player.per_turn(against, item.try(&.shown))} dps against #{whom}"
+      "#{exact ? "" : "about "}#{dps game.player.per_turn(against, item.try(&.shown(game.depth)))} dps against #{whom}"
     end
 
     # A damage rate written the way the game writes it, to two places.

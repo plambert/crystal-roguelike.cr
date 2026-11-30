@@ -573,7 +573,7 @@ module Roguelike
       before = @reading
       return unless before
 
-      now = Event::StatChanged.reading @player
+      now = Event::StatChanged.reading @player, depth
       return if now == before
 
       @reading = now
@@ -7834,7 +7834,7 @@ module Roguelike
 
       recording
       @turned = false
-      @reading = Event::StatChanged.reading @player
+      @reading = Event::StatChanged.reading @player, depth
       before = @player.inventory.signature
       @stages ||= {@player.sustenance.hunger_stage, @player.sustenance.thirst_stage}
       verdict = dispatched action

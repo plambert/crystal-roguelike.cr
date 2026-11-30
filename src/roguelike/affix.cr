@@ -368,22 +368,18 @@ module Roguelike
     # One affix of *form*, or `nil` when the pool for it is empty.
     #
     # A cursed item rolls a bane at `BANE` odds, and a bonus when no bane
-    # fits. A blessed item rolls in the upper half of the range and a
-    # cursed bonus in the lower half. A bane rolls across its whole range.
+    # fits. A blessed item rolls in the upper half of the range. A cursed
+    # item's bonus and a bane roll across the whole range.
     private def self.one(rng : Rng, kind : ItemKind, level : Int32, form : AffixForm,
                          blessing : Blessing) : Affix?
       bane = blessing.cursed? && rng.below(100) < BANE
       choices = pool kind, level, form, bane
-      if bane && choices.empty?
-        bane = false
-        choices = pool kind, level, form
-      end
+      choices = pool kind, level, form if bane && choices.empty?
       return if choices.empty?
 
       affix = Items.pick rng, choices
       roll = rng.below(Ratio::SCALE + 1)
       roll = Ratio::SCALE - (Ratio::SCALE - roll) // 2 if blessing.blessed?
-      roll //= 2 if blessing.cursed? && !bane
 
       Affix.new affix, Ratio.new(roll)
     end

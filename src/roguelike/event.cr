@@ -1254,15 +1254,15 @@ module Roguelike
 
       # The numbers *player* has now, in the order of `NAMES`, as the
       # character can be shown them. An unidentified piece of gear counts as
-      # `Item#seeming` gives it.
-      def self.reading(player : Player) : Array(Value)
-        ranged = Stats.ranged player, seen: true
+      # `Item#seeming` gives it at *depth*.
+      def self.reading(player : Player, depth : Int32) : Array(Value)
+        ranged = Stats.ranged player, seeming: depth
         attributes = player.attributes
 
         [player.hit_points.ceil, player.max_hit_points.ceil, player.experience,
          player.level, attributes.strength, attributes.dexterity,
          attributes.constitution, attributes.intelligence, attributes.stealth,
-         player.gold, player.armor_class(seen: true), player.to_hit(seen: true),
+         player.gold, player.armor_class(seeming: depth), player.to_hit(seeming: depth),
          player.damage.to_s,
          ranged.try(&.[0]), ranged.try(&.[1]), player.speed] of Value
       end
@@ -1322,15 +1322,15 @@ module Roguelike
       end
 
       # The to-hit and damage dice of a shot, or `nil` unless *player* has
-      # a ranged weapon readied with ammunition it shoots. *seen* counts an
-      # unidentified weapon as `Item#seeming` gives it.
-      def self.ranged(player : Player, seen : Bool = false) : {Int32, String}?
+      # a ranged weapon readied with ammunition it shoots. A *seeming* level
+      # counts an unidentified weapon as `Item#seeming` gives it at that level.
+      def self.ranged(player : Player, seeming : Int32? = nil) : {Int32, String}?
         weapon = player.ranged_weapon
         ammunition = player.quivered
         return unless weapon && ammunition
         return unless ammunition.kind.ranged_weapon == weapon.kind
 
-        weapon = weapon.seeming if seen
+        weapon = weapon.seeming(seeming) if seeming
 
         {player.to_shoot(weapon, ammunition),
          player.shot_damage(weapon, ammunition).to_s}
