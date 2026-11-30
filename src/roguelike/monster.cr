@@ -447,7 +447,7 @@ module Roguelike
     # quick weapon gains more from strength than a slow one.
     def blow_rate(weapon : Item?) : Fixed
       cost = weapon ? Costs.swing(weapon) : kind.swing
-      mean = weapon ? armed(weapon).mean : kind.attack.mean
+      mean = blow(weapon).mean
 
       Fixed.new FixedPoint.divide(mean.value.to_i64 * Costs::TURN, cost.to_i64).to_i32
     end
@@ -501,11 +501,24 @@ module Roguelike
       Combat::Bridge.shifted span, @attributes.modifier(Attributes::Which::Strength)
     end
 
+    # What one blow hits for with *weapon* in its hand, or with its own
+    # attack when *weapon* is `nil`, after its kind's damage factor.
+    private def blow(weapon : Item?) : Span
+      scaled weapon ? armed(weapon) : kind.attack
+    end
+
+    # *span* times its kind's damage factor.
+    private def scaled(span : Span) : Span
+      factor = kind.facts.damage
+      return span if factor == Ratio::ONE
+
+      Span.new span.low * factor, span.high * factor, span.spread
+    end
+
     # What its blow hits for, as the events file writes it. A weapon's span,
     # or its kind's own.
     def roll : String
-      weapon = swung
-      weapon ? armed(weapon).to_s : kind.attack.to_s
+      blow(swung).to_s
     end
 
     # What its dexterity and *flanking* add to its accuracy.
@@ -520,13 +533,12 @@ module Roguelike
     # its kind's own. The weapon's crit lines add to its kind's.
     def offense(flanking : Bool = false) : Offense
       weapon = swung
-      damage = weapon ? armed(weapon) : kind.attack
-      attack [weapon].compact, increased(flanking), damage, Reach::Melee
+      attack [weapon].compact, increased(flanking), blow(weapon), Reach::Melee
     end
 
     # One shot from *weapon* with *ammunition*.
     def shot(weapon : Item, ammunition : Item) : Offense
-      attack [weapon, ammunition], increased(false), Combat.shot(weapon, ammunition),
+      attack [weapon, ammunition], increased(false), scaled(Combat.shot(weapon, ammunition)),
         Reach::Missile
     end
 

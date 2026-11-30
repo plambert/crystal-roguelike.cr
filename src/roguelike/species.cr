@@ -312,6 +312,10 @@ module Roguelike
   # *parry*, *deflect* and *penetration* are one source each in their
   # stacks. *parry_effects* act on an attacker whose blow it parried. *crit*,
   # *crit_multiplier* and *lucky* default to every monster's.
+  #
+  # *damage* scales every blow and shot it makes, from its own attack or
+  # its weapon. It brings a kind held at `Combat::LEAST_ACCURACY` down to
+  # the damage it did under the d20. Stage 11 removes it.
   record KindFacts,
     species : Species,
     mark : Char,
@@ -364,7 +368,8 @@ module Roguelike
     penetration : Chance = Chance::NEVER,
     crit : Chance = Combat::MONSTER_CRIT,
     crit_multiplier : Ratio = Combat::CRIT_MULTIPLIER,
-    lucky : Chance = Combat::LUCKY do
+    lucky : Chance = Combat::LUCKY,
+    damage : Ratio = Ratio::ONE do
     # Hit points of an average one.
     def hit_points : Fixed
       health.mean
@@ -891,6 +896,7 @@ module Roguelike
         "red slimes", "a steaming red ooze that scalds what it touches",
         health: Span.whole(3, 9, Spread::Centered),
         attack: Span.new(Fixed.new(24), Fixed.whole(7), Spread::Even), accuracy: Fixed.whole(1), ac: Fixed.new(950),
+        damage: Ratio.new(5340),
         notice: 4, darkvision: false, paths: false, experience: 6,
         persistence: 4, speed: 80, attributes: SLIMY, verb: "scalds",
         depths: 2..7, faction: Faction::Slime),
@@ -899,6 +905,7 @@ module Roguelike
         "green slimes", "a bubbling green acid that eats through leather and skin",
         health: Span.whole(4, 14, Spread::Centered),
         attack: Span.whole(1, 11, Spread::Centered), accuracy: Fixed.whole(1), ac: Fixed.whole(9),
+        damage: Ratio.new(5930),
         notice: 4, darkvision: false, paths: false, experience: 10,
         persistence: 4, speed: 80, attributes: SLIMY, verb: "eats at",
         depths: 3..8, faction: Faction::Slime),
@@ -954,6 +961,7 @@ module Roguelike
         "orc archers", "a lean orc with a bow and a quiver of arrows",
         health: Span.whole(6, 16, Spread::Centered),
         attack: Span.whole(2, 7, Spread::Even), accuracy: Fixed.whole(1), ac: Fixed.new(2260),
+        damage: Ratio.new(5280),
         notice: 10, darkvision: true, paths: true, experience: 16,
         size: Size::Medium, persistence: 24, speed: 95, swing: 120,
         light: 10, depths: 4..10, opens_doors: true, flees: true, wields: true,
@@ -977,6 +985,7 @@ module Roguelike
         "violet jellies", "a quivering violet mass that buds off copies of itself",
         health: Span.whole(3, 12, Spread::Centered),
         attack: Span.whole(1, 6, Spread::Even), accuracy: Fixed.whole(1), ac: Fixed.whole(9),
+        damage: Ratio.new(6050),
         notice: 4, darkvision: false, paths: false, experience: 6,
         size: Size::Large, persistence: 4, speed: 60, verb: "stings",
         alone: true, splits: true,
@@ -1019,6 +1028,7 @@ module Roguelike
         "a wolf too large and too clever to be only a wolf, that leads the pack",
         health: Span.whole(11, 33, Spread::Centered),
         attack: Span.whole(4, 10, Spread::Centered), accuracy: Fixed.whole(1), ac: Fixed.new(2580),
+        damage: Ratio.new(5910),
         notice: 12, darkvision: true, paths: true, experience: 40,
         persistence: 40, speed: 125, verb: "bites",
         opens_doors: true, surrounds: true, sharing: Sharing::Called,
@@ -1031,6 +1041,7 @@ module Roguelike
         "a huge brown bear that does not like being woken",
         health: Span.whole(13, 35, Spread::Centered),
         attack: Span.whole(6, 16, Spread::Centered), accuracy: Fixed.whole(1), ac: Fixed.new(1480),
+        damage: Ratio.new(6250),
         notice: 9, darkvision: false, paths: true, experience: 30,
         size: Size::Large, persistence: 15, swing: 120, verb: "mauls",
         alone: true, depths: 5..8, faction: Faction::Beast, hide: Bulk::Heavy,
@@ -1051,6 +1062,7 @@ module Roguelike
         "giant snakes", "a snake as thick as your leg that lies still until you are close",
         health: Span.whole(8, 24, Spread::Centered),
         attack: Span.whole(3, 10, Spread::Even), accuracy: Fixed.whole(1), ac: Fixed.new(1940),
+        damage: Ratio.new(5590),
         notice: 8, darkvision: false, paths: true, experience: 20,
         size: Size::Large, persistence: 8, speed: 90, verb: "bites",
         alone: true, depths: 4..7, faction: Faction::Beast, hide: Bulk::Light,
@@ -1072,6 +1084,7 @@ module Roguelike
         "a shambling corpse that is slow, hard to stop and never gives up",
         health: Span.whole(7, 22, Spread::Centered),
         attack: Span.whole(3, 10, Spread::Even), accuracy: Fixed.whole(1), ac: Fixed.new(950),
+        damage: Ratio.new(5360),
         notice: 5, darkvision: true, paths: false, experience: 9,
         persistence: 60, speed: 70, swing: 120, verb: "claws",
         depths: 2..5, faction: Faction::Undead, hide: Bulk::Heavy,
@@ -1093,6 +1106,7 @@ module Roguelike
         "gelatinous cubes", "a clear quivering block that fills the passage, with old things floating inside it",
         health: Span.whole(19, 47, Spread::Centered),
         attack: Span.whole(4, 14, Spread::Centered), accuracy: Fixed.whole(1), ac: Fixed.whole(10),
+        damage: Ratio.new(6230),
         notice: 4, darkvision: false, paths: false, experience: 20,
         size: Size::Large, persistence: 10, speed: 55, verb: "burns",
         alone: true, depths: 5..8, faction: Faction::Jelly, hide: Bulk::VeryHeavy,
@@ -1103,6 +1117,7 @@ module Roguelike
         "stone golems", "a slow giant of carved stone that guards this place and nothing else",
         health: Span.whole(20, 52, Spread::Centered),
         attack: Span.whole(6, 20, Spread::Centered), accuracy: Fixed.whole(1), ac: Fixed.new(2770),
+        damage: Ratio.new(6530),
         notice: 10, darkvision: true, paths: true, experience: 45,
         size: Size::Large, persistence: 100, speed: 60, swing: 120, verb: "pounds",
         alone: true, depths: 6..10, faction: Faction::Construct, hide: Bulk::VeryHeavy,
@@ -1114,6 +1129,7 @@ module Roguelike
         "iron golems", "a towering figure of black iron that walks with a sound like a forge",
         health: Span.whole(28, 60, Spread::Centered),
         attack: Span.whole(7, 21, Spread::Centered), accuracy: Fixed.whole(1), ac: Fixed.new(1230), dr: Fixed.whole(3),
+        damage: Ratio.new(7040),
         notice: 10, darkvision: true, paths: true, experience: 80,
         size: Size::Large, persistence: 100, speed: 55, swing: 130, verb: "pounds",
         alone: true, depths: 8..10, faction: Faction::Construct, hide: Bulk::VeryHeavy,
@@ -1124,6 +1140,7 @@ module Roguelike
         "orc warlords", "a huge orc in black iron who guards the amulet with a sworn band",
         health: Span.whole(47, 83, Spread::Centered),
         attack: Span.whole(5, 14, Spread::Even), accuracy: Fixed::ZERO, ac: Fixed.whole(210),
+        damage: Ratio.new(5700),
         notice: 12, darkvision: true, paths: true, experience: 250,
         size: Size::Large, persistence: 80, speed: 100, swing: 120,
         weapon: ItemKind::LongSword, light: 100, opens_doors: true, wields: true,

@@ -122,6 +122,17 @@ Spectator.describe Roguelike::Combat do
       expect(bare.damage).to eq Species::Orc.facts.attack
     end
 
+    it "scales a monster's blow by its kind's damage factor" do
+      facts = Species::Bear.facts
+      factor = facts.damage
+      own = facts.attack
+      bear = Monster.new Species::Bear, 0, 0, "band"
+
+      expect(factor).to be < Ratio::ONE
+      expect(bear.offense.damage).to eq Roguelike::Span.new(own.low * factor, own.high * factor, own.spread)
+      expect(bear.roll).to eq bear.offense.damage.to_s
+    end
+
     it "adds worn armor to a monster's AC and stacks its dodge" do
       fighter = Monster.new Species::Goblin, 0, 0, "band"
       fighter.outfit [Item.new(Kind::LeatherArmor, size: Roguelike::Size::Small)]

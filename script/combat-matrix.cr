@@ -27,7 +27,9 @@
 # side the mean damage per attack it had under the d20, crits and DR
 # included, so the turns to kill match. An accuracy
 # goes no lower than what brings the kind and its weapon to
-# `Combat::LEAST_ACCURACY`. `plan` prints
+# `Combat::LEAST_ACCURACY`. A kind held there lands more often than under
+# the d20, so `solve` also prints the damage factor, in basis points, that
+# brings its mean damage per attack back down. `plan` prints
 # how the example kinds in the plan would land against the par character.
 require "../src/roguelike"
 
@@ -175,9 +177,9 @@ def side(land : Float64, each : Float64, per_turn : Float64, health : Float64) :
   "%5.1f%% %5.2f %5.2f %6.1f" % {land * 100, each, per_turn, turns}
 end
 
-# What *kind*'s own accuracy and AC would be, solved against the par
+# What *kind*'s own accuracy, AC and damage factor would be, solved against the par
 # character on its first floor.
-def solve(kind : Kind) : {Fixed, Fixed}
+def solve(kind : Kind) : {Fixed, Fixed, Ratio}
   floor = first_floor kind
   player = character floor
   monster = creature kind, floor
@@ -203,7 +205,19 @@ def solve(kind : Kind) : {Fixed, Fixed}
     Combat.mean_damage(sharper, guard).value / 100.0
   end
 
-  {Fixed.new(accuracy), Fixed.new(ac)}
+  damage = kind.facts.damage
+  if accuracy == least
+    sharper = attack.copy_with(accuracy: Combat.accuracy(gear_hit + Fixed.new(accuracy), increased))
+    span = sharper.damage
+    share = closest(wanted, 0, Ratio::SCALE * 2) do |value|
+      scale = Ratio.new value
+      lighter = sharper.copy_with(damage: Span.new(span.low * scale, span.high * scale, span.spread))
+      Combat.mean_damage(lighter, guard).value / 100.0
+    end
+    damage = Ratio.new (damage.value.to_i64 * share // Ratio::SCALE).to_i32
+  end
+
+  {Fixed.new(accuracy), Fixed.new(ac), damage}
 end
 
 # The plan's example kinds: accuracy, AC, DR, dodge and parry.
@@ -232,11 +246,12 @@ when "par"
   end
   exit
 when "solve"
-  puts "kind             fl  acc now  acc new |  AC now   AC new | member"
+  puts "kind             fl  acc now  acc new |  AC now   AC new | dmg now dmg new | member"
   kinds.each do |kind|
-    accuracy, ac = solve kind
-    puts "%-16s %2d %8s %8s | %7s %8s | %s" % {kind.label, first_floor(kind), kind.facts.accuracy,
-                                               accuracy, kind.facts.ac, ac, kind}
+    accuracy, ac, damage = solve kind
+    puts "%-16s %2d %8s %8s | %7s %8s | %7d %7d | %s" % {kind.label, first_floor(kind),
+                                                         kind.facts.accuracy, accuracy, kind.facts.ac,
+                                                         ac, kind.facts.damage.value, damage.value, kind}
   end
   exit
 when "plan"

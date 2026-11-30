@@ -3400,7 +3400,7 @@ module Roguelike
     # *creature* shoots at *target*. Answers what the shot cost, in energy.
     #
     # The shot uses the character's rules for a shot. `Monster#shot` is what
-    # it brings, `Combat.shot` is what it hits for, and the ranged weapon's swing is
+    # it brings and what it hits for, and the ranged weapon's swing is
     # what it costs. One piece of ammunition leaves the creature's stack and
     # ends on the floor, hit or miss. One that hits lies at the character's
     # feet. One that misses flies on up to `OVERSHOOT` squares past them.
@@ -3414,7 +3414,7 @@ module Roguelike
       return Costs::TURN unless weapon && ammunition
 
       offense = creature.shot weapon, ammunition
-      roll = Combat.shot(weapon, ammunition).to_s
+      roll = offense.damage.to_s
       one = creature.draw_shot next_id
       return Costs::TURN unless one
 

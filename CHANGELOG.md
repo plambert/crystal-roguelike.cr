@@ -370,7 +370,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   nothing at level 1 to 3 from level 6. It stands in for the plus your weapon used to carry. With
   it, each kind takes as many of your attacks to kill as before on its first floor, and hurts you
   as much each attack. A deep creature that could not touch you lands a little more often than
-  before, still rarely.
+  before, still rarely, and its blows are lighter to match, so it takes as long to kill you as
+  before.
 * A rat, a goblin warrior and an imp dodge some blows. A skeleton parries some blows and turns a
   little of every blow that lands. An iron golem shrugs off part of every blow, a wand bolt
   included.
