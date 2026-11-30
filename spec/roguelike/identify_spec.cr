@@ -58,6 +58,36 @@ Spectator.describe "identification" do
     Monster.new kind, 3, 1, "band-one", hit_points: hp(5_000), max_hit_points: hp(5_000)
   end
 
+  # A goblin with *sword* at 10,1 and an orc in *mail* at 11,1, hunting each
+  # other on a lit floor. *apart* puts the character in a room of their own
+  # behind a wall, where they see neither.
+  def brawlers(sword : Item, mail : Item, apart : Bool = false) : {Game, Monster, Monster}
+    lines = if apart
+              ["##############", "#<.#..........#", "#..#..........#", "##############"]
+            else
+              ["##############", "#<............#", "#.............#", "##############"]
+            end
+    floor = Floor.parse "brawl", lines.join('\n')
+    floor.ambient = 1
+    goblin = Monster.new Kind::GoblinWarrior, 10, 1, "goblins", hit_points: hp(5_000),
+      max_hit_points: hp(5_000)
+    orc = Monster.new Kind::Orc, 11, 1, "orcs", hit_points: hp(5_000), max_hit_points: hp(5_000)
+    goblin.outfit [sword]
+    orc.outfit [mail]
+    floor.place goblin
+    floor.place orc
+    {goblin => orc, orc => goblin}.each do |creature, foe|
+      band = floor.band(creature.band) || raise "#{creature.label} has no band"
+      band.knowledge(floor.id).saw Roguelike::Knowledge.creature(foe.id), *foe.at, 0
+      band.awareness = Awareness::Hunting
+    end
+
+    player = Player.new floor.id, 1, 1, hit_points: hp(5_000)
+    game = Game.new World.new(SEED, {floor.id => floor}), player
+    game.enroll
+    {game, goblin, orc}
+  end
+
   # Every event of *type* in *game*'s last turn.
   def all(game : Game, type : T.class) : Array(T) forall T
     game.events.compact_map { |event| event.as?(T) }
@@ -218,6 +248,70 @@ Spectator.describe "identification" do
       expect(all(game, Event::Measured).map &.holder).to eq [orc.id]
       expect(game.log.lines.any? &.includes?("You have the measure of the orc's chain mail. " \
                                              "It is sturdy chain mail.")).to be_true
+    end
+  end
+
+  describe "by watching a brawl" do
+    it "counts the attacker's landed blows and every attack on the defender's armor" do
+      sword = unmeasured ItemKind::ShortSword, uses: 10
+      mail = unmeasured ItemKind::ChainMail, uses: 10
+      game, goblin, orc = brawlers sword, mail
+      landed = 0
+      missed = 0
+      at_orc = 0
+
+      40.times do
+        break if landed >= 6 || at_orc >= 8
+
+        game.perform Roguelike::Action::Wait.new
+        all(game, Event::Attack).each do |attack|
+          next unless attack.attacker == goblin.id
+
+          attack.hit? ? (landed += 1) : (missed += 1)
+          at_orc += 1 if attack.target == orc.id
+        end
+      end
+
+      expect(at_orc).to be > 0
+      expect(landed).to be > 0
+      expect(sword.identified?).to be_false
+      expect(mail.identified?).to be_false
+      expect(sword.uses).to eq landed
+      expect(mail.uses).to eq at_orc
+      expect(missed).to be > 0
+    end
+
+    it "counts nothing the character does not see" do
+      sword = unmeasured ItemKind::ShortSword, uses: 3
+      mail = unmeasured ItemKind::ChainMail, uses: 3
+      game, goblin, orc = brawlers sword, mail, apart: true
+
+      40.times { game.perform Roguelike::Action::Wait.new }
+
+      expect(goblin.hit_points < goblin.max_hit_points || orc.hit_points < orc.max_hit_points)
+        .to be_true
+      expect(sword.uses).to eq 0
+      expect(mail.uses).to eq 0
+      expect(sword.identified? || mail.identified?).to be_false
+    end
+
+    it "says when the character has watched a creature's armor become identified" do
+      sword = unmeasured ItemKind::ShortSword, uses: 10
+      mail = unmeasured ItemKind::ChainMail, uses: 3
+      game, _goblin, orc = brawlers sword, mail
+      measured = [] of Event::Measured
+
+      40.times do
+        break if mail.identified?
+
+        game.perform Roguelike::Action::Wait.new
+        measured.concat all(game, Event::Measured)
+      end
+
+      expect(mail.identified?).to be_true
+      expect(measured.map { |event| {event.item, event.holder} }).to contain({mail.id, orc.id})
+      expect(game.log.lines.any? &.starts_with?("You have the measure of the orc's chain mail."))
+        .to be_true
     end
   end
 
