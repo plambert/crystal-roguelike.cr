@@ -419,6 +419,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   number it changes, as "crit +4.2% (keen +3.2%)", and so does a known blessing. It also gives
   what the weapon does in a turn on its own, as "3.8 dps", above the rate against a creature.
 * A shield's description says what a parry with it does, as "a parry has a 10% chance to stun".
+* Looking at a creature shows its AC, DR, dodge and parry, how often you land on it and for how
+  much in a turn, and the same for it on you, as "you land 53.7% for 2.11 dps". While its gear is
+  unidentified the figures are worked out with average gear and say "about". While your own
+  weapon or armor is unidentified, the rate that reads it is left out.
 * A description or a menu's item box no longer cuts off lines that do not fit. A long line wraps
   onto the next row, and a box shows up to fourteen lines.
 

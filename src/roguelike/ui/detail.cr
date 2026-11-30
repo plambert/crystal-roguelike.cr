@@ -95,7 +95,7 @@ module Roguelike::Ui
         game.floor.doing(creature),
       ]
       ExaminePane.gear(creature, game.lore).try { |armed| lines << armed }
-      lines
+      lines.concat ExaminePane.measure(game, creature)
     end
 
     # What to write about *fitting*.

@@ -386,10 +386,12 @@ Spectator.describe Roguelike::Ui::Tooltip do
 
       point_at run, rows_of(run.nearby.seen).first
 
-      expect(run.play.tooltip.written).to eq [
+      expect(run.play.tooltip.written.first(4)).to eq [
         "goblin fighter", Roguelike::Kind::GoblinWarrior.description,
         "hit points 11/11", "asleep",
       ]
+      expect(run.play.tooltip.written[4..]).to eq Roguelike::Ui::ExaminePane.measure(
+        run.game, run.game.floor.monster(8, 3) || raise "no goblin")
     end
 
     it "writes what an item across the room is" do

@@ -531,8 +531,12 @@ module Roguelike
     #
     # Its kind's accuracy plus the weapon's to-hit, and the weapon's span or
     # its kind's own. The weapon's crit lines add to its kind's.
-    def offense(flanking : Bool = false) : Offense
+    #
+    # A *seeming* level counts a weapon the character has not identified as
+    # `Item#shown` gives it at that level, as `#defense` does.
+    def offense(flanking : Bool = false, seeming : Int32? = nil) : Offense
       weapon = swung
+      weapon = weapon.shown(seeming) if weapon && seeming
       attack [weapon].compact, increased(flanking), blow(weapon), Reach::Melee
     end
 
@@ -571,14 +575,13 @@ module Roguelike
     # Its kind's own numbers, with its dexterity's dodge, and every piece it
     # wears and the weapon in its hand stacked on them.
     #
-    # With a *seeming* level, each piece the character has not identified
-    # counts as `Item#seeming` gives it at that level. That is what the
-    # character can be shown.
+    # With a *seeming* level, each piece counts as `Item#shown` gives it at
+    # that level. That is what the character can be shown.
     def defense(seeming : Int32? = nil) : Defense
       facts = kind.facts
       gear = worn
       swung.try { |weapon| gear << weapon }
-      gear = gear.map { |item| item.seeming(seeming).as(Item) } if seeming
+      gear = gear.map { |item| item.shown(seeming).as(Item) } if seeming
 
       Combat.defense gear, kind.size, ac: facts.ac, dr: facts.dr,
         dodges: [facts.dodge, Combat.dexterity_dodge(@attributes.dexterity)],
@@ -595,11 +598,17 @@ module Roguelike
     # What one of its blows costs, in energy.
     #
     # What the weapon in its hand costs, or its kind's own swing, and what
-    # its armor adds.
-    def swing : Int32
+    # its armor adds. A *seeming* level counts each piece as `Item#shown`
+    # gives it at that level.
+    def swing(seeming : Int32? = nil) : Int32
       weapon = wielded
+      gear = worn
+      if seeming
+        weapon = weapon.try { |item| item.shown(seeming).as(Item) }
+        gear = gear.map { |item| item.shown(seeming).as(Item) }
+      end
       cost = weapon ? Costs.swing(weapon) : kind.swing
-      cost + Costs.blow_drag(worn)
+      cost + Costs.blow_drag(gear)
     end
 
     # What its body counts as for a step: the body armor it wears, or its

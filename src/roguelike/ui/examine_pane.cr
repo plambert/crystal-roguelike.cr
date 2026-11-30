@@ -54,6 +54,11 @@ module Roguelike::Ui
     # nothing readied.
     getter arms : Widgets::Label
 
+    # What a fight with a creature on the square would be like. See
+    # `.measure`. Hidden for a square with none, and when the pane has no
+    # game to work it out from.
+    getter sizing : Widgets::Label
+
     # What is lying on the square.
     getter litter : Widgets::Label
 
@@ -102,6 +107,8 @@ module Roguelike::Ui
       @doing.style = Style::DEFAULT.faint
       @arms = Widgets::Label.new ""
       @arms.hidden = true
+      @sizing = Widgets::Label.new ""
+      @sizing.hidden = true
 
       @litter = Widgets::Label.new ""
       @litter.hidden = true
@@ -114,7 +121,7 @@ module Roguelike::Ui
       @where.hidden = true
 
       @section = InfoPanel.section HEADING
-      @section.body.add @where, @what, @detail, @doing, @arms, @litter, @aim
+      @section.body.add @where, @what, @detail, @doing, @arms, @sizing, @litter, @aim
       @section.summarize = -> { summary }
     end
 
@@ -145,9 +152,13 @@ module Roguelike::Ui
     # spear" rather than "a cursed -2 spear". With none every item is made
     # out, so a caller with no game behind it writes the whole name. A
     # remembered square names each item as well as it is remembered.
+    #
+    # *game* works out what a fight with a creature on the square would be
+    # like. With none the pane leaves that out.
     def show(floor : Floor, x : Int32, y : Int32, lore : Lore? = nil,
              sight : Vision? = nil, knowledge : Knowledge? = nil,
-             regard : Proc(Item, Regard)? = nil) : Nil
+             regard : Proc(Item, Regard)? = nil, game : Game? = nil) : Nil
+      unsize
       unless sight.nil? || sight.includes?(x, y)
         shape = sight.backlit?(floor, x, y) ? floor.monster(x, y) : nil
         if shape
@@ -176,6 +187,7 @@ module Roguelike::Ui
         @what.style = Palette[creature].style
         @detail.text = creature.description
         @doing.text = "It is #{floor.doing creature}."
+        game.try { |playing| sized ExaminePane.measure(playing, creature) }
       elsif fitting
         @what.text = fitting.label
         @what.style = Palette[fitting].style
@@ -304,6 +316,67 @@ module Roguelike::Ui
       "It #{Lore.listing clauses}."
     end
 
+    # What a fight with *creature* would be like, in three lines: its
+    # defenses, how often the character lands and for how much in a turn,
+    # and the same for the creature.
+    #
+    #     AC 9.0, DR 0, dodge 0%, parry 12.0%
+    #     you land 53.7% for 2.11 dps
+    #     it lands 41.0% on you for 1.92 dps
+    #
+    # Every figure is a mean over the whole roll order, DR included. A
+    # piece of gear on either side that is not identified counts as an
+    # average one for the floor, and the figures that read it say "about".
+    # A rate that reads the character's own unidentified gear is left out.
+    def self.measure(game : Game, creature : Monster) : Array(String)
+      player = game.player
+      depth = game.depth
+      theirs = creature.gear_known?
+      held = player.wielded
+      defense = creature.defense depth
+
+      offense = player.offense held.try(&.shown)
+      land = Combat.land_chance offense, defense
+      rate = player.per_turn(defense, held.try(&.shown)).as(Fixed?) if player.rate_known?
+      mine = held.nil? || !Player.swung?(held) || held.identified?
+
+      against = player.defense shown: true
+      blows = creature.offense seeming: depth
+      landed = Combat.land_chance blows, against
+      worn = player.armor_known?
+      taken = Combat.per_turn(blows, against, creature.swing(depth)).as(Fixed?) if worn
+
+      [
+        "#{theirs ? "" : "about "}#{guarded defense}",
+        "you land #{chance land, theirs && mine}#{per_turn rate, theirs && mine}",
+        "it lands #{chance landed, theirs && worn} on you#{per_turn taken, theirs && worn}",
+      ]
+    end
+
+    # The defenses a creature brings, as in "AC 9.0, DR 0, dodge 0%, parry
+    # 12.0%". Deflect is added when it has any.
+    def self.guarded(defense : Defense) : String
+      found = "AC #{defense.ac}, DR #{defense.dr}, dodge #{defense.dodge}, parry #{defense.parry}"
+      defense.deflect.zero? ? found : "#{found}, deflect #{defense.deflect}"
+    end
+
+    # *chance* to one place, or as "about" and a whole percentage when it
+    # is not *exact*.
+    private def self.chance(chance : Chance, exact : Bool) : String
+      return chance.to_s if exact
+
+      "about #{FixedPoint.divide chance.value.to_i64, 100_i64}%"
+    end
+
+    # " for 2.11 dps", or " for about 2.1 dps" when *rate* is not *exact*.
+    # Empty when there is no rate to show.
+    private def self.per_turn(rate : Fixed?, exact : Bool) : String
+      return "" unless rate
+      return " for #{Detail.dps rate} dps" if exact
+
+      " for about #{rate.clamp_positive} dps"
+    end
+
     # The feature line for a square holding *fitting* on *terrain*, or `nil`
     # when there is nothing to name. *spiked* says a shut door there has a
     # spike in it.
@@ -320,8 +393,21 @@ module Roguelike::Ui
       "#{Lore.article label} #{label}"
     end
 
+    # Writes *lines* in the row about a fight.
+    private def sized(lines : Array(String)) : Nil
+      @sizing.text = lines.join '\n'
+      @sizing.hidden = false
+    end
+
+    # Takes the row about a fight away.
+    private def unsize : Nil
+      @sizing.text = ""
+      @sizing.hidden = true
+    end
+
     # Puts the pane back to the state before anything was looked at.
     def clear : Nil
+      unsize
       @where.text = ""
       # An empty label still takes a row. A blank row under the rule reads as
       # something missing. A hidden label takes no row.
