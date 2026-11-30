@@ -26,7 +26,10 @@ module Roguelike
       #
       # Format 2 adds `depth` to each observation. A format 1 file reads
       # the same way, with no depth.
-      FORMAT = 2
+      #
+      # Format 3 adds the combat numbers to each observation, beside the old
+      # fields, and `scale` and `chance_scale` to the header.
+      FORMAT = 3
 
       # What exporting one replay found.
       record Report,
@@ -74,6 +77,12 @@ module Roguelike
 
         # How many actions the replay holds.
         getter actions : Int32
+
+        # What a `Fixed` number in an observation is divided by.
+        getter scale : Int32 = Observation::SCALE
+
+        # What a `Chance` or a `Ratio` in an observation is divided by.
+        getter chance_scale : Int32 = Observation::CHANCE_SCALE
 
         def initialize(@recorded_by : String, @exported_by : String,
                        @seed : UInt64, @player : String, @source : String,

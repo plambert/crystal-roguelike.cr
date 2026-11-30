@@ -70,6 +70,21 @@ Spectator.describe Roguelike::Replay::Export do
       expect(opening["actions"].as_i).to be > 0
     end
 
+    it "gives the scales the observations are written in" do
+      opening = exported(recorded).first
+
+      expect(Export::FORMAT).to eq 3
+      expect(opening["scale"]).to eq 100
+      expect(opening["chance_scale"]).to eq 10_000
+    end
+
+    it "writes the hit points of each observation in fixed point" do
+      pair = exported(recorded).find! { |line| line["type"] == "pair" }
+      player = pair["obs"]["player"]
+
+      expect(player["hit_points_fixed"].as_i).to eq player["hit_points"].as_i * 100
+    end
+
     it "writes one pair per action, and a footer" do
       source = recorded
       lines = exported source

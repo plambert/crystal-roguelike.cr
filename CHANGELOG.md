@@ -318,6 +318,15 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   event says how many turns of thirst the drink took away.
 * The bot observation gives the food bag: how many items it holds, its weight and limit, and each
   stack's id, name, count, family, freshness, whether it spoils, how much it feeds and its weight.
+* The bot observation gives the new combat numbers beside the old fields. An item gives its level,
+  quality, to hit, damage range, crit, AC, DR, dodge, parry, deflect and affixes, and
+  `stats_known`. Its stats are left out until it is identified, and only its obvious affixes are
+  named. The character gives accuracy, crit, crit multiplier, lucky, AC, DR, dodge, parry and
+  deflect, and hit points in fixed point. A creature in full view gives its hit points, how often
+  each side lands, the dps each way, and whether its gear is identified. Every new number is a
+  raw fixed-point integer.
+* Replay exports are format 3. The header gives `scale` and `chance_scale`, the numbers a
+  fixed-point value and a chance are divided by.
 
 ### Changed
 

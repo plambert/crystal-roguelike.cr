@@ -15,9 +15,9 @@ module Roguelike
   # is left out. `Regard` decides most of it, and every field below that
   # depends on distance reads it.
   #
-  # There is one departure. `Ui` writes a creature's hit points in the threat
-  # bar and in the examine pane. `Creature#condition` gives how hurt it is
-  # and not the count, so a client learns how hurt a creature looks.
+  # Every number of combat is sent as the raw integer of its fixed-point
+  # type. A client divides a `Fixed` by `SCALE` and a `Chance` or a `Ratio`
+  # by `CHANCE_SCALE`. `Replay::Export` writes both in its header.
   #
   # It includes `JSON::Serializable`. A bot reads one line of JSON per turn
   # and never parses English.
@@ -54,6 +54,14 @@ module Roguelike
     # A quarter of them or fewer. The threat bar shades from red to yellow
     # over that range as a creature falls.
     NEAR_DEATH = 4
+
+    # What a `Fixed` number is divided by to give its value. Hit points,
+    # to-hit, damage, AC and DR are sent this way.
+    SCALE = Fixed::SCALE
+
+    # What a `Chance` or a `Ratio` is divided by to give its value. Every
+    # chance, a quality and a crit multiplier are sent this way.
+    CHANCE_SCALE = Chance::SCALE
 
     # How hurt a creature is, as far as the character can tell.
     enum Health
@@ -101,6 +109,20 @@ module Roguelike
     # are read by a person debugging and turned into an array by a harness.
     record Grid, width : Int32, height : Int32, rows : Array(String) do
       include JSON::Serializable
+    end
+
+    # One affix on an item, as the character can see it.
+    #
+    # *stat* says what *value* changes and in which unit. To-hit, AC and DR
+    # are `Fixed`. Every other stat is in basis points, over `CHANCE_SCALE`.
+    # *value* is `nil` while the item is not identified.
+    record Affixed, name : String, stat : AffixStat, value : Int32? = nil do
+      include JSON::Serializable
+
+      # *affix* on *item*. *known* false leaves the value out.
+      def self.of(item : Item, affix : Affix, known : Bool) : Affixed
+        new affix.kind.name, affix.kind.facts.stat, known ? affix.value(item.level) : nil
+      end
     end
 
     # One stack in the food bag.
@@ -208,6 +230,29 @@ module Roguelike
       # `Item#seeming` gives it.
       getter armor_class : Int32
 
+      # `#hit_points` and `#max_hit_points` in `Fixed`, unrounded.
+      #
+      # These and the fields after them up to `#deflect` are `nil` only in an
+      # observation written before format 3.
+      getter hit_points_fixed : Fixed? = nil
+      getter max_hit_points_fixed : Fixed? = nil
+
+      # The accuracy and the crit lines of a blow with what is in the hand,
+      # as the character pane writes them. An unidentified weapon counts as
+      # `Item#shown` gives it.
+      getter accuracy : Fixed? = nil
+      getter crit : Chance? = nil
+      getter crit_multiplier : Ratio? = nil
+      getter lucky : Chance? = nil
+
+      # What they bring against an attack, as the character pane writes it.
+      # An unidentified piece counts as `Item#shown` gives it.
+      getter ac : Fixed? = nil
+      getter dr : Fixed? = nil
+      getter dodge : Chance? = nil
+      getter parry : Chance? = nil
+      getter deflect : Chance? = nil
+
       # What they are carrying in coins.
       getter gold : Int32
 
@@ -251,7 +296,14 @@ module Roguelike
                      @water : Int32? = nil, @water_max : Int32? = nil,
                      @food : Bag? = nil,
                      @hunger_debt : Int32? = nil, @thirst_debt : Int32? = nil,
-                     @severity : Float64? = nil)
+                     @severity : Float64? = nil,
+                     @hit_points_fixed : Fixed? = nil,
+                     @max_hit_points_fixed : Fixed? = nil,
+                     @accuracy : Fixed? = nil, @crit : Chance? = nil,
+                     @crit_multiplier : Ratio? = nil, @lucky : Chance? = nil,
+                     @ac : Fixed? = nil, @dr : Fixed? = nil,
+                     @dodge : Chance? = nil, @parry : Chance? = nil,
+                     @deflect : Chance? = nil)
       end
 
       # The block for *player*. *sustained* false leaves out hunger, thirst
@@ -263,6 +315,8 @@ module Roguelike
         statuses << Status::Hurried if player.pace.hurried?
         statuses << Status::Dragging if player.pace.dragging?
         body = player.sustenance
+        blow = player.offense player.wielded.try(&.shown)
+        guard = player.defense shown: true
 
         new pos: player.at,
           hit_points: player.hit_points.ceil,
@@ -280,7 +334,18 @@ module Roguelike
           food: lore.try { |known| Bag.of known, player },
           hunger_debt: sustained ? body.hunger : nil,
           thirst_debt: sustained ? body.thirst : nil,
-          severity: sustained ? body.severity.round(3) : nil
+          severity: sustained ? body.severity.round(3) : nil,
+          hit_points_fixed: player.hit_points,
+          max_hit_points_fixed: player.max_hit_points,
+          accuracy: blow.accuracy,
+          crit: blow.crit,
+          crit_multiplier: blow.crit_multiplier,
+          lucky: blow.lucky,
+          ac: guard.ac,
+          dr: guard.dr,
+          dodge: guard.dodge,
+          parry: guard.parry,
+          deflect: guard.deflect
       end
     end
 
@@ -319,16 +384,50 @@ module Roguelike
       # What it is doing. `nil` for a shape.
       getter awareness : Awareness?
 
+      # What it has left, and what it has when it is whole, in `Fixed`. The
+      # threat bar writes them. `nil` for a shape.
+      getter hit_points : Fixed?
+      getter max_hit_points : Fixed?
+
+      # How often the character lands a blow on it, and what they do to it
+      # in a turn. `Odds` gives them, as the examine pane writes them. `nil`
+      # for a shape.
+      #
+      # `#dps` is `nil` as well while a stat it reads is on the character's
+      # own unidentified gear.
+      getter lands : Chance?
+      getter dps : Fixed?
+
+      # How often it lands a blow on the character, and what it does to them
+      # in a turn. `nil` for a shape.
+      #
+      # `#dps_on_you` is `nil` as well while a piece the character wears is
+      # unidentified.
+      getter lands_on_you : Chance?
+      getter dps_on_you : Fixed?
+
+      # Whether the character has identified its gear. While it is false,
+      # each unidentified piece counts as an average one for the floor, and
+      # the examine pane says "about". `nil` for a shape.
+      getter exact : Bool?
+
       def initialize(@id : Int32, @pos : {Int32, Int32}, @regard : Regard,
                      @size : Size, @name : String, @species : Species? = nil,
-                     @kind : Kind? = nil, @condition : Health? = nil, @awareness : Awareness? = nil)
+                     @kind : Kind? = nil, @condition : Health? = nil, @awareness : Awareness? = nil,
+                     @hit_points : Fixed? = nil, @max_hit_points : Fixed? = nil,
+                     @lands : Chance? = nil, @dps : Fixed? = nil,
+                     @lands_on_you : Chance? = nil, @dps_on_you : Fixed? = nil,
+                     @exact : Bool? = nil)
       end
 
-      # What the character has made out of *creature*, at *regard*.
-      def self.of(floor : Floor, creature : Monster, regard : Regard) : Creature
+      # What the character of *game* has made out of *creature*, at
+      # *regard*.
+      def self.of(game : Game, creature : Monster, regard : Regard) : Creature
         size = creature.kind.size
         return new(id: creature.id, pos: creature.at, regard: regard,
           size: size, name: size.label) unless regard.everything?
+
+        odds = Odds.of game, creature
 
         new id: creature.id,
           pos: creature.at,
@@ -338,7 +437,14 @@ module Roguelike
           species: creature.species,
           kind: creature.kind,
           condition: Health.of(creature),
-          awareness: floor.awareness(creature)
+          awareness: game.floor.awareness(creature),
+          hit_points: creature.hit_points,
+          max_hit_points: creature.max_hit_points,
+          lands: odds.lands,
+          dps: odds.dps,
+          lands_on_you: odds.lands_on_you,
+          dps_on_you: odds.dps_on_you,
+          exact: odds.exact?
       end
     end
 
@@ -443,6 +549,50 @@ module Roguelike
       # How many uses a wand has left. `nil` for anything else.
       getter charges : Int32?
 
+      # Whether the character knows this item's rolled stats.
+      #
+      # False short of `Regard::Everything`, for a kind the character does
+      # not know, and for an item not yet identified. While it is false,
+      # every stat field from `#level` to `#deflect` is `nil`, and
+      # `#affixes` names the obvious affixes with no value.
+      getter? stats_known : Bool = false
+
+      # Its item level and its quality. Quality is a `Ratio`, from -1 to 1.
+      #
+      # These and the stats after them are `nil` for anything that is not a
+      # weapon, ammunition, a thrown thing or armor.
+      getter level : Int32? = nil
+      getter quality : Ratio? = nil
+
+      # What it adds to an attack made with it.
+      getter to_hit : Fixed? = nil
+      getter crit : Chance? = nil
+
+      # The least and the most one blow, shot or throw of it does, and its
+      # mean. `nil` as well for anything with no span, such as a bow.
+      getter damage_low : Fixed? = nil
+      getter damage_high : Fixed? = nil
+      getter damage_average_fixed : Fixed? = nil
+
+      # What it does in one turn of the world, as `#damage_per_turn` gives it.
+      getter damage_per_turn_fixed : Fixed? = nil
+
+      # What it adds against an attack on whoever wears or holds it. AC is
+      # the AC on the character, so a shield of another size has lost
+      # `Item::MISFIT`.
+      getter ac : Fixed? = nil
+      getter dr : Fixed? = nil
+      getter dodge : Chance? = nil
+      getter parry : Chance? = nil
+      getter deflect : Chance? = nil
+
+      # Its affixes, the prefix first. Every one with its value once the
+      # stats are known, and the obvious ones by name before. `nil` for an
+      # item that cannot carry any and short of a kind the character knows.
+      #
+      # The stats above already hold what the affixes add.
+      getter affixes : Array(Affixed)? = nil
+
       # Whether it is alight.
       getter? lit : Bool
 
@@ -476,6 +626,39 @@ module Roguelike
                      @last_seen_turn : Int32? = nil)
       end
 
+      # Fills the stat fields from *item*, which the character has made out
+      # as a kind they know.
+      protected def measure(item : Item) : Nil
+        @affixes = Seen.affixed item
+        @stats_known = item.identified?
+        return unless @stats_known && item.kind.sized?
+
+        shown = item.shown
+        span = shown.span
+        @level = shown.level
+        @quality = shown.quality
+        @to_hit = shown.to_hit
+        @crit = shown.crit
+        @damage_low = span.try &.low
+        @damage_high = span.try &.high
+        @damage_average_fixed = span.try &.mean
+        @damage_per_turn_fixed = shown.per_turn if span
+        @ac = shown.ac Player::SIZE
+        @dr = shown.dr
+        @dodge = shown.dodge
+        @parry = shown.parry
+        @deflect = shown.deflect
+      end
+
+      # The affixes of *item* the character can see, or `nil` for an item
+      # that cannot carry any.
+      def self.affixed(item : Item) : Array(Affixed)?
+        return unless Affixes.carries? item.kind
+
+        known = item.identified?
+        item.shown_affixes.map { |affix| Affixed.of item, affix, known }
+      end
+
       # What the character has made out of *item*, at *regard*.
       def self.of(lore : Lore, item : Item, regard : Regard,
                   letter : String? = nil, slot : Slot? = nil,
@@ -491,7 +674,7 @@ module Roguelike
         shown = item.seeming
         average, per_turn = hits ? Seen.rates(shown) : {nil, nil}
 
-        new id: item.id,
+        found = new id: item.id,
           name: lore.name(item),
           item_class: kind.item_class,
           count: item.count,
@@ -512,6 +695,8 @@ module Roguelike
           slot: slot,
           pos: pos,
           last_seen_turn: last_seen_turn
+        found.measure item if known
+        found
       end
 
       # What the character has made out of *item* from too far off to read
@@ -798,7 +983,7 @@ module Roguelike
         regard = game.regard_of creature, seen
         next unless regard.made_out?
 
-        found << Creature.of(ground, creature, regard)
+        found << Creature.of(game, creature, regard)
       end
 
       found.sort_by! { |creature| order here, creature.pos }
