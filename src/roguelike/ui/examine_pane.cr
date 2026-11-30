@@ -320,7 +320,7 @@ module Roguelike::Ui
     # defenses, how often the character lands and for how much in a turn,
     # and the same for the creature.
     #
-    #     AC 9.0, DR 0, dodge 0%, parry 12.0%
+    #     AC 9.0, parry 12.0%
     #     you land 53.7% for 2.11 dps
     #     it lands 41.0% on you for 1.92 dps
     #
@@ -341,11 +341,15 @@ module Roguelike::Ui
       ]
     end
 
-    # The defenses a creature brings, as in "AC 9.0, DR 0, dodge 0%, parry
-    # 12.0%". Deflect is added when it has any.
+    # The defenses a creature brings, as in "AC 9.0, parry 12.0%". AC is
+    # always there. DR, dodge, parry and deflect are left out at zero.
     def self.guarded(defense : Defense) : String
-      found = "AC #{defense.ac}, DR #{defense.dr}, dodge #{defense.dodge}, parry #{defense.parry}"
-      defense.deflect.zero? ? found : "#{found}, deflect #{defense.deflect}"
+      found = ["AC #{defense.ac}"]
+      found << "DR #{defense.dr}" unless defense.dr.zero?
+      found << "dodge #{defense.dodge}" unless defense.dodge.zero?
+      found << "parry #{defense.parry}" unless defense.parry.zero?
+      found << "deflect #{defense.deflect}" unless defense.deflect.zero?
+      found.join ", "
     end
 
     # *chance* to one place, or as "about" and a whole percentage when it

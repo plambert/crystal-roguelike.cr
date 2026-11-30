@@ -194,7 +194,7 @@ Spectator.describe Roguelike::Ui::ExaminePane do
       offense = game.player.offense
       lines = described_class.measure game, orc
 
-      expect(lines[0]).to eq "AC #{defense.ac}, DR 0, dodge #{defense.dodge}, parry #{defense.parry}"
+      expect(lines[0]).to eq "AC #{defense.ac}"
       expect(lines[1]).to eq "you land #{Roguelike::Combat.land_chance offense, defense} " \
                              "for #{Roguelike::Ui::Detail.dps game.player.per_turn(defense)} dps"
       expect(lines[2]).to start_with "it lands "
@@ -216,6 +216,16 @@ Spectator.describe Roguelike::Ui::ExaminePane do
       game.wield letter
 
       expect(described_class.measure(game, orc)[1]).to match /^you land about \d+%$/
+    end
+
+    it "leaves out every defense but AC at zero" do
+      bare = Roguelike::Defense.new ac: Roguelike::Fixed.new(2_180)
+      full = bare.copy_with dr: Roguelike::Fixed.new(1_000), dodge: Roguelike::Chance.new(500),
+        parry: Roguelike::Chance.new(1_200), deflect: Roguelike::Chance.new(1_000)
+
+      expect(described_class.guarded bare).to eq "AC 21.8"
+      expect(described_class.guarded full).to eq "AC 21.8, DR #{full.dr}, dodge #{full.dodge}, " \
+                                                 "parry #{full.parry}, deflect #{full.deflect}"
     end
 
     it "is written under the creature when the pane has a game" do
