@@ -18,18 +18,24 @@ Spectator.describe Roguelike::Item do
       expect(labels.uniq.size).to eq labels.size
     end
 
-    it "gives every weapon damage" do
+    it "gives every weapon a span" do
       (Kind.of_class(Roguelike::ItemClass::Melee) +
         Kind.of_class(Roguelike::ItemClass::Ammunition) +
         Kind.of_class(Roguelike::ItemClass::Thrown)).each do |kind|
-        expect(kind.damage.none?).to be_false
+        expect(kind.facts.span).not_to be_nil
       end
     end
 
-    it "gives every piece of armor a slot and a rating" do
+    it "gives every piece of armor a slot and an AC" do
       Kind.of_class(Roguelike::ItemClass::Armor).each do |kind|
         expect(kind.slot).not_to be_nil
-        expect(kind.armor).to be > 0
+        expect(kind.ac).to be > Roguelike::Fixed::ZERO
+      end
+    end
+
+    it "gives only plate armor DR of its own" do
+      Kind.of_class(Roguelike::ItemClass::Armor).each do |kind|
+        expect(kind.facts.dr.zero?).to eq !kind.plate_armor?
       end
     end
 
@@ -55,15 +61,15 @@ Spectator.describe Roguelike::Item do
   end
 
   describe "what a kind allows" do
-    it "lets a weapon take a plus and a condition" do
-      expect(Kind::LongSword.enchantable?).to be_true
-      expect(Kind::ChainMail.enchantable?).to be_true
-      expect(Kind::Arrow.enchantable?).to be_true
+    it "lets a weapon take a level, a quality and a condition" do
+      expect(Kind::LongSword.sized?).to be_true
+      expect(Kind::ChainMail.sized?).to be_true
+      expect(Kind::Arrow.sized?).to be_true
     end
 
     it "does not let a potion take one" do
-      expect(Kind::HealingPotion.enchantable?).to be_false
-      expect(Kind::LightWand.enchantable?).to be_false
+      expect(Kind::HealingPotion.sized?).to be_false
+      expect(Kind::LightWand.sized?).to be_false
     end
 
     # A person carries dozens of arrows. Two wands have different charges.
@@ -79,7 +85,7 @@ Spectator.describe Roguelike::Item do
     # no plus, hides nothing and goes in no slot.
     it "keeps a tool out of the slots and off the variants" do
       expect(Kind::Spike.item_class.tool?).to be_true
-      expect(Kind::Spike.enchantable?).to be_false
+      expect(Kind::Spike.sized?).to be_false
       expect(Kind::Spike.disguised?).to be_false
       expect(Kind::Spike.slot).to be_nil
       expect(Roguelike::Slot.for(described_class.new(Kind::Spike))).to be_nil
@@ -95,17 +101,29 @@ Spectator.describe Roguelike::Item do
 
   describe "a new item" do
     it "takes the variants it is given" do
-      item = described_class.new Kind::LongSword, 2, Condition::Masterwork
+      item = described_class.new Kind::LongSword, Condition::Masterwork,
+        level: 4, quality: Roguelike::Ratio.new(2_500)
 
-      expect(item.enchantment).to eq 2
+      expect(item.level).to eq 4
+      expect(item.quality).to eq Roguelike::Ratio.new(2_500)
       expect(item.condition).to eq Condition::Masterwork
     end
 
-    it "drops a plus a kind cannot carry" do
-      item = described_class.new Kind::HealingPotion, 2, Condition::Masterwork
+    it "drops a level, a quality and a condition a kind cannot carry" do
+      item = described_class.new Kind::HealingPotion, Condition::Masterwork,
+        level: 4, quality: Roguelike::Ratio.new(2_500)
 
-      expect(item.enchantment).to eq 0
+      expect(item.level).to eq 1
+      expect(item.quality).to eq Roguelike::Ratio::ZERO
       expect(item.condition).to eq Condition::Plain
+    end
+
+    it "gives a stack no level and the nearest quality step" do
+      item = described_class.new Kind::Arrow, level: 4, quality: Roguelike::Ratio.new(4_000)
+
+      expect(item.level).to eq 1
+      expect(item.quality).to eq Roguelike::Ratio.new(5_000)
+      expect(item.quality_word).to eq "fine"
     end
 
     it "holds one of anything that does not stack" do
@@ -125,73 +143,111 @@ Spectator.describe Roguelike::Item do
     end
   end
 
-  describe "#damage" do
-    it "is the kind's dice for a plain item" do
-      expect(described_class.new(Kind::LongSword).damage.to_s)
-        .to eq Kind::LongSword.damage.to_s
+  describe "sizing" do
+    # The plan's long sword, at quality 0, on levels 1, 5 and 10.
+    it "grows a base line by a tenth of par" do
+      first = described_class.new Kind::LongSword
+      fifth = described_class.new Kind::LongSword, level: 5
+      tenth = described_class.new Kind::LongSword, level: 10
+
+      expect(first.to_hit.to_s).to eq "1.0"
+      expect(fifth.to_hit.to_s).to eq "1.1"
+      expect(tenth.to_hit.to_s).to eq "1.2"
+      expect(first.span.to_s).to eq "2.5–6.5"
+      expect(fifth.span.to_s).to eq "2.7–6.9"
+      expect(tenth.span.to_s).to eq "2.9–7.5"
     end
 
-    it "adds the plus and the condition" do
-      item = described_class.new Kind::LongSword, 2, Condition::Masterwork
-
-      expect(item.damage.bonus).to eq Kind::LongSword.damage.bonus + 3
+    it "reads the last par entry past the last level" do
+      expect(described_class.new(Kind::LongSword, level: 14).to_hit)
+        .to eq described_class.new(Kind::LongSword, level: 10).to_hit
     end
 
-    it "takes off a damaged item's penalty" do
-      item = described_class.new Kind::LongSword, 0, Condition::Damaged
+    it "moves a line by a fifth at either end of quality" do
+      best = described_class.new Kind::ChainMail, quality: Roguelike::Ratio.new(10_000)
+      worst = described_class.new Kind::ChainMail, quality: Roguelike::Ratio.new(-10_000)
 
-      expect(item.damage.bonus).to eq Kind::LongSword.damage.bonus - 1
+      expect(best.ac).to eq Roguelike::Fixed.new(540)
+      expect(worst.ac).to eq Roguelike::Fixed.new(360)
+    end
+
+    it "takes the condition as a share" do
+      damaged = described_class.new Kind::ChainMail, Condition::Damaged
+      masterwork = described_class.new Kind::ChainMail, Condition::Masterwork
+
+      expect(damaged.ac).to eq Roguelike::Fixed.new(383)
+      expect(masterwork.ac).to eq Roguelike::Fixed.new(495)
+    end
+
+    it "leaves the chances alone" do
+      deep = described_class.new Kind::LeatherArmor, level: 10, quality: Roguelike::Ratio.new(10_000)
+
+      expect(deep.dodge).to eq Kind::LeatherArmor.dodge
+    end
+
+    it "sizes plate armor's DR" do
+      expect(described_class.new(Kind::PlateArmor).dr).to eq Roguelike::Fixed.new(150)
+      expect(described_class.new(Kind::PlateArmor, level: 10).dr).to eq Roguelike::Fixed.new(174)
     end
   end
 
-  describe "#damage_per_turn" do
-    it "is the mean of the dice while a swing takes one turn" do
+  describe "#per_turn" do
+    it "is the mean of the span while a swing takes one turn" do
       item = described_class.new Kind::ShortSword
 
-      expect(item.swing_turns).to eq 1.0
-      expect(item.damage_per_turn).to eq item.damage.average
+      expect(item.per_turn).to eq Roguelike::Fixed.new(350)
     end
 
     it "divides the mean by the turns a swing takes" do
-      dagger = described_class.new Kind::Dagger
-      spear = described_class.new Kind::Spear
-
-      expect(dagger.swing_turns).to eq 0.75
-      expect(dagger.damage_per_turn).to be_close 2.5 / 0.75, 1e-9
-      expect(spear.swing_turns).to eq 1.25
-      expect(spear.damage_per_turn).to be_close 4.5 / 1.25, 1e-9
-    end
-
-    it "carries the plus and the condition the way the dice do" do
-      item = described_class.new Kind::LongSword, 2, Condition::Masterwork
-      plain = described_class.new Kind::LongSword
-
-      expect(item.damage_per_turn).to be_close plain.damage_per_turn + 3 / 1.2, 1e-9
+      expect(described_class.new(Kind::Dagger).per_turn).to eq Roguelike::Fixed.new(333)
+      expect(described_class.new(Kind::Spear).per_turn).to eq Roguelike::Fixed.new(360)
     end
 
     it "ranks a heavier weapon above a lighter one" do
       dagger = described_class.new Kind::Dagger
       sword = described_class.new Kind::LongSword
 
-      expect(sword.damage_per_turn).to be > dagger.damage_per_turn
+      expect(sword.per_turn).to be > dagger.per_turn
     end
   end
 
-  describe "#armor" do
-    it "adds the plus and the condition" do
-      item = described_class.new Kind::ChainMail, 1, Condition::Masterwork
+  describe "#ac" do
+    it "takes a misfit off a shield of the wrong size" do
+      shield = described_class.new Kind::Shield, size: Roguelike::Size::Small
 
-      expect(item.armor).to eq Kind::ChainMail.armor + 2
-    end
-
-    it "never falls below nothing" do
-      item = described_class.new Kind::Cap, -5, Condition::Damaged
-
-      expect(item.armor).to eq 0
+      expect(shield.ac(Roguelike::Size::Medium)).to eq Roguelike::Fixed.whole(1)
     end
 
     it "is nothing at all for anything that is not armor" do
-      expect(described_class.new(Kind::LongSword).armor).to eq 0
+      expect(described_class.new(Kind::LongSword).ac).to eq Roguelike::Fixed::ZERO
+    end
+  end
+
+  describe "the blessed line" do
+    it "adds lucky to a weapon" do
+      expect(described_class.new(Kind::Dagger, blessing: Roguelike::Blessing::Blessed).lucky).to eq Roguelike::Chance.new(300)
+      expect(described_class.new(Kind::Dagger).lucky).to eq Roguelike::Chance::NEVER
+    end
+
+    it "adds sized DR to leather and chain" do
+      expect(described_class.new(Kind::LeatherArmor, blessing: Roguelike::Blessing::Blessed).dr).to eq Roguelike::Fixed.new(30)
+      expect(described_class.new(Kind::ChainMail, blessing: Roguelike::Blessing::Blessed).dr).to eq Roguelike::Fixed.new(50)
+    end
+
+    it "cuts what plate adds to a blow" do
+      expect(described_class.new(Kind::PlateArmor).blow_drag).to eq 40
+      expect(described_class.new(Kind::PlateArmor, blessing: Roguelike::Blessing::Blessed).blow_drag).to eq 25
+    end
+
+    it "adds deflect, dodge and parry where the piece says" do
+      expect(described_class.new(Kind::Shield, blessing: Roguelike::Blessing::Blessed).deflect).to eq Roguelike::Chance.new(1_300)
+      expect(described_class.new(Kind::PaddedJacket, blessing: Roguelike::Blessing::Blessed).dodge).to eq Roguelike::Chance.new(900)
+      expect(described_class.new(Kind::Gloves, blessing: Roguelike::Blessing::Blessed).parry).to eq Roguelike::Chance.new(200)
+      expect(described_class.new(Kind::Boots, blessing: Roguelike::Blessing::Blessed).dodge).to eq Roguelike::Chance.new(400)
+    end
+
+    it "takes off an attacker's lucky for a cap" do
+      expect(described_class.new(Kind::Cap, blessing: Roguelike::Blessing::Blessed).lucky_shift).to eq -50
     end
   end
 
@@ -210,14 +266,14 @@ Spectator.describe Roguelike::Item do
       expect(item.blessed?).to be_false
     end
 
-    # Unlike an enchantment, anything can be blessed. A cursed potion is a
+    # Unlike a quality, anything can be blessed. A cursed potion is a
     # classic.
-    it "goes on a kind that cannot take a plus" do
+    it "goes on a kind that cannot take a quality" do
       potion = described_class.new Kind::HealingPotion,
         blessing: Roguelike::Blessing::Blessed
 
       expect(potion.blessed?).to be_true
-      expect(potion.enchantment).to eq 0
+      expect(potion.quality).to eq Roguelike::Ratio::ZERO
     end
 
     it "is revealed once and then known" do
@@ -290,7 +346,7 @@ Spectator.describe Roguelike::Item do
 
     it "reads what the character can see" do
       plain = described_class.new Kind::Arrow, count: 5
-      sharp = described_class.new Kind::Arrow, 1, count: 5
+      sharp = described_class.new Kind::Arrow, quality: Roguelike::Ratio.new(5000), count: 5
 
       expect(plain.looks_like?(sharp)).to be_false
     end
@@ -299,9 +355,9 @@ Spectator.describe Roguelike::Item do
   describe "#might_be?" do
     alias Blessing = Roguelike::Blessing
 
-    def arrows(blessing : Blessing? = nil, enchantment : Int32 = 0,
+    def arrows(blessing : Blessing? = nil, quality : Int32 = 0,
                condition : Condition = Condition::Plain) : Roguelike::Item
-      described_class.new Kind::Arrow, enchantment, condition, count: 3,
+      described_class.new Kind::Arrow, condition, count: 3, quality: Roguelike::Ratio.new(quality),
         blessing: blessing || Blessing::Uncursed, blessing_known: !blessing.nil?
     end
 
@@ -328,8 +384,8 @@ Spectator.describe Roguelike::Item do
       expect(arrows.might_be?(hidden)).to be_true
     end
 
-    it "reads the enchantment and the condition" do
-      expect(arrows.might_be?(arrows enchantment: 1)).to be_false
+    it "reads the quality and the condition" do
+      expect(arrows.might_be?(arrows quality: 5_000)).to be_false
       expect(arrows.might_be?(arrows condition: Condition::Masterwork)).to be_false
       expect(arrows.might_be?(arrows condition: Condition::Damaged)).to be_false
     end
@@ -448,14 +504,14 @@ Spectator.describe Roguelike::Item do
     # A person firing them would want to know which is which.
     it "keeps a plus apart from a plain one" do
       plain = described_class.new Kind::Arrow, count: 3
-      blessed = described_class.new Kind::Arrow, 1, count: 3
+      blessed = described_class.new Kind::Arrow, quality: Roguelike::Ratio.new(5000), count: 3
 
       expect(plain.stacks_with?(blessed)).to be_false
     end
 
     it "keeps a damaged one apart" do
       plain = described_class.new Kind::Arrow, count: 3
-      worn = described_class.new Kind::Arrow, 0, Condition::Damaged, count: 3
+      worn = described_class.new Kind::Arrow, Condition::Damaged, count: 3
 
       expect(plain.stacks_with?(worn)).to be_false
     end
@@ -518,7 +574,7 @@ Spectator.describe Roguelike::Item do
 
   describe "serialization" do
     it "round-trips through JSON" do
-      item = described_class.new Kind::Arrow, -1, Condition::Damaged, count: 7,
+      item = described_class.new Kind::Arrow, Condition::Damaged, quality: Roguelike::Ratio.new(-5000), count: 7,
         blessing: Roguelike::Blessing::Cursed, blessing_known: true
 
       expect(described_class.from_json(item.to_json)).to eq item

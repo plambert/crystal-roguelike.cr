@@ -154,7 +154,7 @@ Spectator.describe "remembering items one by one" do
     end
 
     it "keeps what only a close look shows when the item changes out of reach" do
-      spear = Item.new Kind::Spear, enchantment: 2
+      spear = Item.new Kind::Spear, quality: Roguelike::Ratio.new(2000)
       spear.enroll 1
       floor.drop 5, 2, spear
       knowledge.see floor, 5, 2, 1, Regard::Everything
@@ -163,7 +163,7 @@ Spectator.describe "remembering items one by one" do
       knowledge.see floor, 5, 2, 2, Regard::Kind
 
       kept = knowledge[5, 2].try &.[](1).try &.item
-      expect(kept.try &.enchantment).to eq 2
+      expect(kept.try &.quality).to eq Roguelike::Ratio.new(2000)
       expect(kept.try &.condition).to eq Roguelike::Condition::Plain
     end
   end

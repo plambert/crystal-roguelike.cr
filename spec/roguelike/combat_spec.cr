@@ -112,13 +112,13 @@ Spectator.describe Roguelike::Combat do
       expect(goblin.offense.accuracy).to eq Combat.accuracy(facts.accuracy, Ratio.new(300))
     end
 
-    it "adds a wielded weapon's aim to a monster's accuracy and takes its dice" do
+    it "adds a wielded weapon's to-hit to a monster's accuracy and takes its span" do
       orc = Monster.new Species::Orc, 0, 0, "band"
       bare = orc.offense
-      orc.outfit [Item.new(Kind::ShortSword, 2)]
+      orc.outfit [Item.new(Kind::ShortSword, quality: Roguelike::Ratio.new(10000))]
 
-      expect(orc.offense.accuracy).to eq Combat.accuracy(Species::Orc.facts.accuracy + Fixed.whole(2), Ratio::ZERO)
-      expect(orc.offense.damage).to eq Combat::Bridge.span(Dice.new(1, 6, 4))
+      expect(orc.offense.accuracy).to eq Combat.accuracy(Species::Orc.facts.accuracy + Fixed.new(120), Ratio::ZERO)
+      expect(orc.offense.damage).to eq Roguelike::Span.new(Fixed.new(440), Fixed.new(800))
       expect(bare.damage).to eq Species::Orc.facts.attack
     end
 
@@ -127,7 +127,7 @@ Spectator.describe Roguelike::Combat do
       fighter.outfit [Item.new(Kind::LeatherArmor, size: Roguelike::Size::Small)]
       facts = Species::Goblin.facts
 
-      expect(fighter.defense.ac).to eq facts.ac + Fixed.whole(2)
+      expect(fighter.defense.ac).to eq facts.ac + Fixed.new(240)
       expect(fighter.defense.dodge).to eq Chance.stack([facts.dodge, Chance.new(300), Chance.new(500)])
     end
 
@@ -154,14 +154,14 @@ Spectator.describe Roguelike::Combat do
       expect(player.offense.accuracy).to eq Combat.accuracy(Fixed.whole(12), Ratio.new(1_800))
     end
 
-    it "adds the wielded weapon's enchantment and condition to the character's accuracy" do
+    it "adds the wielded weapon's sized to-hit to the character's accuracy" do
       player = Player.new "floor", 0, 0
-      sword = Item.new Kind::ShortSword, enchantment: 2,
+      sword = Item.new Kind::ShortSword, quality: Roguelike::Ratio.new(2000),
         condition: Roguelike::Condition::Damaged
       letter = player.inventory.add sword
       player.equipment.put Slot::Melee, letter if letter
 
-      expect(player.offense.accuracy).to eq Fixed.whole(11)
+      expect(player.offense.accuracy).to eq Fixed.new(1088)
       expect(player.offense.crit).to eq Chance.new(450)
     end
 
@@ -170,7 +170,7 @@ Spectator.describe Roguelike::Combat do
       letter = player.inventory.add Item.new(Kind::ChainMail)
       player.equipment.put Slot::Body, letter if letter
 
-      expect(player.defense.ac).to eq Fixed.new(600 + 60 + 400)
+      expect(player.defense.ac).to eq Fixed.new(600 + 60 + 450)
       expect(player.defense.dodge).to eq Chance.new(300)
     end
   end
@@ -257,13 +257,16 @@ Spectator.describe Roguelike::Combat do
       expect(Combat::Bridge.mean Dice.new(2, 6, 1)).to eq Fixed.whole(8)
     end
 
-    it "carries an item's aim and armor at one point to 1.0" do
-      sword = Item.new Kind::ShortSword, 2
-      mail = Item.new Kind::ChainMail, 1
-
-      expect(Combat::Bridge.to_hit sword).to eq Fixed.whole(2)
-      expect(Combat::Bridge.ac mail, Roguelike::Size::Medium).to eq Fixed.whole(5)
+    it "carries a d20 bonus as increased accuracy" do
       expect(Combat::Bridge.increased 2).to eq Combat::FLANKING
+    end
+
+    it "adds a damage bonus to both ends of a span, and holds the low end at zero" do
+      span = Roguelike::Span.whole(1, 4)
+
+      expect(Combat::Bridge.shifted span, 2).to eq Roguelike::Span.whole(3, 6)
+      expect(Combat::Bridge.shifted span, -2).to eq Roguelike::Span.new(Fixed::ZERO, Fixed.whole(1))
+      expect(Combat::Bridge.shifted span, -3).to eq Roguelike::Span.new(Fixed::ZERO, Fixed::ZERO)
     end
   end
 end

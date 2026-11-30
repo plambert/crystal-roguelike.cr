@@ -199,7 +199,9 @@ module Roguelike::Ui
     # the armor they have on.
     private def self.hitting(game : Game, item : Item) : Array(String)
       melee = item.kind.item_class.melee?
-      found = ["damage #{item.damage}"]
+      found = [] of String
+      found << "to hit #{signed item.to_hit}" if melee
+      found << "damage #{item.span}"
       found << pace(melee ? "swing" : "throw", item)
       found << "thrown #{item.kind.reach} squares" if item.kind.reach > 0
       found << rate(game, item) if melee
@@ -238,7 +240,8 @@ module Roguelike::Ui
 
     # What a ranged weapon does, and what it takes.
     private def self.shooting(item : Item) : Array(String)
-      found = ["shoots #{item.kind.reach} squares", pace("shot", item)]
+      found = ["to hit #{signed item.to_hit}, draw #{item.draw}",
+               "shoots #{item.kind.reach} squares", pace("shot", item)]
       ammunition = item.kind.ammunition
       found << "takes #{ammunition.plural}" if ammunition
       found
@@ -246,7 +249,7 @@ module Roguelike::Ui
 
     # What ammunition does, and what fires it.
     private def self.shot(item : Item) : Array(String)
-      found = ["damage #{item.damage}"]
+      found = ["damage #{item.span}"]
       weapon = item.kind.ranged_weapon
       found << "shot from a #{weapon.label}" if weapon
       found
@@ -267,13 +270,23 @@ module Roguelike::Ui
       found
     end
 
-    # What a piece of armor takes off an attack on the character. A shield of
-    # the wrong size shows what it loses, as in "armor 2 - 1 (wrong size)".
+    # What a piece of armor does against an attack on the character, as in
+    # "AC 2.4, dodge 5.0%". A line at zero is left out, AC aside. A shield of
+    # the wrong size shows what it loses, as in "AC 2.0 - 1.0 (wrong size)".
     private def self.rating(item : Item) : String
       lost = item.misfit Player::SIZE
-      return "armor #{item.armor}" if lost.zero? || item.armor.zero?
+      whole = item.ac
+      found = [lost.zero? || whole.zero? ? "AC #{whole}" : "AC #{whole} - #{lost} (wrong size)"]
+      found << "DR #{item.dr}" unless item.dr.zero?
+      found << "dodge #{item.dodge}" unless item.dodge.zero?
+      found << "parry #{item.parry}" unless item.parry.zero?
+      found << "deflect #{item.deflect}" unless item.deflect.zero?
+      found.join ", "
+    end
 
-      "armor #{item.armor} - #{lost} (wrong size)"
+    # *value* with its sign, as in "+1.5".
+    private def self.signed(value : Fixed) : String
+      value < Fixed::ZERO ? value.to_s : "+#{value}"
     end
 
     # What body armor of class *bulk* does to a step, against a normal turn.

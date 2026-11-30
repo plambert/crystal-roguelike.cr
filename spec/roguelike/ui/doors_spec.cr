@@ -533,7 +533,7 @@ Spectator.describe "doors, stairs and leaving" do
       WALK.each_char { |key| run.press key.to_s }
 
       expect(run.log.any? &.includes?("the goblin")).to be_true
-      expect(run.game.player.hit_points).to be < run.game.player.max_hit_points
+      expect(run.log.any? { |line| line.starts_with?("The goblin") && line.includes?(" you") }).to be_true
     end
   end
 

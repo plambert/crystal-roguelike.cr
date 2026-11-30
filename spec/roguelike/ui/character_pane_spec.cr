@@ -91,7 +91,7 @@ Spectator.describe Roguelike::Ui::CharacterPane do
     it "writes how fast the character walks and what they do in a turn" do
       run = playing
 
-      expect(run.play.character.pacing.text).to eq "Walk111%0.84 dps"
+      expect(run.play.character.pacing.text).to eq "Walk111%0.83 dps"
     end
 
     it "writes the walking slower and the rate lower in chain mail" do
@@ -101,7 +101,7 @@ Spectator.describe Roguelike::Ui::CharacterPane do
       player.equipment.put Slot::Body, letter
       run.play.refresh
 
-      expect(run.play.character.pacing.text).to eq "Walk95%0.74 dps"
+      expect(run.play.character.pacing.text).to eq "Walk95%0.73 dps"
     end
 
     it "fills the hit point bar from the character" do
@@ -229,7 +229,7 @@ Spectator.describe Roguelike::Ui::CharacterPane do
     end
 
     it "writes every entry, however many there are" do
-      many = (0...13).map { |plus| Item.new Kind::Dagger, enchantment: plus }
+      many = (0...13).map { |plus| Item.new Kind::Dagger, quality: Roguelike::Ratio.new((plus) * 1000) }
       run = playing carrying: many
 
       expect(run.play.character.pack.count { |row| !row.hidden? }).to eq 13

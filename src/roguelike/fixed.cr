@@ -250,6 +250,10 @@ module Roguelike
       Ratio.new @value - other.value
     end
 
+    def zero? : Bool
+      @value.zero?
+    end
+
     # As a multiplier with one decimal place. `×1.5`.
     def to_s(io : IO) : Nil
       io << '×'

@@ -68,15 +68,17 @@ Spectator.describe Roguelike::Debug do
       item = made "bow"
 
       expect(item.kind).to eq Kind::Bow
-      expect(item.enchantment).to eq 0
+      expect(item.level).to eq 1
+      expect(item.quality).to eq Roguelike::Ratio::ZERO
       expect(item.condition).to eq Condition::Plain
       expect(item.blessing).to eq Blessing::Uncursed
       expect(item.count).to eq 1
     end
 
-    it "takes an enchantment" do
-      expect(made("+1 bow").enchantment).to eq 1
-      expect(made("-2 bow").enchantment).to eq -2
+    it "takes a level and a quality" do
+      expect(made("l4 bow").level).to eq 4
+      expect(made("fine bow").quality).to eq Roguelike::Ratio.new(5000)
+      expect(made("crude arrow").quality_word).to eq "crude"
     end
 
     it "takes a condition" do
@@ -100,13 +102,13 @@ Spectator.describe Roguelike::Debug do
     end
 
     it "takes every part at once" do
-      item = made "12 blessed mwk +2 arrow"
+      item = made "12 blessed mwk superb arrow"
 
       expect(item.kind).to eq Kind::Arrow
       expect(item.count).to eq 12
       expect(item.blessing).to eq Blessing::Blessed
       expect(item.condition).to eq Condition::Masterwork
-      expect(item.enchantment).to eq 2
+      expect(item.quality_word).to eq "superb"
     end
 
     it "sets a torch alight when it is asked to" do
@@ -132,7 +134,7 @@ Spectator.describe Roguelike::Debug do
     # Nothing here rolls, so opening the console during a run leaves every
     # stream of that run where it was.
     it "makes the same item every time" do
-      expect(made("+1 bow")).to eq made("+1 bow")
+      expect(made("fine l3 bow")).to eq made("fine l3 bow")
     end
   end
 end

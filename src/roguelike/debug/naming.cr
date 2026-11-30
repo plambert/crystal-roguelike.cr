@@ -29,6 +29,14 @@ module Roguelike
       "large"  => Size::Large,
     }
 
+    # The words that name a quality step.
+    QUALITIES = {
+      "crude"  => Ratio.new(Item::STEPS[0]),
+      "rough"  => Ratio.new(Item::STEPS[1]),
+      "fine"   => Ratio.new(Item::STEPS[3]),
+      "superb" => Ratio.new(Item::STEPS[4]),
+    }
+
     # The word that sets a torch or a candle alight.
     ALIGHT = "lit"
 
@@ -36,15 +44,15 @@ module Roguelike
     #
     # The parts come in this order and each one may be left out:
     #
-    #     [count] [blessing] [condition] [+N] [lit] [size] <kind>
+    #     [count] [blessing] [condition] [quality] [lN] [lit] [size] <kind>
     #
-    # So `+1 bow`, `mwk sh sword`, `12 +1 arrow`, `cursed chain mail`,
-    # `lit torch`, `small shield` and `pot heal` all name something. A size
-    # means nothing on anything but armor.
+    # So `l5 bow`, `mwk sh sword`, `12 fine arrow`, `cursed chain mail`,
+    # `lit torch`, `small shield` and `pot heal` all name something. `lN` is
+    # item level N. A size means nothing on anything but armor.
     #
-    # Nothing here rolls. An enchantment nobody typed is zero rather than one
-    # drawn from `Items::ENCHANTMENTS`, so spawning an item leaves every
-    # stream of the run where it was.
+    # Nothing here rolls. A level nobody typed is 1 and a quality nobody
+    # typed is zero, so spawning an item leaves every stream of the run where
+    # it was.
     def self.item(words : Array(String)) : Item | String
       left = words.map &.downcase
       return "say what to make." if left.empty?
@@ -52,7 +60,8 @@ module Roguelike
       count = take_count left
       blessing = take BLESSINGS, left
       condition = take CONDITIONS, left
-      enchantment = take_enchantment left
+      quality = take QUALITIES, left
+      level = take_level left
       lit = take_alight left
       size = take SIZES, left
 
@@ -60,9 +69,10 @@ module Roguelike
       return "nothing is called #{left.join ' '}." if found.empty?
       return "#{left.join ' '} could be #{listed found}." if found.size > 1
 
-      Item.new found.first, enchantment || 0, condition || Condition::Plain,
+      Item.new found.first, condition || Condition::Plain,
         count || 1, blessing: blessing || Blessing::Uncursed,
-        blessing_known: !blessing.nil?, lit: lit, size: size || Size::Medium
+        blessing_known: !blessing.nil?, lit: lit, size: size || Size::Medium,
+        level: level || 1, quality: quality || Ratio::ZERO
     end
 
     # Every kind *words* could name.
@@ -112,9 +122,6 @@ module Roguelike
     end
 
     # The leading count, taken off *words*. `nil` when there is none.
-    #
-    # A signed number is the enchantment rather than the count. `+1 bow` is
-    # one enchanted bow, not one plain one.
     private def self.take_count(words : Array(String)) : Int32?
       word = words.first?
       return if !word || word.starts_with?('+') || word.starts_with?('-')
@@ -134,13 +141,13 @@ module Roguelike
       found
     end
 
-    # The leading `+N` or `-N`, taken off *words*. `nil` when there is none.
-    private def self.take_enchantment(words : Array(String)) : Int32?
+    # The leading `lN`, taken off *words*. `nil` when there is none.
+    private def self.take_level(words : Array(String)) : Int32?
       word = words.first?
-      return unless word && (word.starts_with?('+') || word.starts_with?('-'))
+      return unless word && word.starts_with?('l')
 
-      found = word.to_i?
-      return unless found
+      found = word[1..].to_i?
+      return unless found && found > 0
 
       words.shift
       found

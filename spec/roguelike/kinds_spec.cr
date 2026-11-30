@@ -99,9 +99,13 @@ Spectator.describe Roguelike::Kind do
       end
     end
 
+    # An armed kind's own accuracy may sit below the floor, since its weapon's
+    # to-hit brings it up.
     it "gives every kind an accuracy the hit curve reads and an attack that hurts" do
       Kind.values.each do |kind|
-        expect(kind.accuracy).to be >= Roguelike::Combat::LEAST_ACCURACY
+        armed = kind.weapon || kind.armed > 0
+        expect(kind.accuracy).to be >= Roguelike::Combat::LEAST_ACCURACY unless armed
+        expect(kind.accuracy.value).to be >= 0
         expect(kind.ac.value).to be >= 0
         expect(kind.attack.mean.value).to be > 0
       end

@@ -23,7 +23,7 @@ module Roguelike::Ui
     # The most cells the box takes across, border and all.
     #
     # Wide enough for the longest line anything writes into it: a name with a
-    # blessing, a condition and an enchantment on it, and the sentence saying
+    # blessing, a condition and a quality word on it, and the sentence saying
     # nobody has found out what the thing is.
     WIDTH = 44
 

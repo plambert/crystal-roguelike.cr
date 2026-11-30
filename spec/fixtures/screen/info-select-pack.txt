@@ -8,19 +8,19 @@
  2    0               0 █ #.[........
  St Dx Cn In Sl         █ #...|......
  10 10 10 10 10         █  ########+
- Walk 100%     1.57 dps █
+ Walk 100%     1.61 dps █
  ▶ Equipment          2 █
  ▼ Pack                 █
  a✓ ) short swd         ╭─────────────────────────╮
  b✓ [ leather           │ a short sword           │
  c✓ ( torch             │ ✓ uncursed              │
- d✓ ( 3 iron spike      │ damage 1d6              │
- e✓ ! minor heal potion │ swing normal (100)      │
- ▼ Here                 │ thrown 9 squares        │
-   staircase up         │ 1.57 dps against AC 7.7 │─────────────────────────────
- ▼ Seen                 │ weight 30               │ a short sword, leather
-   a padded jacket      ╰─────────────────────────╯
- ▼ Look                 │ You carry three spikes and a potion of minor healing.
+ d✓ ( 3 iron spike      │ to hit +1.0             │
+ e✓ ! minor heal potion │ damage 2.0–5.0          │
+ ▼ Here                 │ swing normal (100)      │
+   staircase up         │ thrown 9 squares        │─────────────────────────────
+ ▼ Seen                 │ 1.61 dps against AC 8.0 │ a short sword, leather
+   a padded jacket      │ weight 30               │
+ ▼ Look                 ╰─────────────────────────╯d a potion of minor healing.
  Point at the map, or   │ Press ? for the keys.
 
 ................................................................................

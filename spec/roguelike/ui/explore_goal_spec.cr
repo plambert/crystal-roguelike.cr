@@ -93,7 +93,7 @@ Spectator.describe "what the rule under the map says during explore" do
 
   # Blessed +1 arrows the character knows the blessing of.
   def fine_arrows(count : Int32) : Item
-    Item.new(ItemKind::Arrow, 1, count: count,
+    Item.new(ItemKind::Arrow, quality: Roguelike::Ratio.new(5000), count: count,
       blessing: Roguelike::Blessing::Blessed, blessing_known: true)
   end
 
@@ -193,7 +193,7 @@ Spectator.describe "what the rule under the map says during explore" do
 
       run.press "X"
 
-      expect(run.play.doing).to eq "Picking up 3 blessed +1 arrows"
+      expect(run.play.doing).to eq "Picking up 3 blessed fine arrows"
     end
 
     it "names a pile seen from too far off to read by its kind alone" do
@@ -208,7 +208,7 @@ Spectator.describe "what the rule under the map says during explore" do
 
     it "names an item it goes to look at by what the character made out" do
       run = exploring SHUT
-      lay run, {27, 2}, Item.new(ItemKind::Dagger, 2, blessing: Roguelike::Blessing::Cursed, blessing_known: true)
+      lay run, {27, 2}, Item.new(ItemKind::Dagger, quality: Roguelike::Ratio.new(10000), blessing: Roguelike::Blessing::Cursed, blessing_known: true)
 
       run.press "X"
 
@@ -249,9 +249,9 @@ Spectator.describe "what the rule under the map says during explore" do
 
       run.press "X"
 
-      expect(run.play.doing).to eq "Picking up 3 blessed +1 arrows"
+      expect(run.play.doing).to eq "Picking up 3 blessed fine arrows"
       expect(run.screen.rule.rect.width).to eq Roguelike::Ui::Screen::LEAST_MAP_COLUMNS
-      expect(rule_text run).to eq "Floor 1 - Picking up 3 blessed +…"
+      expect(rule_text run).to eq "Floor 1 - Picking up 3 blessed f…"
     end
   end
 

@@ -15,9 +15,9 @@ module Roguelike
 
     # Which facts about an item the character had made out.
     #
-    # Enchantment is always known today. The flag is here so that a reader
-    # needs no change on the day it is not.
-    record Known, kind : Bool, enchantment : Bool, blessing : Bool do
+    # The level and the quality are always known today. The *stats* flag is
+    # here so that a reader needs no change on the day they are not.
+    record Known, kind : Bool, stats : Bool, blessing : Bool do
       include JSON::Serializable
     end
 
@@ -30,14 +30,16 @@ module Roguelike
 
       getter kind : ItemKind
       getter count : Int32?
-      getter enchantment : Int32?
+      getter level : Int32?
+      getter quality : Ratio?
       getter blessing : Blessing?
       getter condition : Condition?
       getter known : Known?
 
       def initialize(@kind : ItemKind, @count : Int32? = nil,
-                     @enchantment : Int32? = nil, @blessing : Blessing? = nil,
-                     @condition : Condition? = nil, @known : Known? = nil)
+                     @level : Int32? = nil, @quality : Ratio? = nil,
+                     @blessing : Blessing? = nil, @condition : Condition? = nil,
+                     @known : Known? = nil)
       end
 
       # *item* as it is now. *lore* is the character's, for one of their own
@@ -47,8 +49,9 @@ module Roguelike
           Known.new found.known?(item.kind), true, item.blessing_known?
         end
 
-        new item.kind, item.count, item.enchantment, item.blessing,
-          item.condition, known
+        sized = item.kind.sized?
+        new item.kind, item.count, sized ? item.level : nil, sized ? item.quality : nil,
+          item.blessing, item.condition, known
       end
     end
 

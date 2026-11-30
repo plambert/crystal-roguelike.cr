@@ -447,7 +447,7 @@ module Roguelike
     # quick weapon gains more from strength than a slow one.
     def blow_rate(weapon : Item?) : Fixed
       cost = weapon ? Costs.swing(weapon) : kind.swing
-      mean = weapon ? Combat::Bridge.mean(armed(weapon)) : kind.attack.mean
+      mean = weapon ? armed(weapon).mean : kind.attack.mean
 
       Fixed.new FixedPoint.divide(mean.value.to_i64 * Costs::TURN, cost.to_i64).to_i32
     end
@@ -459,7 +459,7 @@ module Roguelike
     # takes more off a blow. A wand is better than none, and than one with
     # no charges left. A kind that shoots takes up its own kind of ranged
     # weapon when its hand is empty, and ammunition for it when its quiver is
-    # empty or holds the same. The creature knows every enchantment and
+    # empty or holds the same. The creature knows every level, quality and
     # condition.
     def better?(item : Item) : Bool
       slot = slot_for item
@@ -470,7 +470,7 @@ module Roguelike
       when .wand?
         item.kind.effect.strike? && !item.spent? && (held.nil? || held.spent?)
       when .armor?
-        held.nil? || item.armor(kind.size) > held.armor(kind.size)
+        held.nil? || item.ac(kind.size) > held.ac(kind.size)
       when .melee?
         Player.swung?(item) && blow_rate(item) > blow_rate(wielded)
       when .ranged_weapon?, .ammunition?
@@ -495,13 +495,14 @@ module Roguelike
       wielded.try { |item| item if Player.swung? item }
     end
 
-    # What *weapon* hits for in its hand, its strength modifier included.
-    private def armed(weapon : Item) : Dice
-      weapon.damage.with_bonus @attributes.modifier(Attributes::Which::Strength)
+    # What *weapon* hits for in its hand, its strength modifier on both ends.
+    private def armed(weapon : Item) : Span
+      span = weapon.span || Span.new(Fixed::ZERO, Fixed::ZERO)
+      Combat::Bridge.shifted span, @attributes.modifier(Attributes::Which::Strength)
     end
 
-    # What its blow hits for, as the events file writes it. A weapon's dice,
-    # or its kind's own span.
+    # What its blow hits for, as the events file writes it. A weapon's span,
+    # or its kind's own.
     def roll : String
       weapon = swung
       weapon ? armed(weapon).to_s : kind.attack.to_s
@@ -519,32 +520,38 @@ module Roguelike
     # its kind's own. The weapon's crit lines add to its kind's.
     def offense(flanking : Bool = false) : Offense
       weapon = swung
-      damage = weapon ? Combat::Bridge.span(armed(weapon)) : kind.attack
-      attack weapon, Combat::Bridge.to_hit(weapon), increased(flanking), damage, Reach::Melee
+      damage = weapon ? armed(weapon) : kind.attack
+      attack [weapon].compact, increased(flanking), damage, Reach::Melee
     end
 
     # One shot from *weapon* with *ammunition*.
     def shot(weapon : Item, ammunition : Item) : Offense
-      flat = Combat::Bridge.to_hit(weapon) + Combat::Bridge.to_hit(ammunition)
-      attack weapon, flat, increased(false),
-        Combat::Bridge.span(Combat.shot(weapon, ammunition)), Reach::Missile
+      attack [weapon, ammunition], increased(false), Combat.shot(weapon, ammunition),
+        Reach::Missile
     end
 
-    # An attack with *item*'s lines on top of its kind's.
-    private def attack(item : Item?, flat : Fixed, increased : Ratio, damage : Span,
+    # An attack with the to-hit and lucky line of each of *items* on top of
+    # its kind's. The first, the weapon, adds its crit lines too.
+    private def attack(items : Array(Item), increased : Ratio, damage : Span,
                        reach : Reach) : Offense
       facts = kind.facts
       crits = [facts.crit]
       multiplier = facts.crit_multiplier
       penetrations = [facts.penetration]
-      if item
+      lucky = [facts.lucky]
+      flat = facts.accuracy
+      items.each do |item|
+        flat += item.to_hit
+        lucky << item.lucky
+      end
+      items.first?.try do |item|
         crits << item.kind.crit
         multiplier += item.kind.crit_multiplier
         penetrations << item.kind.penetration
       end
 
-      Combat.offense facts.accuracy + flat, increased, damage, crits: crits,
-        multiplier: multiplier, lucky: {facts.lucky}, penetrations: penetrations, reach: reach
+      Combat.offense flat, increased, damage, crits: crits,
+        multiplier: multiplier, lucky: lucky, penetrations: penetrations, reach: reach
     end
 
     # What it brings against an attack.

@@ -4,8 +4,8 @@ require "../roguelike"
 module Roguelike
   # One thing a character can pick up.
   #
-  # A kind and its variants. The kind says what it is. The enchantment, the
-  # condition and the charges say which one of them this is.
+  # A kind and its variants. The kind says what it is. The level, the
+  # quality, the condition and the charges say which one of them this is.
   #
   # An item does not know what it is called. `Lore#name` names it, because the
   # name depends on what the character has found out.
@@ -26,8 +26,13 @@ module Roguelike
     # What sort of thing this is.
     getter kind : ItemKind
 
-    # The `+N` on it. Zero on a plain one. Negative on a cursed one.
-    getter enchantment : Int32
+    # How deep it is from, which sizes its lines. Always 1 for a kind that
+    # stacks or that `ItemKind#sized?` leaves out.
+    getter level : Int32 = 1
+
+    # Where in its range this one fell, from -10,000 to +10,000. A kind
+    # that stacks takes one of `STEPS`. Zero for a kind that is not sized.
+    getter quality : Ratio = Ratio::ZERO
 
     # How well made it is, or how badly worn.
     getter condition : Condition
@@ -90,7 +95,6 @@ module Roguelike
     protected setter lain : Int32?
 
     def initialize(@kind : ItemKind,
-                   @enchantment : Int32 = 0,
                    @condition : Condition = Condition::Plain,
                    count : Int32 = 1,
                    charges : Int32? = nil,
@@ -100,15 +104,29 @@ module Roguelike
                    @handling : Int32 = 0,
                    size : Size = Size::Medium,
                    age : Int32 = 0,
-                   creature : Kind? = nil)
+                   creature : Kind? = nil,
+                   level : Int32 = 1,
+                   quality : Ratio = Ratio::ZERO)
       @lit = @kind.light? && lit
       @age = age if Food.facts?(@kind).try &.spoils?
       @creature = creature if @kind.corpse?
       @size = size if @kind.item_class.armor? && !size.medium?
       @count = @kind.stacks? ? Math.max(count, 1) : 1
       @charges = charges || (@kind.charges > 0 ? @kind.charges : nil)
-      @enchantment = @kind.enchantable? ? @enchantment : 0
-      @condition = @kind.enchantable? ? @condition : Condition::Plain
+      @condition = @kind.sized? ? @condition : Condition::Plain
+      @level = @kind.sized? && !@kind.stacks? ? Math.max(level, 1) : 1
+      @quality = Item.quality_for @kind, quality
+    end
+
+    # *quality* as an item of *kind* holds it. A kind that stacks takes the
+    # nearest of `STEPS`, and a kind that is not sized takes zero.
+    def self.quality_for(kind : ItemKind, quality : Ratio) : Ratio
+      return Ratio::ZERO unless kind.sized?
+
+      value = quality.value.clamp(-Ratio::SCALE, Ratio::SCALE)
+      return Ratio.new(value) unless kind.stacks?
+
+      Ratio.new STEPS.min_by { |step| (step - value).abs }
     end
 
     # Whether a curse holds this item.
@@ -235,7 +253,7 @@ module Roguelike
     # one cracking in the hand, and that crack is the way out of the curse.
     # Mending it would hand the character back to it.
     def mendable? : Bool
-      @kind.enchantable?
+      @kind.sized?
     end
 
     # Blesses this item. Answers whether that was a change.
@@ -259,68 +277,172 @@ module Roguelike
       true
     end
 
-    # What a blessing adds to a swing or a shot landing.
-    #
-    # It adds nothing to the damage, so it never shows in a number the
-    # character is told. A blessed sword reads as a plain one and lands more
-    # often than one.
-    BLESSED_AIM = 1
+    # How large a magic bonus is at each item level, as a `Ratio`. A level
+    # deeper than the last entry reads the last entry.
+    PAR = [10_000, 11_500, 13_000, 14_500, 16_000, 18_000, 20_000, 22_000, 24_000, 26_000]
 
-    # What this item adds to a swing or a shot landing.
-    #
-    # The enchantment, the condition, and a blessing. Nothing here asks
-    # whether the character knows about the blessing: a blessed sword swings
-    # the way it swings.
-    def aim : Int32
-      @enchantment + @condition.modifier + (blessed? ? BLESSED_AIM : 0)
+    # How much of the rise in `PAR` a base line follows.
+    BASE_SHARE = 1_000
+
+    # How far quality moves a line at either end of its range.
+    QUALITY_SWING = 2_000
+
+    # The qualities a kind that stacks takes, worst first.
+    STEPS = {-10_000, -5_000, 0, 5_000, 10_000}
+
+    # The word for each of `STEPS`. Zero has none.
+    STEP_WORDS = {"crude", "rough", nil, "fine", "superb"}
+
+    # `PAR` at *level*.
+    def self.par(level : Int32) : Int32
+      PAR[(level - 1).clamp(0, PAR.size - 1)]
     end
 
-    # What this item does to whatever it hits.
+    # The word for this item's quality step. `nil` for a kind that does not
+    # stack, and for the middle step.
+    def quality_word : String?
+      return unless @kind.stacks? && @kind.sized?
+
+      STEP_WORDS[STEPS.index(@quality.value) || 2]
+    end
+
+    # *line* sized by level, quality and condition.
     #
-    # The kind's dice, plus the enchantment and the condition. A blessing is
-    # not in it. See `#aim`.
+    # `line × (1 + (PAR − 1) × BASE_SHARE) × (1 + QUALITY_SWING × quality) ×
+    # condition`, rounded once.
+    def scaled(line : Fixed) : Fixed
+      scale = Ratio::SCALE.to_i64
+      growth = scale + FixedPoint.divide((Item.par(@level) - scale) * BASE_SHARE, scale)
+      made = scale + FixedPoint.divide_signed(@quality.value.to_i64 * QUALITY_SWING, scale)
+      worth = line.clamp_positive.value.to_i64 * growth * made * @condition.factor.value
+
+      Fixed.new FixedPoint.divide(worth, scale * scale * scale).to_i32
+    end
+
+    # :ditto:
+    def scaled(line : Ratio) : Ratio
+      Ratio.new scaled(Fixed.new(line.value)).value
+    end
+
+    # What this item adds to an attack's accuracy.
+    def to_hit : Fixed
+      scaled @kind.facts.to_hit
+    end
+
+    # What one blow, shot or throw of this hits for. `nil` for anything that
+    # is not a melee weapon, ammunition or a thrown thing.
+    def span : Span?
+      found = @kind.facts.span
+      return unless found
+
+      Span.new scaled(found.low), scaled(found.high), found.spread
+    end
+
+    # What a ranged weapon multiplies its ammunition's span by. Zero for
+    # anything else.
+    def draw : Ratio
+      scaled @kind.facts.draw
+    end
+
+    # The kind's old dice. A blow at a door rolls them, and the observation
+    # reports them.
     def damage : Dice
-      @kind.damage.with_bonus @enchantment + @condition.modifier
+      @kind.damage
     end
 
-    # How many turns one swing of this takes.
+    # What a blessing adds to this item. Nothing for one that is not
+    # blessed.
+    def blessed_line : BlessedLine
+      blessed? ? @kind.facts.blessed : NO_BLESSING
+    end
+
+    # What an item that is not blessed adds.
+    NO_BLESSING = BlessedLine.new
+
+    # The lucky chance an attack made with this gains.
+    def lucky : Chance
+      blessed_line.lucky
+    end
+
+    # What this adds to the lucky chance of an attack on its wearer, in
+    # basis points.
+    def lucky_shift : Int32
+      blessed_line.lucky_shift
+    end
+
+    # What it adds to its wearer's dodge.
+    def dodge : Chance
+      Chance.clamped @kind.dodge.value + blessed_line.dodge.value
+    end
+
+    # What it adds to its holder's parry against a blow.
+    def parry : Chance
+      Chance.clamped @kind.parry.value + blessed_line.parry.value
+    end
+
+    # What it adds to its wearer's deflect against a missile.
+    def deflect : Chance
+      Chance.clamped @kind.deflect.value + blessed_line.deflect.value
+    end
+
+    # What it does to an attacker whose blow it parried.
+    def parry_effects : Array(ParryEffect)
+      @kind.parry_effects
+    end
+
+    # What it soaks off a blow. A blessing's DR is sized like the kind's.
+    def dr : Fixed
+      return Fixed::ZERO unless @kind.item_class.armor?
+
+      scaled @kind.facts.dr + blessed_line.dr
+    end
+
+    # What wearing this adds to one melee blow, in energy.
     #
-    # The kind's swing cost over `Costs::TURN`. A dagger takes three
-    # quarters of a turn and a spear a turn and a quarter.
-    def swing_turns : Float64
-      @kind.swing / Costs::TURN
+    # A shield adds `Costs::SHIELD_BLOW`. Body armor adds what its class
+    # does, or what a blessing sets in its place.
+    def blow_drag : Int32
+      where = @kind.slot
+      return Costs::SHIELD_BLOW if where.try &.shield?
+      return 0 unless where.try &.body?
+
+      blessed_line.blow || @kind.bulk.blow
     end
 
     # What this item does to whatever it hits in one turn of the world.
     #
-    # The mean of `#damage`, over `#swing_turns`. A spear that hits harder
+    # The mean of `#span`, over the swing in turns. A spear that hits harder
     # than a dagger and takes longer to swing can do less in a turn than
-    # the dagger does.
+    # the dagger does. Zero for anything with no span.
     #
     # Somebody choosing which weapon to fight with wants this one. Somebody
-    # choosing which to throw wants `#damage`, because a throw is one blow.
-    def damage_per_turn : Float64
-      damage.average / swing_turns
+    # choosing which to throw wants the span, because a throw is one blow.
+    def per_turn : Fixed
+      found = span
+      return Fixed::ZERO unless found
+
+      Fixed.new FixedPoint.divide(found.mean.value.to_i64 * Costs::TURN, @kind.swing.to_i64).to_i32
     end
 
-    # What a shield of the wrong size takes off its own rating.
-    MISFIT = 1
+    # What a shield of the wrong size takes off its own AC.
+    MISFIT = Fixed.whole 1
 
-    # What this item takes off an attack against a wearer of size *wearer*.
+    # This item's AC on a wearer of size *wearer*. Zero for anything that is
+    # not armor.
     #
     # `nil` is a wearer it fits, so a shield of the wrong size pays nothing.
-    def armor(wearer : Size? = nil) : Int32
-      return 0 unless @kind.item_class.armor?
+    def ac(wearer : Size? = nil) : Fixed
+      return Fixed::ZERO unless @kind.item_class.armor?
 
-      Math.max @kind.armor + @enchantment + @condition.modifier - misfit(wearer), 0
+      Math.max scaled(@kind.ac) - misfit(wearer), Fixed::ZERO
     end
 
     # What a wearer of size *wearer* loses for wearing this at the wrong
     # size. Only a shield goes on at another size, and it costs `MISFIT`.
-    def misfit(wearer : Size?) : Int32
-      return 0 unless wearer && @kind.slot.try(&.shield?)
+    def misfit(wearer : Size?) : Fixed
+      return Fixed::ZERO unless wearer && @kind.slot.try(&.shield?)
 
-      size == wearer ? 0 : MISFIT
+      size == wearer ? Fixed::ZERO : MISFIT
     end
 
     # Who a piece of armor is cut for, or how big a corpse is. Medium for
@@ -541,7 +663,7 @@ module Roguelike
     # Whether this item and *other* are one and the same thing.
     #
     # Everything but the count has to match, the hidden blessing included. A
-    # `+1` arrow does not stack with a plain one, because a person firing
+    # fine arrow does not stack with a plain one, because a person firing
     # them would want to know which is which.
     #
     # `Inventory` holds these inside a letter. Which letter they go under is
@@ -554,7 +676,7 @@ module Roguelike
       return false unless same_meal? other
 
       @kind.stacks? && @kind == other.kind &&
-        @enchantment == other.enchantment && @condition == other.condition &&
+        same_make?(other) && @condition == other.condition &&
         @blessing == other.blessing && @blessing_known == other.blessing_known? &&
         @lit == other.lit? && size == other.size
     end
@@ -563,8 +685,13 @@ module Roguelike
     #
     # The count and the id are left out, because a stack that grows is the
     # same stack. `Inventory#signature` adds these up.
-    def known : Tuple(ItemKind, Int32, Condition, Blessing, Bool, Bool, Size)
-      {@kind, @enchantment, @condition, @blessing, @blessing_known, @lit, size}
+    def known : Tuple(ItemKind, Int32, Ratio, Condition, Blessing, Bool, Bool, Size)
+      {@kind, @level, @quality, @condition, @blessing, @blessing_known, @lit, size}
+    end
+
+    # Whether this and *other* have the same level and quality.
+    protected def same_make?(other : Item) : Bool
+      @level == other.level && @quality == other.quality
     end
 
     # Whether *other* would sit under the same letter as this.
@@ -584,8 +711,7 @@ module Roguelike
     def looks_like?(other : Item, *, any_condition : Bool = false) : Bool
       return false unless same_meal? other
 
-      @kind.stacks? && @kind == other.kind &&
-        @enchantment == other.enchantment &&
+      @kind.stacks? && @kind == other.kind && same_make?(other) &&
         (any_condition || @condition == other.condition) &&
         @lit == other.lit? && size == other.size &&
         @blessing_known == other.blessing_known? &&
@@ -595,7 +721,7 @@ module Roguelike
     # Whether *other* could be the same thing as this, as far as the
     # character can tell.
     #
-    # Kind, enchantment, condition, light and size have to match. A blessing
+    # Kind, level, quality, condition, light and size have to match. A blessing
     # nobody knows could be any of them, so it matches whatever the other
     # one is. Two known blessings have to be the same.
     #
@@ -607,7 +733,7 @@ module Roguelike
       return false unless @kind.stacks? && @kind == other.kind
       return false if known_cursed? || other.known_cursed?
 
-      @enchantment == other.enchantment && @condition == other.condition &&
+      same_make?(other) && @condition == other.condition &&
         @lit == other.lit? && size == other.size &&
         (!@blessing_known || !other.blessing_known? || @blessing == other.blessing)
     end
@@ -645,8 +771,8 @@ module Roguelike
     # for the part that leaves. `Inventory::Stack#take` is the one place that
     # happens.
     def with_count(count : Int32, id : Int32 = @id) : Item
-      found = Item.new @kind, @enchantment, @condition, count, @charges,
-        @blessing, @blessing_known, @lit, @handling, size, age, @creature
+      found = Item.new @kind, @condition, count, @charges,
+        @blessing, @blessing_known, @lit, @handling, size, age, @creature, @level, @quality
       found.eat_raw @eaten || 0
       found.enroll id
       found.set_down if dropped?
@@ -670,8 +796,8 @@ module Roguelike
     #
     # What shows at a distance comes from this item: its kind, how many,
     # whether it is lit, how far it is eaten. What only a close look shows
-    # comes from *before*: the enchantment, the condition, the charges and
-    # the blessing. An item that is now of another kind keeps none of
+    # comes from *before*: the level, the quality, the condition, the
+    # charges and the blessing. An item that is now of another kind keeps none of
     # *before*, since none of it applies.
     def seen_from_afar(before : Item) : Item
       found = copy
@@ -681,7 +807,8 @@ module Roguelike
 
     # Takes what only a close look shows from *before*.
     protected def hide_behind(before : Item) : Nil
-      @enchantment = before.enchantment
+      @level = before.level
+      @quality = before.quality
       @condition = before.condition
       @charges = before.charges
       @blessing = before.blessing
@@ -726,7 +853,7 @@ module Roguelike
     # an item compares with the item by this, so a loaf a few turns older is
     # still the loaf the character looked at closely.
     def alike?(other : Item) : Bool
-      @kind == other.kind && @enchantment == other.enchantment &&
+      @kind == other.kind && same_make?(other) &&
         @condition == other.condition && @count == other.count &&
         @charges == other.charges && @blessing == other.blessing &&
         @blessing_known == other.blessing_known? && @lit == other.lit? &&
@@ -741,7 +868,7 @@ module Roguelike
     end
 
     def hash(hasher)
-      {@kind, @enchantment, @condition, @count, @charges,
+      {@kind, @level, @quality, @condition, @count, @charges,
        @blessing, @blessing_known, @lit, size, age, eaten, @creature}.hash hasher
     end
 
@@ -750,8 +877,8 @@ module Roguelike
       io << " x" << @count if @count > 1
       io << ' ' << @blessing if !@blessing.uncursed?
       io << ' ' << @condition if !@condition.plain?
-      io << " +" << @enchantment if @enchantment > 0
-      io << ' ' << @enchantment if @enchantment < 0
+      io << " L" << @level if @level > 1
+      io << " q" << @quality.value unless @quality.value.zero?
       io << " lit" if @lit
       io << ' ' << size unless size.medium?
       io << " age " << age if @age

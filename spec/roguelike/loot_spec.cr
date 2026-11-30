@@ -98,8 +98,34 @@ Spectator.describe Roguelike::Loot do
 
         expect(worn.all?(&.kind.item_class.armor?)).to be_true
         expect(cursed).to be_within(1.0).of(5.0)
-        expect(worn.max_of(&.enchantment)).to be <= Loot.ceiling(4)
+        expect(worn.max_of(&.level)).to be <= 3 + 2
       end
+    end
+  end
+
+  describe "the level of what a monster carries" do
+    it "rolls a floor shallower than the floor it lives on" do
+      rng = Rng.new(SEED).derive "levels"
+      levels = [] of Int32
+      2_000.times do
+        Loot.for(Creature::Orc, rng, 6).each { |item| levels << item.level if item.kind.sized? && !item.kind.stacks? }
+      end
+
+      expect(levels.min).to be >= 4
+      expect(levels.max).to be <= 7
+      expect(levels.count(5)).to be > levels.size // 2
+    end
+
+    it "holds the level at 1 on the first floor" do
+      expect(Loot.carried 1).to eq 1
+      expect(Loot.carried 6).to eq 5
+      expect(Loot.carried nil).to be_nil
+    end
+  end
+
+  describe "plate armor" do
+    it "waits for floor 6" do
+      expect(Loot.from Kind::PlateArmor).to eq 6
     end
   end
 
@@ -231,7 +257,7 @@ Spectator.describe Roguelike::Loot do
     # Most of what a monster carries is battered, which is a different table
     # from the one the floor litter rolls on.
     it "matches the condition table" do
-      made = rolled(Creature::Orc).flatten.select &.kind.enchantable?
+      made = rolled(Creature::Orc).flatten.select &.kind.sized?
       total = Loot::CONDITIONS.sum { |pair| pair[1] }
 
       Loot::CONDITIONS.each do |condition, weight|

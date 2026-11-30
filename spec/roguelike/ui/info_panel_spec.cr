@@ -40,7 +40,7 @@ Spectator.describe Roguelike::Ui::InfoPanel do
     Kind.values.each_with_index do |kind, index|
       next if kind.gold?
 
-      game.player.inventory.add Item.new(kind, enchantment: index % 3)
+      game.player.inventory.add Item.new(kind, quality: Roguelike::Ratio.new((index % 3) * 5000))
     end
     game.wield letter(game, Kind::LongSword)
     game.wear letter(game, Kind::Cap)

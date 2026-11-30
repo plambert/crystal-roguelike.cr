@@ -109,12 +109,12 @@ Spectator.describe Roguelike::Debug::Console do
   describe "spawn" do
     it "puts what it made in the pack" do
       game, console = playing
-      console.run "spawn +1 bow", game
+      console.run "spawn l3 bow", game
 
       carried = game.player.inventory.entries
       expect(carried.size).to eq 1
       expect(carried.first[1].kind).to eq Kind::Bow
-      expect(carried.first[1].enchantment).to eq 1
+      expect(carried.first[1].level).to eq 3
     end
 
     it "names the letter it went under" do
@@ -151,7 +151,7 @@ Spectator.describe Roguelike::Debug::Console do
     it "takes no turn and rolls nothing" do
       game, console = playing
       before = game.turn
-      console.run "spawn 12 +1 arrow", game
+      console.run "spawn 12 fine arrow", game
 
       expect(game.turn).to eq before
       expect(game.blows).to eq 0

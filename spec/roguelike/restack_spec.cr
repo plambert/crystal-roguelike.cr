@@ -40,7 +40,7 @@ Spectator.describe "restacking the pack" do
   def arrows(count : Int32, blessing : Blessing = Blessing::Uncursed,
              known : Bool = false, enchantment : Int32 = 0) : Item
     Item.new Kind::Arrow, count: count, blessing: blessing,
-      blessing_known: known, enchantment: enchantment
+      blessing_known: known, quality: Roguelike::Ratio.new((enchantment) * 5000)
   end
 
   def scroll : Item
@@ -104,7 +104,7 @@ Spectator.describe "restacking the pack" do
       expect(lines game).to eq 0
     end
 
-    it "stay apart when the enchantments differ" do
+    it "stay apart when the qualities differ" do
       game = packed arrows(3, Blessing::Blessed, true), arrows(2, Blessing::Blessed, false, 1), scroll
       identify game, 'c', 'b'
 

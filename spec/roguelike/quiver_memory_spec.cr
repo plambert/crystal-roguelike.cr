@@ -60,11 +60,11 @@ Spectator.describe "the quiver remembering its ammunition" do
     end
 
     it "remembers what tells two stacks apart" do
-      game = armed [Item.new(Kind::Stone, enchantment: 1)]
+      game = armed [Item.new(Kind::Stone, quality: Roguelike::Ratio.new(5000))]
       game.wield 'a'
       game.throw 'a', EAST
 
-      expect(game.player.quiver_memory.try &.enchantment).to eq 1
+      expect(game.player.quiver_memory.try &.quality).to eq Roguelike::Ratio.new(5000)
     end
 
     it "remembers nothing while some are left" do
@@ -86,7 +86,7 @@ Spectator.describe "the quiver remembering its ammunition" do
   # A game that has just shot the last arrow in the quiver, carrying
   # *pack* beside the bow.
   def shot_out(pack : Array(Item)) : Game
-    game = armed [Item.new(Kind::Bow), Item.new(Kind::Arrow, enchantment: 3,
+    game = armed [Item.new(Kind::Bow), Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(10000),
       blessing: Roguelike::Blessing::Blessed, blessing_known: true)] + pack
     game.wield 'a'
     game.wield 'b'
@@ -100,22 +100,22 @@ Spectator.describe "the quiver remembering its ammunition" do
     it "readies the best stack the character knows of" do
       game = shot_out [
         Item.new(Kind::Arrow, count: 9),
-        Item.new(Kind::Arrow, enchantment: 2, count: 2),
-        Item.new(Kind::Arrow, enchantment: 3, count: 4),
-        Item.new(Kind::Stone, enchantment: 5, count: 6),
+        Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(5000), count: 2),
+        Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(10000), count: 4),
+        Item.new(Kind::Stone, quality: Roguelike::Ratio.new(10000), count: 6),
       ]
       quivered = game.player.quivered
 
-      expect(quivered.try &.enchantment).to eq 3
+      expect(quivered.try &.quality).to eq Roguelike::Ratio.new(10000)
       expect(quivered.try &.count).to eq 4
       expect(game.player.quiver_memory).to be_nil
-      expect(game.log.lines.last).to eq "You ready 4 +3 arrows (e)."
+      expect(game.log.lines.last).to eq "You ready 4 superb arrows (e)."
     end
 
     it "puts a known blessing above a plain stack of the same plus" do
       game = shot_out [
-        Item.new(Kind::Arrow, enchantment: 1, count: 9),
-        Item.new(Kind::Arrow, enchantment: 1, count: 2,
+        Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(5000), count: 9),
+        Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(5000), count: 2,
           blessing: Blessing::Blessed, blessing_known: true),
       ]
 
@@ -133,8 +133,8 @@ Spectator.describe "the quiver remembering its ammunition" do
 
     it "takes the larger of two equal stacks" do
       game = shot_out [
-        Item.new(Kind::Arrow, enchantment: 1, count: 3, blessing_known: true),
-        Item.new(Kind::Arrow, enchantment: 1, count: 8,
+        Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(5000), count: 3, blessing_known: true),
+        Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(5000), count: 8,
           blessing: Blessing::Blessed),
       ]
 
@@ -143,7 +143,7 @@ Spectator.describe "the quiver remembering its ammunition" do
 
     it "never chooses ammunition known to be cursed" do
       game = shot_out [
-        Item.new(Kind::Arrow, enchantment: 2, count: 9,
+        Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(10000), count: 9,
           blessing: Blessing::Cursed, blessing_known: true),
         Item.new(Kind::Arrow, count: 1),
       ]
@@ -153,7 +153,7 @@ Spectator.describe "the quiver remembering its ammunition" do
 
     it "does not skip a curse nobody knows about" do
       game = shot_out [
-        Item.new(Kind::Arrow, enchantment: 2, count: 9, blessing: Blessing::Cursed),
+        Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(10000), count: 9, blessing: Blessing::Cursed),
       ]
 
       expect(game.player.equipment[Roguelike::Slot::Quiver]).to eq 'c'
@@ -167,21 +167,21 @@ Spectator.describe "the quiver remembering its ammunition" do
 
       expect(game.player.quivered).to be_nil
       expect(game.player.quiver_memory.try &.kind).to eq Kind::Arrow
-      expect(game.player.quiver_memory.try &.enchantment).to eq 3
+      expect(game.player.quiver_memory.try &.quality).to eq Roguelike::Ratio.new(10000)
       expect(game.log.lines.none? &.starts_with?("You ready")).to be_true
     end
 
     it "refills after the last throw from the quiver" do
-      game = armed [Item.new(Kind::Stone), Item.new(Kind::Stone, enchantment: 1, count: 5)]
+      game = armed [Item.new(Kind::Stone), Item.new(Kind::Stone, quality: Roguelike::Ratio.new(5000), count: 5)]
       game.wield 'a'
       game.throw 'a', EAST
 
       expect(game.player.quivered.try &.count).to eq 5
-      expect(game.log.lines.last).to eq "You ready 5 +1 stones (b)."
+      expect(game.log.lines.last).to eq "You ready 5 fine stones (b)."
     end
 
     it "refills nothing when a stack outside the quiver runs out" do
-      game = armed [Item.new(Kind::Stone), Item.new(Kind::Stone, enchantment: 1, count: 5)]
+      game = armed [Item.new(Kind::Stone), Item.new(Kind::Stone, quality: Roguelike::Ratio.new(5000), count: 5)]
       game.throw 'a', EAST
 
       expect(game.player.quivered).to be_nil
@@ -229,7 +229,7 @@ Spectator.describe "the quiver remembering its ammunition" do
     end
 
     it "leaves the same kind with a different enchantment" do
-      game = emptied [Item.new(Kind::Arrow, count: 4, enchantment: 1)]
+      game = emptied [Item.new(Kind::Arrow, count: 4, quality: Roguelike::Ratio.new(5000))]
 
       game.step Roguelike::Direction::South
 
@@ -248,10 +248,10 @@ Spectator.describe "the quiver remembering its ammunition" do
     end
 
     it "takes a damaged one of what the quiver holds under its own letter" do
-      game = armed [Item.new(Kind::Bow), Item.new(Kind::Arrow, enchantment: 2, count: 3)]
+      game = armed [Item.new(Kind::Bow), Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(10000), count: 3)]
       game.wield 'a'
       game.wield 'b'
-      game.floor.drop 1, 2, Item.new(Kind::Arrow, enchantment: 2, condition: Condition::Damaged)
+      game.floor.drop 1, 2, Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(10000), condition: Condition::Damaged)
 
       game.step Roguelike::Direction::South
 
@@ -259,7 +259,7 @@ Spectator.describe "the quiver remembering its ammunition" do
       expect(game.player.quivered.try &.count).to eq 3
       expect(game.player.quivered.try &.condition).to eq Condition::Plain
       expect(game.player.inventory['c'].try &.condition).to eq Condition::Damaged
-      expect(game.log.lines.last).to eq "You pick up a damaged +2 arrow."
+      expect(game.log.lines.last).to eq "You pick up a damaged superb arrow."
     end
   end
 
@@ -348,7 +348,7 @@ Spectator.describe "the quiver remembering its ammunition" do
       memory = Remembered.of Item.new(Kind::Arrow, count: 7)
 
       expect(memory.matches? Item.new(Kind::Arrow, count: 2)).to be_true
-      expect(memory.matches? Item.new(Kind::Arrow, enchantment: 1)).to be_false
+      expect(memory.matches? Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(5000))).to be_false
       expect(memory.matches? Item.new(Kind::Stone)).to be_false
     end
   end

@@ -6,13 +6,13 @@
 ╭───────────────────────╮ │ ⟪ a    a dagger        ⟫ │
 │ a dagger              │ │   b    9 arrows          │
 │ unknown               │ │   %      food bag 0/40   │
-│ damage 1d4            │ ╰──────────────────────────╯
+│ to hit +1.5           │ ╰──────────────────────────╯
+│ damage 1.0–4.0        │
 │ swing quick (75)      │
 │ thrown 10 squares     │
-│ 1.52 dps against AC … │
+│ 1.59 dps against AC … │
 │ weight 10             │
 ╰───────────────────────╯
-   staircase up         │
  ▼ Seen                 │
    nothing              │
  ▼ Look                 │

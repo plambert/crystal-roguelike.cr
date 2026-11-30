@@ -352,7 +352,7 @@ module Roguelike
     # Every field that depends on distance reads `#regard`. Short of
     # `Regard::Everything` the character has made out the class of the thing
     # and no more, so the kind of a disguised item, its appearance, its
-    # blessing, its condition and its enchantment are all absent.
+    # blessing, its condition and its stats are all absent.
     class Seen
       include JSON::Serializable
 
@@ -394,7 +394,9 @@ module Roguelike
       # How well it was made. `nil` short of a kind the character knows.
       getter condition : Condition?
 
-      # What it adds to a roll. `nil` short of a kind the character knows.
+      # Always zero on anything sized, and `nil` on anything else or short
+      # of a kind the character knows. Items no longer carry a `+N`. The
+      # field stays until the bot reads the new item fields.
       getter enchantment : Int32?
 
       # What it does to whatever it hits. `nil` short of a kind the character
@@ -405,21 +407,20 @@ module Roguelike
       # `Ui::Detail` draws the line in the same place and writes the same
       # dice beside the name.
       #
-      # The enchantment and the condition are in the bonus. A blessing is
-      # not. See `Item#damage`.
+      # These are the kind's dice. Level, quality and condition are not in
+      # them. See `Item#damage`.
       getter damage : Dice?
 
-      # The mean of `#damage`. `nil` wherever that is `nil`.
+      # The mean of what one blow does. `nil` wherever `#damage` is `nil`.
       #
-      # This is what one blow does. The mean follows from the dice, and how
-      # it follows is a rule of the game rather than of JSON, so it is
-      # written here rather than left to every client to work out.
+      # It is the mean of `Item#span`, so level, quality and condition are
+      # in it.
       getter damage_average : Float64?
 
       # What it does in one turn of the world. `nil` wherever `#damage` is.
       #
       # `#damage_average` over how many turns a swing takes, which is
-      # `Item#damage_per_turn`. A dagger swings in less than a turn, so its
+      # `Item#per_turn`. A dagger swings in less than a turn, so its
       # rate is above its mean. A long sword swings in more, so its rate is
       # below.
       #
@@ -432,8 +433,8 @@ module Roguelike
       # a kind the character knows, and `nil` for anything that is not
       # armor.
       #
-      # The enchantment and the condition are in it and it is never below
-      # zero. `Ui::Detail` writes the same number. See `Item#armor`.
+      # `Item#ac`, rounded. Level, quality and condition are in it and it is
+      # never below zero.
       getter armor : Int32?
 
       # How many uses a wand has left. `nil` for anything else.
@@ -484,6 +485,7 @@ module Roguelike
         kind = item.kind
         known = lore.known? kind
         hits = known ? Seen.hitting(item) : nil
+        average, per_turn = hits ? Seen.rates(item) : {nil, nil}
 
         new id: item.id,
           name: lore.name(item),
@@ -496,10 +498,10 @@ module Roguelike
           appearance: known ? nil : lore.appearance(kind),
           blessing: item.blessing_known? ? item.blessing : nil,
           condition: known ? item.condition : nil,
-          enchantment: known ? item.enchantment : nil,
+          enchantment: known && kind.sized? ? 0 : nil,
           damage: hits,
-          damage_average: hits.try &.average,
-          damage_per_turn: hits ? item.damage_per_turn : nil,
+          damage_average: average,
+          damage_per_turn: per_turn,
           armor: known ? Seen.guarding(item) : nil,
           charges: item.charges,
           letter: letter,
@@ -555,7 +557,14 @@ module Roguelike
       def self.guarding(item : Item) : Int32?
         return unless item.kind.item_class.armor?
 
-        item.armor Player::SIZE
+        item.ac(Player::SIZE).rounded
+      end
+
+      # The mean of one blow of *item* and what it does in a turn, as
+      # decimals.
+      def self.rates(item : Item) : {Float64, Float64}
+        mean = item.span.try(&.mean) || Fixed::ZERO
+        {mean.value / Fixed::SCALE, item.per_turn.value / Fixed::SCALE}
       end
     end
 

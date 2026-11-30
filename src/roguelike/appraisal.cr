@@ -4,7 +4,7 @@ module Roguelike
   # Whether one item is better than another, as far as the character can
   # tell.
   #
-  # Everything here reads what the character knows. The enchantment and the
+  # Everything here reads what the character knows. The level, quality and
   # condition of a thing are known when its kind is, and a blessing is known
   # only when the item says so. An answer the character could not reach is
   # `nil`.
@@ -31,17 +31,18 @@ module Roguelike
     end
 
     # What bare hands do in one turn.
-    def self.bare_hands : Float64
-      Player::UNARMED.average / (Costs.swing(nil) / Costs::TURN)
+    def self.bare_hands : Fixed
+      mean = Combat::Bridge.mean(Player::UNARMED).value.to_i64
+      Fixed.new FixedPoint.divide(mean * Costs::TURN, Costs.swing(nil).to_i64).to_i32
     end
 
     # Whether the weapon *item* does more in a turn than what is swung now.
     private def self.sharper?(item : Item, player : Player, lore : Lore) : Bool?
       held = player.wielded
-      return item.damage_per_turn > bare_hands unless held && Player.swung?(held)
+      return item.per_turn > bare_hands unless held && Player.swung?(held)
       return unless lore.known? held.kind
 
-      item.damage_per_turn > held.damage_per_turn
+      item.per_turn > held.per_turn
     end
 
     # Whether the armor *item* takes more off an attack than what is worn in
@@ -52,10 +53,10 @@ module Roguelike
       return false unless item.fits? Player::SIZE
 
       worn = player.in_slot slot
-      return item.armor(Player::SIZE) > 0 unless worn
+      return item.ac(Player::SIZE) > Fixed::ZERO unless worn
       return unless lore.known? worn.kind
 
-      item.armor(Player::SIZE) > worn.armor(Player::SIZE)
+      item.ac(Player::SIZE) > worn.ac(Player::SIZE)
     end
   end
 end

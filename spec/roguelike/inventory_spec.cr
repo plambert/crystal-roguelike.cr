@@ -27,7 +27,7 @@ Spectator.describe Roguelike::Inventory do
 
     it "gives a different stack its own letter" do
       bag.add Item.new(Kind::Arrow, count: 5)
-      bag.add Item.new(Kind::Arrow, 1, count: 5)
+      bag.add Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(5000), count: 5)
 
       expect(bag.size).to eq 2
     end
@@ -44,7 +44,7 @@ Spectator.describe Roguelike::Inventory do
       (Roguelike::Inventory::LETTERS.size - 1).times { bag.add Item.new(Kind::LongSword) }
 
       expect(bag.room_for?(Item.new(Kind::Arrow, count: 7))).to be_true
-      expect(bag.room_for?(Item.new(Kind::Arrow, 1, count: 7))).to be_false
+      expect(bag.room_for?(Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(5000), count: 7))).to be_false
       expect(bag.room_for?(Item.new(Kind::Dagger))).to be_false
     end
   end
@@ -148,7 +148,7 @@ Spectator.describe Roguelike::Inventory do
   describe "serialization" do
     it "round-trips through JSON" do
       bag.add Item.new(Kind::Arrow, count: 7)
-      bag.add Item.new(Kind::LongSword, 1)
+      bag.add Item.new(Kind::LongSword, quality: Roguelike::Ratio.new(5000))
 
       again = described_class.from_json bag.to_json
 

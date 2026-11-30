@@ -248,15 +248,15 @@ Spectator.describe "how well something is made out" do
     let(lore) { Lore.roll Roguelike::Rng.new Playing::SEED }
 
     let(spear) do
-      Item.new Kind::Spear, enchantment: -2,
+      Item.new Kind::Spear, quality: Roguelike::Ratio.new(-2000),
         blessing: Blessing::Cursed, blessing_known: true
     end
 
     it "writes everything about an item when no regard is given" do
-      expect(lore.name spear).to eq "a cursed -2 spear"
+      expect(lore.name spear).to eq "a cursed spear"
       expect(lore.name spear).to eq lore.name(spear, regard: Regard::Everything)
 
-      expect(Naming.short lore, spear).to eq "-2 spear"
+      expect(Naming.short lore, spear).to eq "spear"
       expect(Naming.short lore, spear).to eq Naming.short(lore, spear, Regard::Everything)
     end
 
@@ -293,9 +293,9 @@ Spectator.describe "how well something is made out" do
 
     it "names an item held in the pack the way it always has" do
       game = Playing.field 20, 10
-      item = Item.new Kind::Spear, enchantment: 1
+      item = Item.new Kind::Spear, quality: Roguelike::Ratio.new(1000)
 
-      expect(game.name item).to eq "a +1 spear"
+      expect(game.name item).to eq "a spear"
       expect(game.name item, Regard::Kind).to eq "a spear"
     end
   end

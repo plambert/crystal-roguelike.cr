@@ -565,7 +565,7 @@ Spectator.describe Roguelike::Save do
     it "comes back the way it went in" do
       kept = store
       game = named "Sparky", turn: 2
-      game.player.inventory.add Item.new(Kind::LongSword, enchantment: 1)
+      game.player.inventory.add Item.new(Kind::LongSword, quality: Roguelike::Ratio.new(1000))
       # The sword is put in the pack by hand, which is not how a run gets
       # one. `#enroll` gives it the id a run would have given it. Reading the
       # file back then has nothing left to give out.

@@ -302,9 +302,9 @@ Spectator.describe "the rules of automatic pickup" do
     it "is a weapon that does more in a turn than the one in the hand" do
       player = holding Item.new(ItemKind::Dagger), Slot::Melee
 
-      expect(Appraisal.better? Item.new(ItemKind::Dagger, 2), player, lore).to be_true
+      expect(Appraisal.better? Item.new(ItemKind::Dagger, quality: Roguelike::Ratio.new(10000)), player, lore).to be_true
       expect(Appraisal.better? Item.new(ItemKind::Dagger), player, lore).to be_false
-      expect(Appraisal.better? Item.new(ItemKind::Dagger, -1), player, lore).to be_false
+      expect(Appraisal.better? Item.new(ItemKind::Dagger, quality: Roguelike::Ratio.new(-5000)), player, lore).to be_false
     end
 
     it "is any weapon that beats bare hands when the hand is empty" do
@@ -327,15 +327,15 @@ Spectator.describe "the rules of automatic pickup" do
 
     it "counts what a shield of the wrong size costs" do
       player = holding Item.new(ItemKind::Shield), Slot::Shield
-      fitting = Item.new ItemKind::Shield, 1
-      small = Item.new ItemKind::Shield, 1, size: Size::Small
+      fitting = Item.new ItemKind::Shield, quality: Roguelike::Ratio.new(5000)
+      small = Item.new ItemKind::Shield, quality: Roguelike::Ratio.new(5000), size: Size::Small
 
       expect(Appraisal.better? fitting, player, lore).to be_true
       expect(Appraisal.better? small, player, lore).to be_false
     end
 
     it "is never a thing known to be cursed" do
-      cursed = Item.new ItemKind::LongSword, 3, blessing: Roguelike::Blessing::Cursed, blessing_known: true
+      cursed = Item.new ItemKind::LongSword, quality: Roguelike::Ratio.new(10000), blessing: Roguelike::Blessing::Cursed, blessing_known: true
 
       expect(Appraisal.better? cursed, bare, lore).to be_false
     end

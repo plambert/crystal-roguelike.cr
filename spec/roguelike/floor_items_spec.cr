@@ -54,7 +54,7 @@ Spectator.describe "items on the floor" do
     it "keeps a different stack apart" do
       game = bare
       game.floor.drop 2, 2, Item.new(Kind::Arrow, count: 5)
-      game.floor.drop 2, 2, Item.new(Kind::Arrow, 1, count: 5)
+      game.floor.drop 2, 2, Item.new(Kind::Arrow, quality: Roguelike::Ratio.new(5000), count: 5)
 
       expect(game.here.size).to eq 2
     end
@@ -323,7 +323,7 @@ Spectator.describe "items on the floor" do
     # under a letter the character never asked for.
     it "leaves ammunition that looks different" do
       game = shooting Item.new(Kind::Arrow, count: 5),
-        [Item.new(Kind::Arrow, count: 2, enchantment: 1)]
+        [Item.new(Kind::Arrow, count: 2, quality: Roguelike::Ratio.new(5000))]
 
       game.step Direction::East
 
@@ -365,9 +365,9 @@ Spectator.describe "items on the floor" do
     end
 
     def arrows(count : Int32, blessing : Blessing? = nil, *,
-               enchantment : Int32 = 0,
+               quality : Int32 = 0,
                condition : Condition = Condition::Plain) : Item
-      Item.new Kind::Arrow, enchantment, condition, count: count,
+      Item.new Kind::Arrow, condition, count: count, quality: Roguelike::Ratio.new(quality),
         blessing: blessing || Blessing::Uncursed, blessing_known: !blessing.nil?
     end
 
@@ -415,8 +415,8 @@ Spectator.describe "items on the floor" do
       expect(game.here.first.cursed?).to be_true
     end
 
-    it "leaves arrows with a different enchantment" do
-      game = carrying [arrows(8, enchantment: 1)], [arrows(3)]
+    it "leaves arrows with a different quality" do
+      game = carrying [arrows(8, quality: 5_000)], [arrows(3)]
 
       game.step Direction::East
 
@@ -612,13 +612,13 @@ Spectator.describe "items on the floor" do
 
     it "keeps what is carried and the gold" do
       game = bare
-      game.player.inventory.add Item.new(Kind::LongSword, 1)
+      game.player.inventory.add Item.new(Kind::LongSword, quality: Roguelike::Ratio.new(5000))
       game.player.take_gold 33
 
       again = Roguelike::Game.from_json game.to_json
 
       expect(again.player.gold).to eq 33
-      expect(again.player.inventory['a'].try &.enchantment).to eq 1
+      expect(again.player.inventory['a'].try &.quality).to eq Roguelike::Ratio.new(5000)
     end
   end
 end

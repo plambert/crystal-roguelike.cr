@@ -44,6 +44,7 @@ module Roguelike
       Bulk::Medium    => {100, 0},
       Bulk::Heavy     => {105, 10},
       Bulk::VeryHeavy => {110, 20},
+      Bulk::Plate     => {115, 40},
     }
 
     # What a shield adds to a melee blow. It does not slow a step.
@@ -52,12 +53,7 @@ module Roguelike
     # What wearing *worn* adds to one melee blow: the body armor's class and
     # a shield.
     def self.blow_drag(worn : Enumerable(Item)) : Int32
-      worn.sum do |item|
-        kind = item.kind
-        next SHIELD_BLOW if kind.slot.try &.shield?
-
-        kind.slot.try(&.body?) ? kind.bulk.blow : 0
-      end
+      worn.sum &.blow_drag
     end
 
     # The class of the body armor in *worn*. `None` when there is none.

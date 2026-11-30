@@ -44,7 +44,7 @@ Spectator.describe "how a run starts and ends" do
       lore: Roguelike::Lore.roll(Roguelike::Rng.new SEED))
 
     player.inventory.add Item.new(Kind::Torch, lit: true)
-    player.inventory.add Item.new(Kind::LongSword, enchantment: 1)
+    player.inventory.add Item.new(Kind::LongSword, quality: Roguelike::Ratio.new(1000))
     player.inventory.add Item.new(Kind::Arrow, count: 12)
     player.inventory.add Item.new(Kind::HealingPotion)
     player.equipment.put Roguelike::Slot::Melee, 'b'

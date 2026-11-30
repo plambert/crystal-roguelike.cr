@@ -21,7 +21,10 @@ module Roguelike
     # Format 2 keeps hit points in hundredths, for the character and for
     # every creature. A format 1 file holds whole hit points, which this
     # build would read as a hundredth of what they were.
-    FORMAT = 2
+    #
+    # Format 3 gives every item a level and a quality in place of its `+N`.
+    # A format 2 file would load every item at level 1 and quality 0.
+    FORMAT = 3
 
     # A file whose format is not `FORMAT`.
     class Refused < Exception

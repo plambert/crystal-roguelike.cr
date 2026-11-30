@@ -93,8 +93,8 @@ module Roguelike::Ui
 
     # What *item* is called, as *lore* knows it, short enough for a column.
     #
-    #     14 +1 arrow
-    #     mwk +1 chain
+    #     14 fine arrow
+    #     mwk chain
     #     swirly potion
     #     ZELGO MER scroll
     #
@@ -106,7 +106,7 @@ module Roguelike::Ui
     #
     # *regard* says how well the character has made the item out. Anything
     # short of `Regard::Everything` writes the kind and no more. A cursed
-    # -2 spear is "spear". The default makes everything out.
+    # damaged spear is "spear". The default makes everything out.
     def self.short(lore : Lore, item : Item,
                    regard : Regard = Regard::Everything) : String
       return item.kind.label if item.kind.proper?
@@ -116,7 +116,7 @@ module Roguelike::Ui
 
       if regard.everything?
         words << CONDITIONS[item.condition]
-        words << Lore.enchantment(item.enchantment) unless item.enchantment.zero?
+        item.quality_word.try { |word| words << word }
         words.concat Lore.food_words(item)
         words << Lore.freshened(noun(lore, item), item)
       else

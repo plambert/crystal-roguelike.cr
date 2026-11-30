@@ -262,7 +262,7 @@ Spectator.describe Roguelike::Ui::NearbyPane do
     it "caps a long Seen list at the budget" do
       run = room
       (NearbyPane::BUDGET + 4).times do |index|
-        run.game.floor.drop 1 + index % 9, 1 + index // 9 % 2, Item.new(Kind::Dagger, enchantment: index)
+        run.game.floor.drop 1 + index % 9, 1 + index // 9 % 2, Item.new(Kind::Dagger, quality: Roguelike::Ratio.new((index) * 1000))
       end
       run.play.refresh
 

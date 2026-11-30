@@ -239,22 +239,22 @@ module Roguelike
       @equipment.readied? letter
     end
 
-    # How much an attack against this character is reduced by.
+    # The AC of every piece worn, rounded, plus the dexterity modifier, and
+    # never below zero.
     #
-    # Higher is better. It is what is worn, plus the dexterity modifier, and
-    # it never goes below zero. Each piece already carries its enchantment,
-    # its condition and the cost of a shield of the wrong size, which
-    # `Item#armor` works in.
+    # The events file and the observation carry this in place of the old
+    # armor class. Combat reads `#defense`.
     def armor_class : Int32
-      total = worn.sum { |_slot, item| item.armor SIZE }
+      total = worn.sum(Fixed::ZERO) { |_slot, item| item.ac SIZE }
 
-      Math.max total + worn_attributes.modifier(Attributes::Which::Dexterity), 0
+      Math.max total.rounded + worn_attributes.modifier(Attributes::Which::Dexterity), 0
     end
 
-    # What the character adds to a swing.
+    # What the character adds to a swing, in d20 points.
     #
-    # The dexterity modifier, plus what the wielded weapon adds. Bare hands
-    # add the modifier and nothing else.
+    # The dexterity modifier, plus the wielded weapon's to-hit rounded. Bare
+    # hands add the modifier and nothing else. The events file and the
+    # observation carry this. Combat reads `#offense`.
     #
     # *held* is the wielded weapon unless another is named.
     def to_hit(held : Item? = wielded) : Int32
@@ -262,65 +262,82 @@ module Roguelike
               fed_melee
       return bonus unless held && Player.swung?(held)
 
-      bonus + held.aim
+      bonus + held.to_hit.rounded
     end
 
-    # Whether what is in the hand is swung for its own dice.
+    # Whether what is in the hand is swung for its own span.
     #
-    # A thing with no dice of its own hits like a fist. A cursed wand puts
+    # A thing with no span of its own hits like a fist. A cursed wand puts
     # itself in the hand, and swinging a wand is swinging a stick.
     def self.swung?(item : Item) : Bool
-      !item.kind.damage.none?
+      !item.kind.facts.span.nil?
     end
 
-    # What the character hits for in melee.
+    # What the character's dice would be in melee, for a blow at a door and
+    # for the events file.
     #
     # The wielded weapon's dice, or `UNARMED` for bare hands, plus the
-    # strength modifier and what a bear's heart adds. The weapon's own dice
-    # already carry its enchantment and its condition.
+    # strength modifier and what a bear's heart adds.
     #
     # *held* is the wielded weapon unless another is named.
     def damage(held : Item? = wielded) : Dice
       dice = held && Player.swung?(held) ? held.damage : UNARMED
 
-      dice.with_bonus worn_attributes.modifier(Attributes::Which::Strength) - @sustenance.damage_penalty +
-                      buff_power(Event::Status::Mighty)
+      dice.with_bonus damage_bonus
     end
 
-    # What the character adds to a shot from *weapon* with *ammunition*.
+    # What the character hits for in melee.
     #
-    # The dexterity modifier, plus what each of the two adds. A masterwork
-    # bow and a bent arrow both count, and so does a blessing on either.
+    # The wielded weapon's span, or `UNARMED` as a span for bare hands, with
+    # the strength modifier and what a bear's heart adds on both ends.
+    #
+    # *held* is the wielded weapon unless another is named.
+    def melee_span(held : Item? = wielded) : Span
+      span = held.try { |item| item.span if Player.swung?(item) }
+      Combat::Bridge.shifted(span || Combat::Bridge.span(UNARMED), damage_bonus)
+    end
+
+    # The strength modifier, less hunger, plus what a bear's heart adds.
+    private def damage_bonus : Int32
+      worn_attributes.modifier(Attributes::Which::Strength) - @sustenance.damage_penalty +
+        buff_power(Event::Status::Mighty)
+    end
+
+    # What the character adds to a shot from *weapon* with *ammunition*, in
+    # d20 points.
+    #
+    # The dexterity modifier, plus each one's to-hit rounded. The events
+    # file carries this.
     def to_shoot(weapon : Item, ammunition : Item) : Int32
-      Combat.aim worn_attributes.modifier(Attributes::Which::Dexterity) - @sustenance.to_hit_penalty +
-                 fed_aim, weapon, ammunition
+      worn_attributes.modifier(Attributes::Which::Dexterity) - @sustenance.to_hit_penalty +
+        fed_aim + (weapon.to_hit + ammunition.to_hit).rounded
     end
 
-    # What a shot of *ammunition* from *weapon* hits for.
-    #
-    # The ammunition's dice, which already carry its own enchantment and its
-    # condition, plus the weapon's enchantment and condition. Strength adds
-    # nothing. The bow throws the arrow, not the arm.
-    def shot_damage(weapon : Item, ammunition : Item) : Dice
+    # What a shot of *ammunition* from *weapon* hits for. See `Combat.shot`.
+    def shot_damage(weapon : Item, ammunition : Item) : Span
       Combat.shot weapon, ammunition
     end
 
-    # What the character adds to a throw of *item*.
+    # What the character adds to a throw of *item*, in d20 points.
     def to_throw(item : Item) : Int32
       worn_attributes.modifier(Attributes::Which::Dexterity) - @sustenance.to_hit_penalty + fed_aim +
-        item.aim
+        item.to_hit.rounded
     end
 
     # What *item* hits for when it is thrown.
     #
-    # Its dice, plus the strength modifier. An arm sends this one.
-    def throw_damage(item : Item) : Dice
-      item.damage.with_bonus worn_attributes.modifier(Attributes::Which::Strength) - @sustenance.damage_penalty
+    # Its span, with the strength modifier on both ends. An arm sends this
+    # one. A thing with no span hits for its dice, which is
+    # `Combat::LEAST` for anything not made to hit.
+    def throw_damage(item : Item) : Span
+      span = item.span || Combat::Bridge.span(item.damage)
+      Combat::Bridge.shifted span, worn_attributes.modifier(Attributes::Which::Strength) -
+                                   @sustenance.damage_penalty
     end
 
     # What the character adds to a bolt from a wand.
     #
-    # The dexterity modifier and nothing else. A wand carries no `+N`, and
+    # The dexterity modifier and nothing else. A wand carries no to-hit, and
     # strength does not aim one.
     def to_zap : Int32
       worn_attributes.modifier(Attributes::Which::Dexterity) - @sustenance.to_hit_penalty
@@ -346,50 +363,57 @@ module Roguelike
     # A melee blow with *held*. *flanking* says an ally stands across the
     # target.
     #
-    # The damage is `#damage` as a span. A weapon's to-hit is its aim. Bare
-    # hands, or a thing with no dice of its own, add no to-hit and no lines.
+    # The damage is `#melee_span`. A weapon adds its to-hit and its lines.
+    # Bare hands, or a thing with no span of its own, add neither.
     def offense(held : Item? = wielded, flanking : Bool = false) : Offense
       weapon = held if held && Player.swung?(held)
       found = increased fed_melee
       found += Combat::FLANKING if flanking
 
-      attack weapon, Combat::Bridge.to_hit(weapon), found,
-        Combat::Bridge.span(damage(held)), Reach::Melee
+      attack [weapon].compact, found, melee_span(held), Reach::Melee
     end
 
     # A shot from *weapon* with *ammunition*.
     def shot(weapon : Item, ammunition : Item) : Offense
-      flat = Combat::Bridge.to_hit(weapon) + Combat::Bridge.to_hit(ammunition)
-      attack weapon, flat, increased(fed_aim),
-        Combat::Bridge.span(shot_damage(weapon, ammunition)), Reach::Missile
+      attack [weapon, ammunition], increased(fed_aim),
+        shot_damage(weapon, ammunition), Reach::Missile
     end
 
     # A throw of *item*.
     def throw(item : Item) : Offense
-      attack item, Combat::Bridge.to_hit(item), increased(fed_aim),
-        Combat::Bridge.span(throw_damage(item)), Reach::Missile
+      attack [item], increased(fed_aim), throw_damage(item), Reach::Missile
     end
 
     # A bolt from a wand that hits for *power*. *aim* is what a weakness
     # adds, in d20 points.
     def zap(power : Dice, aim : Int32 = 0) : Offense
-      attack nil, Fixed::ZERO, increased(aim), Combat::Bridge.span(power), Reach::Bolt
+      attack [] of Item, increased(aim), Combat::Bridge.span(power), Reach::Bolt
     end
 
-    # An attack with *item*'s lines on top of the character's own.
-    private def attack(item : Item?, flat : Fixed, increased : Ratio, damage : Span,
+    # An attack with the to-hit and lines of each of *items* on top of the
+    # character's own.
+    #
+    # Every item adds its to-hit and its lucky line. Only the first, the
+    # weapon, adds crit, multiplier and penetration.
+    private def attack(items : Array(Item), increased : Ratio, damage : Span,
                        reach : Reach) : Offense
       crits = [Combat::CHARACTER_CRIT]
       multiplier = Combat::CRIT_MULTIPLIER
       penetrations = [] of Chance
-      if item
+      lucky = [Combat::LUCKY]
+      flat = base_accuracy
+      items.each do |item|
+        flat += item.to_hit
+        lucky << item.lucky
+      end
+      items.first?.try do |item|
         crits << item.kind.crit
         multiplier += item.kind.crit_multiplier
         penetrations << item.kind.penetration
       end
 
-      Combat.offense base_accuracy + flat, increased, damage, crits: crits,
-        multiplier: multiplier, penetrations: penetrations, reach: reach
+      Combat.offense flat, increased, damage, crits: crits, multiplier: multiplier,
+        lucky: lucky, penetrations: penetrations, reach: reach
     end
 
     # What the character brings against an attack.

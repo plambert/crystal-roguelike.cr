@@ -126,12 +126,12 @@ module Roguelike
       include JSON::Serializable
 
       getter kind : ItemKind
-      getter enchantment : Int32
+      getter quality : Ratio
       getter condition : Condition
       getter blessing : Blessing
       getter? blessing_known : Bool
 
-      def initialize(@kind : ItemKind, @enchantment : Int32 = 0,
+      def initialize(@kind : ItemKind, @quality : Ratio = Ratio::ZERO,
                      @condition : Condition = Condition::Plain,
                      @blessing : Blessing = Blessing::Uncursed,
                      @blessing_known : Bool = false)
@@ -139,7 +139,7 @@ module Roguelike
 
       # What *item* looks like.
       def self.of(item : Item) : Remembered
-        new item.kind, item.enchantment, item.condition, item.blessing,
+        new item.kind, item.quality, item.condition, item.blessing,
           item.blessing_known?
       end
 
@@ -151,8 +151,8 @@ module Roguelike
 
       # One of what is remembered.
       def sample : Item
-        Item.new @kind, @enchantment, @condition,
-          blessing: @blessing, blessing_known: @blessing_known
+        Item.new @kind, @condition, blessing: @blessing,
+          blessing_known: @blessing_known, quality: @quality
       end
     end
 

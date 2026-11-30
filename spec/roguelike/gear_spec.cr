@@ -67,7 +67,7 @@ Spectator.describe "what a monster wields and wears" do
       goblin = Monster.new Kind::GoblinScout, 3, 1, "band-one"
       goblin.ready Item.new(ItemKind::ShortSword)
 
-      expect(goblin.offense.damage).to eq Combat::Bridge.span(Dice.new(1, 6).with_bonus(strength goblin))
+      expect(goblin.offense.damage).to eq Combat::Bridge.shifted(Roguelike::Span.whole(2, 5), strength goblin)
       expect(goblin.swing).to eq ItemKind::ShortSword.swing
     end
 
@@ -78,13 +78,13 @@ Spectator.describe "what a monster wields and wears" do
       expect(goblin.swing).to eq Kind::GoblinScout.swing
     end
 
-    it "adds the weapon's enchantment to the swing landing" do
+    it "adds the weapon's to-hit to the swing landing" do
       goblin = Monster.new Kind::GoblinWarrior, 3, 1, "band-one"
       bare = goblin.offense.accuracy
-      goblin.ready Item.new(ItemKind::ShortSword, 2)
+      goblin.ready Item.new(ItemKind::ShortSword, quality: Roguelike::Ratio.new(10000))
       increased = Combat.dexterity_accuracy goblin.attributes.dexterity
 
-      expect(goblin.offense.accuracy).to eq Combat.accuracy(Kind::GoblinWarrior.accuracy + Fixed.whole(2), increased)
+      expect(goblin.offense.accuracy).to eq Combat.accuracy(Kind::GoblinWarrior.accuracy + Fixed.new(120), increased)
       expect(goblin.offense.accuracy).to be > bare
     end
 
@@ -107,7 +107,7 @@ Spectator.describe "what a monster wields and wears" do
       game.wait
 
       expect(goblin.wielded.try &.kind).to eq ItemKind::ShortSword
-      expect(goblin.offense.damage).to eq Combat::Bridge.span(Dice.new(1, 6).with_bonus(strength goblin))
+      expect(goblin.offense.damage).to eq Combat::Bridge.shifted(Roguelike::Span.whole(2, 5), strength goblin)
       expect(goblin.swing).to eq 100
     end
   end
@@ -116,9 +116,9 @@ Spectator.describe "what a monster wields and wears" do
     it "raises its AC by the armor's rating" do
       orc = Monster.new Kind::Orc, 3, 1, "band-one"
       bare = orc.defense.ac
-      orc.ready Item.new(ItemKind::ChainMail, 5)
+      orc.ready Item.new(ItemKind::ChainMail, quality: Roguelike::Ratio.new(10000))
 
-      expect(orc.defense.ac).to eq bare + Fixed.whole(9)
+      expect(orc.defense.ac).to eq bare + Fixed.new(540)
     end
 
     it "does not go on when it is cut for another size" do
@@ -210,8 +210,8 @@ Spectator.describe "what a monster wields and wears" do
       game, letter = holding Size::Small
       item = game.player.inventory[letter] || raise "no shield"
 
-      expect(Roguelike::Ui::Detail.about game, item).to contain "armor 2 - 1 (wrong size)"
-      expect(Roguelike::Ui::Detail.about game, Item.new(ItemKind::Shield)).to contain "armor 2"
+      expect(Roguelike::Ui::Detail.about game, item).to contain "AC 2.0 - 1.0 (wrong size), parry 12.0%, deflect 10.0%"
+      expect(Roguelike::Ui::Detail.about game, Item.new(ItemKind::Shield)).to contain "AC 2.0, parry 12.0%, deflect 10.0%"
     end
 
     it "goes on a goblin at a point less armor" do
@@ -248,14 +248,14 @@ Spectator.describe "what a monster wields and wears" do
       expect(game.floor.items(9, 1).map &.kind).to eq [ItemKind::Dagger]
     end
 
-    it "counts an enchantment toward better" do
+    it "counts quality toward better" do
       goblin = Monster.new Kind::GoblinWarrior, 9, 1, "band-one"
       goblin.ready Item.new(ItemKind::ShortSword)
-      game = caged goblin, [Item.new(ItemKind::ShortSword, 1)]
+      game = caged goblin, [Item.new(ItemKind::ShortSword, quality: Roguelike::Ratio.new(5000))]
 
       game.wait
 
-      expect(goblin.wielded.try &.enchantment).to eq 1
+      expect(goblin.wielded.try &.quality).to eq Roguelike::Ratio.new(5000)
     end
 
     it "puts on armor that fits it" do
@@ -394,14 +394,14 @@ Spectator.describe "what a monster wields and wears" do
       end
     end
 
-    it "keeps to the gates and the ceilings on floor 1" do
+    it "keeps to the gates and to level 3 or less on floor 1" do
       1.upto(300) do |index|
         creature = Monster.new Kind::GoblinScout, 3, 1, "band-one"
         creature.outfit Loot.for(Kind::GoblinScout, Rng.new(GEAR_SEED).derive("scout", index), 1)
 
         creature.belongings.each do |item|
           expect(Loot.allowed? item.kind, 1).to be_true
-          expect(item.enchantment).to be <= Loot.ceiling(1)
+          expect(item.level).to be <= 3
         end
       end
     end
@@ -455,7 +455,7 @@ Spectator.describe "what a monster wields and wears" do
   describe "a save" do
     it "carries what it has readied through" do
       goblin = Monster.new Kind::GoblinWarrior, 9, 1, "band-one"
-      goblin.outfit [Item.new(ItemKind::ShortSword, 1), Item.new(ItemKind::LeatherArmor, size: Size::Small),
+      goblin.outfit [Item.new(ItemKind::ShortSword, quality: Roguelike::Ratio.new(5000)), Item.new(ItemKind::LeatherArmor, size: Size::Small),
                      Item.new(ItemKind::Torch, lit: true)]
       game = caged goblin
 
@@ -463,7 +463,7 @@ Spectator.describe "what a monster wields and wears" do
       held = again.floor.monster 9, 1
 
       expect(held).to eq goblin
-      expect(held.try &.wielded.try &.enchantment).to eq 1
+      expect(held.try &.wielded.try &.quality).to eq Roguelike::Ratio.new(5000)
       expect(held.try &.in_slot(Slot::Body).try &.size).to eq Size::Small
       expect(held.try &.carrying.map &.kind).to eq [ItemKind::Torch]
     end
