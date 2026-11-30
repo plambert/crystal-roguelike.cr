@@ -18,6 +18,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   and a last row says what happens to everything else. `+` adds a rule, `-` removes one, `[` and
   `]` move one up and down, and Enter edits one. The rules you start with pick up what the game
   always picked up, and Reset puts them back.
+* A rule that asks whether a weapon or a piece of armor is better than yours counts one you have
+  not identified as better, since it is worth a look.
 * Gold is a rule like any other, so a list without it leaves gold on the floor, and `X` then
   does not walk to gold.
 * During play the rules change your character and are kept in the save and the replay. From the
