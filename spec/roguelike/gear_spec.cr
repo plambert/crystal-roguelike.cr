@@ -2,8 +2,10 @@ require "../spec_helper"
 
 Spectator.describe "what a monster wields and wears" do
   alias Awareness = Roguelike::Awareness
+  alias Combat = Roguelike::Combat
   alias Costs = Roguelike::Costs
   alias Dice = Roguelike::Dice
+  alias Fixed = Roguelike::Fixed
   alias Floor = Roguelike::Floor
   alias Game = Roguelike::Game
   alias Item = Roguelike::Item
@@ -65,23 +67,25 @@ Spectator.describe "what a monster wields and wears" do
       goblin = Monster.new Kind::GoblinScout, 3, 1, "band-one"
       goblin.ready Item.new(ItemKind::ShortSword)
 
-      expect(goblin.damage).to eq Dice.new(1, 6).with_bonus(strength goblin)
+      expect(goblin.offense.damage).to eq Combat::Bridge.span(Dice.new(1, 6).with_bonus(strength goblin))
       expect(goblin.swing).to eq ItemKind::ShortSword.swing
     end
 
     it "hits with its own dice when its hand is empty" do
       goblin = Monster.new Kind::GoblinScout, 3, 1, "band-one"
 
-      expect(goblin.damage).to eq Kind::GoblinScout.damage.with_bonus(strength goblin)
+      expect(goblin.offense.damage).to eq Kind::GoblinScout.attack
       expect(goblin.swing).to eq Kind::GoblinScout.swing
     end
 
     it "adds the weapon's enchantment to the swing landing" do
       goblin = Monster.new Kind::GoblinWarrior, 3, 1, "band-one"
-      bare = goblin.to_hit
+      bare = goblin.offense.accuracy
       goblin.ready Item.new(ItemKind::ShortSword, 2)
+      increased = Combat.dexterity_accuracy goblin.attributes.dexterity
 
-      expect(goblin.to_hit).to eq bare + 2
+      expect(goblin.offense.accuracy).to eq Combat.accuracy(Kind::GoblinWarrior.accuracy + Fixed.whole(2), increased)
+      expect(goblin.offense.accuracy).to be > bare
     end
 
     it "pays the weapon's cost for a blow at the character" do
@@ -103,18 +107,18 @@ Spectator.describe "what a monster wields and wears" do
       game.wait
 
       expect(goblin.wielded.try &.kind).to eq ItemKind::ShortSword
-      expect(goblin.damage).to eq Dice.new(1, 6).with_bonus(strength goblin)
+      expect(goblin.offense.damage).to eq Combat::Bridge.span(Dice.new(1, 6).with_bonus(strength goblin))
       expect(goblin.swing).to eq 100
     end
   end
 
   describe "armor it wears" do
-    it "raises its armor class by the armor's bonus" do
+    it "raises its AC by the armor's rating" do
       orc = Monster.new Kind::Orc, 3, 1, "band-one"
-      bare = orc.armor_class
+      bare = orc.defense.ac
       orc.ready Item.new(ItemKind::ChainMail, 5)
 
-      expect(orc.armor_class).to eq bare + 9
+      expect(orc.defense.ac).to eq bare + Fixed.whole(9)
     end
 
     it "does not go on when it is cut for another size" do
@@ -217,7 +221,7 @@ Spectator.describe "what a monster wields and wears" do
       goblin.outfit [Item.new(ItemKind::Shield)]
 
       expect(goblin.in_slot Slot::Shield).not_to be_nil
-      expect(goblin.armor_class).to eq fitted.armor_class - 1
+      expect(goblin.defense.ac).to eq fitted.defense.ac - Fixed.whole(1)
     end
   end
 
@@ -477,7 +481,7 @@ Spectator.describe "what a monster wields and wears" do
       expect(creature.gear.empty?).to be_true
       expect(creature.carrying.map &.kind).to eq [ItemKind::ShortSword]
       expect(creature.carrying.first.size).to eq Size::Medium
-      expect(creature.damage).to eq Kind::GoblinWarrior.damage.with_bonus(strength creature)
+      expect(creature.offense.damage).to eq Kind::GoblinWarrior.attack
     end
 
     it "writes nothing new for a creature with nothing readied" do

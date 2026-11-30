@@ -93,10 +93,27 @@ Spectator.describe Roguelike::Kind do
     end
 
     it "gives a red slime more damage than a white one, and a green one the most" do
-      expect(Kind::RedSlime.damage.average).to be > Kind::WhiteSlime.damage.average
+      expect(Kind::RedSlime.attack.mean).to be > Kind::WhiteSlime.attack.mean
       Species::Slime.kinds.each do |slime|
-        expect(Kind::GreenSlime.damage.average).to be >= slime.damage.average
+        expect(Kind::GreenSlime.attack.mean).to be >= slime.attack.mean
       end
+    end
+
+    it "gives every kind an accuracy the hit curve reads and an attack that hurts" do
+      Kind.values.each do |kind|
+        expect(kind.accuracy).to be >= Roguelike::Combat::LEAST_ACCURACY
+        expect(kind.ac.value).to be >= 0
+        expect(kind.attack.mean.value).to be > 0
+      end
+    end
+
+    it "gives the kinds the plan names their dodge, parry and DR" do
+      expect(Kind::Rat.facts.dodge.value).to eq 1_000
+      expect(Kind::GoblinSkirmisher.facts.dodge.value).to eq 1_500
+      expect(Kind::Imp.facts.dodge.value).to eq 3_000
+      expect(Kind::Skeleton.facts.parry.value).to eq 800
+      expect(Kind::Skeleton.dr).to eq Roguelike::Fixed.whole(1)
+      expect(Kind::IronGolem.dr.value).to be > 0
     end
 
     it "sends out alone only the kinds that live alone" do
@@ -113,7 +130,7 @@ Spectator.describe Roguelike::Kind do
         end
       end
 
-      expect(scout.armor_class).to be < fighter.armor_class
+      expect(scout.defense.ac).to be < fighter.defense.ac
     end
 
     it "lets only the shaman mend and cast" do

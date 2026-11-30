@@ -2444,37 +2444,115 @@ module Roguelike
     # awarded.
     def attack(creature : Monster) : Strike
       fought_with creature
-      flanking = Combat.flanking(@player.at, creature.at) do |spot|
+      flanking = Combat.flanks?(@player.at, creature.at) do |spot|
         against? spot, creature
       end
-      dice = @player.damage
-      blow = Combat.stand_in exchange, @player.to_hit + flanking,
-        creature.armor_class, dice
+      roll = @player.damage.to_s
+      blow = Combat.resolve exchange, @player.offense(flanking: flanking), creature.defense,
+        attacker_dr: @player.defense.dr, adjacent: adjacent?(@player.at, creature.at)
 
       weapon = swung_with
       held = @player.wielded
-      behind = flanking > 0 ? " from behind" : ""
+      behind = flanking ? " from behind" : ""
       if blow.landed?
         creature.hurt blow.damage
         say told(blow, "You hit the #{creature.label}#{behind}",
           "You graze the #{creature.label}#{behind}"),
           with_facts(Event::Attack.new(true, target: creature.id,
-            damage: blow.damage.rounded, with: weapon, flanking: flanking > 0),
-            fight_facts(nil, creature, held, dice: dice, blow: blow))
+            damage: blow.damage.rounded, with: weapon, flanking: flanking),
+            fight_facts(nil, creature, held, roll: roll, blow: blow))
         kill creature, held unless creature.alive?
       else
-        say "You miss the #{creature.label}.",
+        line = "You miss the #{creature.label}."
+        line = "The #{creature.label} parries your blow." if blow.outcome.parried?
+        say line,
           with_facts(Event::Attack.new(false, target: creature.id,
-            with: weapon, flanking: flanking > 0),
-            fight_facts(nil, creature, held, dice: dice, blow: blow))
+            with: weapon, flanking: flanking, parried: blow.outcome.parried?),
+            fight_facts(nil, creature, held, roll: roll, blow: blow))
+        riposte_on_player creature, blow
       end
 
       jar
 
       wake creature if creature.alive?
       make_noise Noise::Sound.new(@player.at, :blow, character: @player.at)
-      spend @player.swing
+      spend @player.swing + blow.stun
       blow
+    end
+
+    # Whether *one* and *other* stand on squares that touch.
+    private def adjacent?(one : {Int32, Int32}, other : {Int32, Int32}) : Bool
+      Math.max((one[0] - other[0]).abs, (one[1] - other[1]).abs) <= 1
+    end
+
+    # Lets *defender*'s parry effects act on the character, whose blow
+    # *blow* it parried, and says what they did.
+    #
+    # Damage comes off here. The stun is in `Strike#stun`, which the caller
+    # adds to the cost of the blow.
+    private def riposte_on_player(defender : Monster, blow : Strike) : Nil
+      blow.ripostes.each do |riposte|
+        line = riposte_line riposte, "The #{defender.label}'s", "you", "you"
+        next unless line
+
+        @player.hurt riposte.damage
+        say line, riposte_event(riposte, by: defender.id)
+        unless @player.alive?
+          character_died defender
+          return
+        end
+      end
+    end
+
+    # Lets the character's parry effects act on *attacker*, whose blow *blow*
+    # they parried, and says what they did. Answers whether *attacker* is
+    # still alive.
+    private def riposte_on_creature(attacker : Monster, blow : Strike) : Bool
+      blow.ripostes.each do |riposte|
+        line = riposte_line riposte, "Your", "the #{attacker.label}", "it"
+        next unless line
+
+        attacker.hurt riposte.damage
+        say line, riposte_event(riposte, target: attacker.id)
+        unless attacker.alive?
+          kill attacker
+          return false
+        end
+      end
+
+      true
+    end
+
+    # What *riposte* did, as a line of the log. *whose* names the parrying
+    # side, *whom* the attacker, and *again* the attacker a second time.
+    # `nil` when it did nothing, which is a damage effect on an attacker out
+    # of reach.
+    private def riposte_line(riposte : Riposte, whose : String, whom : String,
+                             again : String) : String?
+      stun = riposte.effect.stun > 0
+      hurt = riposte.damage > Fixed::ZERO
+      return unless stun || hurt
+
+      shown = riposte.damage.rounded
+      cut = shown.zero? ? "grazes #{whom}" : "cuts #{whom} for #{shown}"
+      does = if hurt && stun
+               "#{cut} and staggers #{again}"
+             elsif hurt
+               cut
+             else
+               "staggers #{whom}"
+             end
+
+      "#{whose} #{riposte.effect.source} #{does}."
+    end
+
+    # The event for *riposte*. *by* is the creature that parried and
+    # *target* the one it struck, each `nil` for the character.
+    private def riposte_event(riposte : Riposte, by : Int32? = nil,
+                              target : Int32? = nil) : Event::Riposte
+      Event::Riposte.new riposte.effect.source, by: by, target: target,
+        damage: riposte.damage > Fixed::ZERO ? riposte.damage.rounded : nil,
+        stun: riposte.effect.stun > 0
     end
 
     # Takes *creature* off the floor and awards its experience.
@@ -2538,11 +2616,11 @@ module Roguelike
     #
     # *attacker* and *target* are `nil` for the character. *weapon* is what
     # struck and *launcher* is what sent it. The character's own things say
-    # what the character knows of them. *dice* and *blow* are set for a blow
-    # and give the roll and what the target has left.
+    # what the character knows of them. *roll* and *blow* are set for a
+    # blow and give what it hits for and what the target has left.
     private def fight_facts(attacker : Monster?, target : Monster?,
                             weapon : Item?, launcher : Item? = nil,
-                            dice : Dice? = nil,
+                            roll : String? = nil,
                             blow : Strike? = nil) : Events::Facts
       lore = attacker ? nil : @lore
       total = blow.try { |found| found.damage.rounded if found.landed? }
@@ -2551,7 +2629,7 @@ module Roguelike
       Events::Facts.new attacker: attacker.try(&.id),
         attacker_species: Events::Facts.species(attacker),
         target_species: Events::Facts.species(target),
-        roll: dice.try { |found| Events::Roll.new found.to_s, total },
+        roll: roll.try { |found| Events::Roll.new found, total },
         weapon: weapon.try { |item| Events::ItemFacts.of item, lore },
         launcher: launcher.try { |item| Events::ItemFacts.of item, lore },
         left: left
@@ -2637,13 +2715,13 @@ module Roguelike
       ammunition = @player.inventory[letter]
       return false unless ammunition
 
-      bonus = @player.to_shoot ranged_weapon, ammunition
-      damage = @player.shot_damage ranged_weapon, ammunition
+      offense = @player.shot ranged_weapon, ammunition
+      roll = @player.shot_damage(ranged_weapon, ammunition).to_s
 
       one = draw_one letter
       return false unless one
 
-      loose one, target, ranged_weapon.kind.reach, bonus, damage,
+      loose one, target, ranged_weapon.kind.reach, offense, roll,
         Costs.loose(ranged_weapon), "You shoot #{name one}.",
         Event::Loosed.new(one.id, name(one), target, thrown: false),
         ranged_weapon
@@ -2672,14 +2750,14 @@ module Roguelike
         return false
       end
 
-      bonus = @player.to_throw item
-      damage = @player.throw_damage item
+      offense = @player.throw item
+      roll = @player.throw_damage(item).to_s
       reach = item.kind.reach
 
       one = draw_one letter
       return false unless one
 
-      loose one, target, reach, bonus, damage, Costs.loose(item),
+      loose one, target, reach, offense, roll, Costs.loose(item),
         "You throw #{name one}.",
         Event::Loosed.new(one.id, name(one), target, thrown: true)
       restock if slot.try &.quiver?
@@ -2761,7 +2839,7 @@ module Roguelike
     # A creature in the way is swung at, whether or not it was the square
     # aimed at. A missile stops at the first thing standing in the line.
     private def loose(missile : Item, target : {Int32, Int32}, reach : Int32,
-                      bonus : Int32, damage : Dice, cost : Int32,
+                      offense : Offense, roll : String, cost : Int32,
                       line : String, event : Event,
                       launcher : Item? = nil) : Nil
       shot = flight target, reach
@@ -2770,7 +2848,7 @@ module Roguelike
       spot = shot.at
       struck = floor.monster spot[0], spot[1]
 
-      hit struck, missile.kind.label, bonus, damage, missile, launcher if struck
+      hit struck, missile.kind.label, offense, roll, missile, launcher if struck
 
       if wear missile
         # The character has had it in their hands, wherever it lands.
@@ -2843,14 +2921,14 @@ module Roguelike
     # An arrow, a thrown rock and a bolt from a wand all land here. The noun
     # is what the message calls it.
     #
-    # *weapon* is the missile, or the wand that sent the bolt, and
-    # *launcher* is what shot the missile. Both are for the events file.
-    # *reach* is `Reach::Bolt` for a bolt.
-    private def hit(creature : Monster, noun : String, bonus : Int32,
-                    damage : Dice, weapon : Item? = nil,
-                    launcher : Item? = nil, reach : Reach = Reach::Missile) : Strike
+    # *roll* is what it hits for, as the events file writes it. *weapon* is
+    # the missile, or the wand that sent the bolt, and *launcher* is what
+    # shot the missile. Both are for the events file.
+    private def hit(creature : Monster, noun : String, offense : Offense,
+                    roll : String, weapon : Item? = nil,
+                    launcher : Item? = nil) : Strike
       fought_with creature
-      blow = Combat.stand_in exchange, bonus, creature.armor_class, damage, reach
+      blow = Combat.resolve exchange, offense, creature.defense
 
       if blow.landed?
         creature.hurt blow.damage
@@ -2858,12 +2936,12 @@ module Roguelike
           "The #{noun} grazes the #{creature.label}"),
           with_facts(Event::Attack.new(true, target: creature.id,
             damage: blow.damage.rounded, with: noun),
-            fight_facts(nil, creature, weapon, launcher, damage, blow))
+            fight_facts(nil, creature, weapon, launcher, roll, blow))
         kill creature, weapon, launcher unless creature.alive?
       else
         say "The #{noun} misses the #{creature.label}.",
           with_facts(Event::Attack.new(false, target: creature.id, with: noun),
-            fight_facts(nil, creature, weapon, launcher, damage, blow))
+            fight_facts(nil, creature, weapon, launcher, roll, blow))
       end
 
       wake creature, ranged: true if creature.alive?
@@ -3271,15 +3349,13 @@ module Roguelike
         Costs::TURN
       in .strike?
         if @player.at? wanted[0], wanted[1]
-          strike creature
-          return creature.swing
+          return creature.swing + strike(creature).stun
         end
 
         victim = floor.monster wanted[0], wanted[1]
         return Costs::TURN unless victim && hostile?(creature, victim)
 
-        brawl creature, victim
-        creature.swing
+        creature.swing + brawl(creature, victim).stun
       in .shoot? then Costs::TURN
       end
     end
@@ -3338,8 +3414,8 @@ module Roguelike
       ammunition = creature.ammunition
       return Costs::TURN unless weapon && ammunition
 
-      bonus = creature.to_shoot weapon, ammunition
-      damage = Combat.shot weapon, ammunition
+      offense = creature.shot weapon, ammunition
+      roll = Combat.shot(weapon, ammunition).to_s
       one = creature.draw_shot next_id
       return Costs::TURN unless one
 
@@ -3357,11 +3433,11 @@ module Roguelike
 
       if @player.at? spot[0], spot[1]
         fought_with creature
-        blow = Combat.stand_in exchange, bonus, @player.armor_class, damage, Reach::Missile
+        blow = Combat.resolve exchange, offense, @player.defense
         if blow.landed?
           @assailed += 1
           @player.hurt blow.damage
-          facts = fight_facts creature, nil, one, weapon, damage, blow
+          facts = fight_facts creature, nil, one, weapon, roll, blow
           say told(blow, "The #{noun} hits you", "The #{noun} grazes you"),
             with_facts(Event::Attack.new(true, attacker: shooter,
               damage: blow.damage.rounded, with: noun), facts)
@@ -3370,14 +3446,14 @@ module Roguelike
           @assailed += 1
           say "The #{noun} misses you.",
             with_facts(Event::Attack.new(false, attacker: shooter, with: noun),
-              fight_facts(creature, nil, one, weapon, damage, blow))
+              fight_facts(creature, nil, one, weapon, roll, blow))
           spot = stray creature.at, spot
         end
       else
         @assailed += 1
         say "The #{noun} misses you.",
           with_facts(Event::Attack.new(false, attacker: shooter, with: noun),
-            fight_facts(creature, nil, one, weapon, damage))
+            fight_facts(creature, nil, one, weapon, roll))
       end
 
       floor.drop spot[0], spot[1], one if wear one
@@ -3591,32 +3667,38 @@ module Roguelike
     end
 
     # *creature* swings at the character. Answers what the swing did.
+    #
+    # A parry of the character's can stun it, which `Strike#stun` carries
+    # for the caller to add to the cost, or kill it.
     private def strike(creature : Monster) : Strike
       fought_with creature
       @assailed += 1
-      flanking = Combat.flanking(creature.at, @player.at) do |spot|
+      flanking = Combat.flanks?(creature.at, @player.at) do |spot|
         besets? spot
       end
-      outflanked if flanking > 0
-      dice = creature.damage
+      outflanked if flanking
+      roll = creature.roll
       held = creature.wielded
-      blow = Combat.stand_in exchange, creature.to_hit + flanking,
-        @player.armor_class, dice
+      blow = Combat.resolve exchange, creature.offense(flanking), @player.defense,
+        attacker_dr: creature.defense.dr, adjacent: adjacent?(creature.at, @player.at)
 
-      behind = flanking > 0 ? " from behind" : ""
+      behind = flanking ? " from behind" : ""
       if blow.landed?
         @player.hurt blow.damage
         say told(blow, "The #{creature.label} #{creature.kind.verb} you#{behind}",
           "The #{creature.label} grazes you#{behind}"),
           with_facts(Event::Attack.new(true, attacker: creature.id,
-            damage: blow.damage.rounded, flanking: flanking > 0),
-            fight_facts(creature, nil, held, dice: dice, blow: blow))
+            damage: blow.damage.rounded, flanking: flanking),
+            fight_facts(creature, nil, held, roll: roll, blow: blow))
         character_died creature, held unless @player.alive?
       else
-        say "The #{creature.label} misses you.",
+        line = "The #{creature.label} misses you."
+        line = "You parry the #{creature.label}'s blow." if blow.outcome.parried?
+        say line,
           with_facts(Event::Attack.new(false, attacker: creature.id,
-            flanking: flanking > 0),
-            fight_facts(creature, nil, held, dice: dice, blow: blow))
+            flanking: flanking, parried: blow.outcome.parried?),
+            fight_facts(creature, nil, held, roll: roll, blow: blow))
+        riposte_on_creature creature, blow
       end
 
       make_noise Noise::Sound.new(@player.at, :blow, character: @player.at,
@@ -3683,8 +3765,9 @@ module Roguelike
     # The swing rolls on the `brawl` stream. The character is told only when
     # they can make out both creatures.
     private def brawl(creature : Monster, victim : Monster) : Strike
-      dice = creature.damage
-      blow = Combat.stand_in brawling, creature.to_hit, victim.armor_class, dice
+      roll = creature.roll
+      blow = Combat.resolve brawling, creature.offense, victim.defense,
+        attacker_dr: creature.defense.dr, adjacent: adjacent?(creature.at, victim.at)
       shown = regard_of(creature).everything? && regard_of(victim).everything?
 
       if blow.landed?
@@ -3694,23 +3777,47 @@ module Roguelike
             "The #{creature.label} grazes the #{victim.label}"),
             with_facts(Event::Attack.new(true, attacker: creature.id,
               target: victim.id, damage: blow.damage.rounded),
-              fight_facts(creature, victim, creature.wielded, dice: dice, blow: blow))
+              fight_facts(creature, victim, creature.wielded, roll: roll, blow: blow))
         end
       elsif shown
-        say "The #{creature.label} misses the #{victim.label}.",
+        line = "The #{creature.label} misses the #{victim.label}."
+        line = "The #{victim.label} parries the #{creature.label}'s blow." if blow.outcome.parried?
+        say line,
           with_facts(Event::Attack.new(false, attacker: creature.id,
-            target: victim.id),
-            fight_facts(creature, victim, creature.wielded, dice: dice, blow: blow))
+            target: victim.id, parried: blow.outcome.parried?),
+            fight_facts(creature, victim, creature.wielded, roll: roll, blow: blow))
       end
 
-      if victim.alive?
-        provoke victim, creature
-      else
+      standing = blow.landed? || riposte_in_brawl(victim, creature, blow, shown)
+
+      if !victim.alive?
         fell creature, victim, shown
+      elsif standing
+        provoke victim, creature
       end
 
       make_noise Noise::Sound.new(victim.at, :blow, creature: creature)
       blow
+    end
+
+    # Lets *defender*'s parry effects act on *attacker*, another creature,
+    # whose blow *blow* it parried. *shown* says the character can make out
+    # both and is told. Answers whether *attacker* is still alive.
+    private def riposte_in_brawl(defender : Monster, attacker : Monster, blow : Strike,
+                                 shown : Bool) : Bool
+      blow.ripostes.each do |riposte|
+        line = riposte_line riposte, "The #{defender.label}'s", "the #{attacker.label}", "it"
+        next unless line
+
+        attacker.hurt riposte.damage
+        say line, riposte_event(riposte, by: defender.id, target: attacker.id) if shown
+        unless attacker.alive?
+          fell defender, attacker, shown
+          return false
+        end
+      end
+
+      true
     end
 
     # *victim*'s band learns where *attacker* is, and wakes.
@@ -7196,9 +7303,8 @@ module Roguelike
 
       if struck
         weak = struck.kind.weakness == item.kind.effect
-        aim = weak ? @player.to_zap + WEAK_AIM : @player.to_zap
         power = weak ? item.kind.power.times(WEAK_HARM) : item.kind.power
-        hit struck, "bolt", aim, power, item, reach: Reach::Bolt
+        hit struck, "bolt", @player.zap(power, weak ? WEAK_AIM : 0), power.to_s, item
       else
         say "The bolt strikes the #{floor.terrain(spot[0], spot[1]).label}.",
           Event::BoltStopped.new(spot, floor.terrain(spot[0], spot[1]).label)

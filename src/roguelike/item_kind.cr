@@ -185,6 +185,11 @@ module Roguelike
   end
 
   # Everything one kind of item is.
+  #
+  # *crit*, *crit_multiplier* and *penetration* are what a weapon adds to
+  # an attack. *dodge*, *parry*, *parry_effects* and *deflect* are what a
+  # piece of armor or a wielded weapon adds to a defense. Level and quality
+  # never size these lines.
   record ItemFacts,
     label : String,
     plural : String,
@@ -206,7 +211,14 @@ module Roguelike
     proper : Bool = false,
     brittle : Bool = false,
     oil : Bool = false,
-    metal : Bool = false do
+    metal : Bool = false,
+    crit : Chance = Chance::NEVER,
+    crit_multiplier : Ratio = Ratio::ZERO,
+    penetration : Chance = Chance::NEVER,
+    dodge : Chance = Chance::NEVER,
+    parry : Chance = Chance::NEVER,
+    parry_effects : Array(ParryEffect) = [] of ParryEffect,
+    deflect : Chance = Chance::NEVER do
     # How far a thing nobody made for throwing goes, before its weight is
     # taken off.
     ARM = 10
@@ -447,6 +459,41 @@ module Roguelike
       facts.armor
     end
 
+    # What it adds to the crit chance of an attack made with it.
+    def crit : Chance
+      facts.crit
+    end
+
+    # What it adds to the crit multiplier of an attack made with it.
+    def crit_multiplier : Ratio
+      facts.crit_multiplier
+    end
+
+    # How much of the target's DR an attack made with it ignores.
+    def penetration : Chance
+      facts.penetration
+    end
+
+    # What it adds to its wearer's dodge.
+    def dodge : Chance
+      facts.dodge
+    end
+
+    # What it adds to its holder's parry against a blow.
+    def parry : Chance
+      facts.parry
+    end
+
+    # What it does to an attacker whose blow it parried.
+    def parry_effects : Array(ParryEffect)
+      facts.parry_effects
+    end
+
+    # What it adds to its wearer's deflect against a missile.
+    def deflect : Chance
+      facts.deflect
+    end
+
     # Where it is worn. `nil` for anything that is not armor.
     def slot : ArmorSlot?
       facts.slot
@@ -586,22 +633,24 @@ module Roguelike
   module ItemKinds
     FACTS = {
       ItemKind::Dagger => ItemFacts.new("dagger", "daggers", ItemClass::Melee,
-        damage: Dice.new(1, 4), weight: 10, swing: 75),
+        damage: Dice.new(1, 4), weight: 10, swing: 75, crit: Chance.new(400)),
       ItemKind::ShortSword => ItemFacts.new("short sword", "short swords", ItemClass::Melee,
-        damage: Dice.new(1, 6), weight: 30, swing: 100),
+        damage: Dice.new(1, 6), weight: 30, swing: 100, crit: Chance.new(150)),
       ItemKind::LongSword => ItemFacts.new("long sword", "long swords", ItemClass::Melee,
-        damage: Dice.new(1, 8), weight: 40, swing: 120),
+        damage: Dice.new(1, 8), weight: 40, swing: 120, crit: Chance.new(100)),
       ItemKind::Rapier => ItemFacts.new("rapier", "rapiers", ItemClass::Melee,
-        damage: Dice.new(1, 6, 1), weight: 25, swing: 115),
+        damage: Dice.new(1, 6, 1), weight: 25, swing: 115, crit: Chance.new(300),
+        parry: Chance.new(600)),
       ItemKind::Mace => ItemFacts.new("mace", "maces", ItemClass::Melee,
-        damage: Dice.new(1, 6, 1), weight: 60, swing: 125),
+        damage: Dice.new(1, 6, 1), weight: 60, swing: 125, crit: Chance.new(50),
+        crit_multiplier: Ratio.new(5_000), penetration: Chance.new(2_000)),
       ItemKind::Spear => ItemFacts.new("spear", "spears", ItemClass::Melee,
-        damage: Dice.new(1, 8), weight: 50, swing: 125),
+        damage: Dice.new(1, 8), weight: 50, swing: 125, crit: Chance.new(100)),
 
       ItemKind::Sling => ItemFacts.new("sling", "slings",
-        ItemClass::RangedWeapon, weight: 5, range: 12),
+        ItemClass::RangedWeapon, weight: 5, range: 12, crit: Chance.new(100)),
       ItemKind::Bow => ItemFacts.new("bow", "bows",
-        ItemClass::RangedWeapon, weight: 30, range: 16, swing: 120),
+        ItemClass::RangedWeapon, weight: 30, range: 16, swing: 120, crit: Chance.new(200)),
       ItemKind::Stone => ItemFacts.new("stone", "stones", ItemClass::Ammunition,
         damage: Dice.new(1, 4), ranged_weapon: ItemKind::Sling, weight: 5),
       ItemKind::Arrow => ItemFacts.new("arrow", "arrows", ItemClass::Ammunition,
@@ -617,19 +666,22 @@ module Roguelike
         armor: 1, slot: ArmorSlot::Head, weight: 10),
       ItemKind::PaddedJacket => ItemFacts.new("padded jacket", "padded jackets",
         ItemClass::Armor, armor: 1, slot: ArmorSlot::Body, bulk: Bulk::Light,
-        weight: 50),
+        weight: 50, dodge: Chance.new(600)),
       ItemKind::LeatherArmor => ItemFacts.new("leather armor", "suits of leather armor",
         ItemClass::Armor, armor: 2, slot: ArmorSlot::Body, bulk: Bulk::Medium,
-        weight: 100, uncountable: true),
+        weight: 100, uncountable: true, dodge: Chance.new(500)),
       ItemKind::ChainMail => ItemFacts.new("chain mail", "suits of chain mail",
         ItemClass::Armor, armor: 4, slot: ArmorSlot::Body, bulk: Bulk::Heavy,
         weight: 300, uncountable: true, metal: true),
       ItemKind::Gloves => ItemFacts.new("gloves", "pairs of gloves", ItemClass::Armor,
         armor: 1, slot: ArmorSlot::Hands, weight: 10, uncountable: true),
       ItemKind::Boots => ItemFacts.new("boots", "pairs of boots", ItemClass::Armor,
-        armor: 1, slot: ArmorSlot::Feet, weight: 20, uncountable: true),
+        armor: 1, slot: ArmorSlot::Feet, weight: 20, uncountable: true,
+        dodge: Chance.new(200)),
       ItemKind::Shield => ItemFacts.new("shield", "shields", ItemClass::Armor,
-        armor: 2, slot: ArmorSlot::Shield, weight: 60),
+        armor: 2, slot: ArmorSlot::Shield, weight: 60,
+        parry: Chance.new(1_200), deflect: Chance.new(1_000),
+        parry_effects: [ParryEffect.new(Chance.new(1_000), stun: Costs::TURN, source: "shield")]),
 
       ItemKind::HealingPotion => ItemFacts.new("potion of healing", "potions of healing",
         ItemClass::Potion, weight: 20,

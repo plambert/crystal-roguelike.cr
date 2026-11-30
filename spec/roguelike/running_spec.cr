@@ -268,13 +268,13 @@ Spectator.describe "running" do
       expect(went.steps).to be > 0
     end
 
-    # The orc stands beside the line the character walks along rather than on
-    # it, so it reaches them without standing in their way. A creature the walk
+    # The goblin stands beside the line the character walks along rather than
+    # on it, so it reaches them without standing in their way. It is quicker
+    # than the character and keeps up. A creature the walk
     # is walking into stops the walk without a blow.
     it "stops when the character is hurt" do
       game = walking HALL
-      game.floor.place Monster.new(Species::Orc, 2, 1, "band-one",
-        hit_points: hp(200))
+      game.floor.place Monster.new(Roguelike::Kind::GoblinSkirmisher, 2, 1, "band-one")
       full = game.player.hit_points
       reasons = [] of Halt
 
@@ -291,8 +291,7 @@ Spectator.describe "running" do
     # end of the run rather than the wound.
     it "stops because the run ended when a blow kills the character" do
       game = walking HALL
-      game.floor.place Monster.new(Species::Orc, 2, 1, "band-one",
-        hit_points: hp(200))
+      game.floor.place Monster.new(Roguelike::Kind::GoblinSkirmisher, 2, 1, "band-one")
       game.player.hurt game.player.hit_points - hp(1)
       reasons = [] of Halt
 

@@ -343,6 +343,24 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   the same damage on average, but a blow can take a fraction of a hit point. Messages show the
   damage rounded to a whole number, and a hit that rounds to 0 is a graze, as in "You graze the
   orc."
+* Every kind of creature has fixed fighting numbers of its own, the same on every floor. Each
+  kind fights the median character on its first floor about as it did before. Your accuracy
+  grows with your level, and so does your armor, so a kind you meet again deeper down lands less
+  and falls faster. Creatures fight each other more slowly than before.
+* A rat, a goblin warrior and an imp dodge some blows. A skeleton parries some blows and turns a
+  little of every blow that lands. An iron golem shrugs off part of every blow, a wand bolt
+  included.
+* A shield parries some blows and deflects some arrows, stones and darts, for you and for any
+  creature carrying one. A rapier parries some blows. A parried blow says so, as in "The orc
+  parries your blow."
+* A parry with a shield can stagger the attacker, who loses a turn: "Your shield staggers the
+  goblin scout." It works against you too.
+* Dexterity makes you dodge more instead of adding to your armor. Leather armor, a padded jacket
+  and boots help you dodge.
+* Some blows crit and do half as much damage again, yours and every creature's. A dagger crits
+  most often. A mace ignores part of the armor that soaks blows.
+* The damage rate in a weapon's description is worked out against a goblin warrior in leather
+  armor when you are fighting nothing, and it reads "against AC 7.7".
 
 ### Fixed
 

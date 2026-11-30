@@ -9,7 +9,7 @@
 │ damage 1d4            │ ╰──────────────────────────╯
 │ swing quick (75)      │
 │ thrown 10 squares     │
-│ 1.50 dps against AC 2 │
+│ 1.52 dps against AC … │
 │ weight 10             │
 ╰───────────────────────╯
    staircase up         │
