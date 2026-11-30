@@ -102,6 +102,13 @@ Spectator.describe Roguelike::Player do
         expect(armed([sword]).melee_span).to eq sword.span
       end
 
+      it "adds the weapon's stopgap to both ends of the span" do
+        sword = Item.new Kind::LongSword, level: 6
+        span = armed([sword]).melee_span
+
+        expect(span.low).to eq (sword.span.try(&.low) || Roguelike::Fixed::ZERO) + Roguelike::Fixed.whole(3)
+      end
+
       it "adds the strength modifier to both ends of the span" do
         strong = Roguelike::Attributes.new strength: 16
         span = armed([Item.new(Kind::LongSword)], strong).melee_span

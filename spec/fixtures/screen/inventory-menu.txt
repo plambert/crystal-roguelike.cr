@@ -10,7 +10,7 @@
 │ damage 1.0–4.0        │
 │ swing quick (75)      │
 │ thrown 10 squares     │
-│ 1.59 dps against AC … │
+│ 1.55 dps against AC … │
 │ weight 10             │
 ╰───────────────────────╯
  ▼ Seen                 │

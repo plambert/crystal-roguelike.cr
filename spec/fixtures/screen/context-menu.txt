@@ -8,7 +8,7 @@
  0    0               0 │     │Examine    x│
  St Dx Cn In Sl         │     └────────────┘
  10 10 10 10 10         │
- Walk 111%     0.83 dps │
+ Walk 111%     0.80 dps │
  ▶ Equipment          0 │
  ▶ Pack               0 │
  ▼ Here                 │

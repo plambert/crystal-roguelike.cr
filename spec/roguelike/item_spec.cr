@@ -191,6 +191,19 @@ Spectator.describe Roguelike::Item do
     end
   end
 
+  describe "#stopgap" do
+    it "grows with level on a weapon and a ranged weapon" do
+      expect(described_class.new(Kind::Dagger).stopgap).to eq Roguelike::Fixed::ZERO
+      expect(described_class.new(Kind::Dagger, level: 3).stopgap).to eq Roguelike::Fixed.whole(2)
+      expect(described_class.new(Kind::Bow, level: 12).stopgap).to eq Roguelike::Fixed.whole(3)
+    end
+
+    it "is nothing on armor and on a stack" do
+      expect(described_class.new(Kind::ChainMail, level: 8).stopgap).to eq Roguelike::Fixed::ZERO
+      expect(described_class.new(Kind::Arrow, count: 5).stopgap).to eq Roguelike::Fixed::ZERO
+    end
+  end
+
   describe "#per_turn" do
     it "is the mean of the span while a swing takes one turn" do
       item = described_class.new Kind::ShortSword

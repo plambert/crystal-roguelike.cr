@@ -8,7 +8,7 @@
  2    0               0 █ #.[........
  St Dx Cn In Sl         █ #...|......
  10 10 10 10 10         █  ########+
- Walk 100%     1.61 dps █
+ Walk 100%     1.57 dps █
  ▶ Equipment          2 █
  ▼ Pack                 █
  a✓ ) short swd         ╭─────────────────────────╮
@@ -18,7 +18,7 @@
  e✓ ! minor heal potion │ damage 2.0–5.0          │
  ▼ Here                 │ swing normal (100)      │
    staircase up         │ thrown 9 squares        │─────────────────────────────
- ▼ Seen                 │ 1.61 dps against AC 8.0 │ a short sword, leather
+ ▼ Seen                 │ 1.57 dps against AC 8.5 │ a short sword, leather
    a padded jacket      │ weight 30               │
  ▼ Look                 ╰─────────────────────────╯d a potion of minor healing.
  Point at the map, or   │ Press ? for the keys.

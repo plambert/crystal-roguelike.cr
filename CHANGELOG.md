@@ -366,10 +366,11 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   kind fights the median character on its first floor about as it did before. Your accuracy
   grows with your level, and so does your armor, so a kind you meet again deeper down lands less
   and falls faster. Creatures fight each other more slowly than before.
-* With the plus gone from weapons and armor, each kind is set again so that you land on it and it
-  lands on you about as often as before on its first floor. From floor 2 down your blows do less
-  than a plussed weapon did, so fights there take longer. A deep creature that could not touch
-  you lands a little more often than before, still rarely.
+* Your weapon, bow or sling adds a flat bonus to your damage that grows with its item level, from
+  nothing at level 1 to 3 from level 6. It stands in for the plus your weapon used to carry. With
+  it, each kind takes as many of your attacks to kill as before on its first floor, and hurts you
+  as much each attack. A deep creature that could not touch you lands a little more often than
+  before, still rarely.
 * A rat, a goblin warrior and an imp dodge some blows. A skeleton parries some blows and turns a
   little of every blow that lands. An iron golem shrugs off part of every blow, a wand bolt
   included.
@@ -383,7 +384,7 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * Some blows crit and do half as much damage again, yours and every creature's. A dagger crits
   most often. A mace ignores part of the armor that soaks blows.
 * The damage rate in a weapon's description is worked out against a goblin warrior in leather
-  armor when you are fighting nothing, and it reads "against AC 8.0".
+  armor when you are fighting nothing, and it reads "against AC 8.5".
 
 ### Fixed
 

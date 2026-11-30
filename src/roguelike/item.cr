@@ -338,6 +338,24 @@ module Roguelike
       Span.new scaled(found.low), scaled(found.high), found.spread
     end
 
+    # The damage the old `+N` gave the median character, by item level. A
+    # level deeper than the last entry reads the last entry. Only the
+    # character's attacks add it, since a monster's gear never carried it.
+    #
+    # It stands in for magic bonuses until the rebalance. Stage 11 removes
+    # it.
+    STOPGAP = [0, 1, 2, 2, 2, 3, 3, 3, 3, 3]
+
+    # The flat damage `STOPGAP` adds to a weapon or a ranged weapon of this
+    # level. Nothing for anything else, and nothing for a stack, which has
+    # no level.
+    def stopgap : Fixed
+      found = @kind.item_class
+      return Fixed::ZERO unless found.melee? || found.ranged_weapon?
+
+      Fixed.whole STOPGAP[(@level - 1).clamp(0, STOPGAP.size - 1)]
+    end
+
     # What a ranged weapon multiplies its ammunition's span by. Zero for
     # anything else.
     def draw : Ratio

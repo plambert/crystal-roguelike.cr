@@ -23,8 +23,9 @@
 # attacking the kind, and "it" is the kind attacking the character.
 #
 # `par` prints the par character's accuracy and AC by floor, under the d20
-# and now. `solve` prints, for each kind, the accuracy and AC that make each
-# side land as often as under the d20, crits and DR included. An accuracy
+# and now. `solve` prints, for each kind, the accuracy and AC that give each
+# side the mean damage per attack it had under the d20, crits and DR
+# included, so the turns to kill match. An accuracy
 # goes no lower than what brings the kind and its weapon to
 # `Combat::LEAST_ACCURACY`. `plan` prints
 # how the example kinds in the plan would land against the par character.
@@ -138,12 +139,6 @@ def old_ac(floor : Int32) : Fixed
   Combat::BASE_AC + Combat::LEVEL_AC * (par.level - 1) + Fixed.whole(par.armor)
 end
 
-# The mean of one landed blow of *offense*, crits included, before DR.
-def landed(offense : Offense) : Float64
-  bare = Defense.new
-  Combat.mean_damage(offense, bare).value / 100.0 / (Combat.land_chance(offense, bare).value / 10_000.0)
-end
-
 # The value in `low..high`, in steps of ten hundredths, at which *figure*
 # comes closest to *target*. *figure* rises with the value.
 def closest(target : Float64, low : Int32, high : Int32, & : Int32 -> Float64) : Int32
@@ -191,7 +186,7 @@ def solve(kind : Kind) : {Fixed, Fixed}
   offense = player.offense
   defense = monster.defense
   gear_ac = defense.ac - kind.facts.ac
-  wanted = you * landed(offense)
+  wanted = you * mean(old_dice(floor))
   ac = closest(-wanted, 0, 300_000) do |value|
     -Combat.mean_damage(offense, defense.copy_with(ac: gear_ac + Fixed.new(value))).value / 100.0
   end
@@ -201,7 +196,7 @@ def solve(kind : Kind) : {Fixed, Fixed}
   weapon = monster.wielded
   gear_hit = weapon && Player.swung?(weapon) ? weapon.to_hit : Fixed::ZERO
   increased = Combat.dexterity_accuracy monster.attributes.dexterity
-  wanted = it * landed(attack)
+  wanted = it * mean(Dice.parse(OLD[kind].damage))
   least = Math.max Combat::LEAST_ACCURACY.value - gear_hit.value, 0
   accuracy = closest(wanted, least, 10_000) do |value|
     sharper = attack.copy_with(accuracy: Combat.accuracy(gear_hit + Fixed.new(value), increased))

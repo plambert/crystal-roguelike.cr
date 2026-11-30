@@ -289,12 +289,15 @@ module Roguelike
     # What the character hits for in melee.
     #
     # The wielded weapon's span, or `UNARMED` as a span for bare hands, with
-    # the strength modifier and what a bear's heart adds on both ends.
+    # the strength modifier, what a bear's heart adds and the weapon's
+    # `Item#stopgap` on both ends.
     #
     # *held* is the wielded weapon unless another is named.
     def melee_span(held : Item? = wielded) : Span
-      span = held.try { |item| item.span if Player.swung?(item) }
-      Combat::Bridge.shifted(span || Combat::Bridge.span(UNARMED), damage_bonus)
+      weapon = held.try { |item| item if Player.swung?(item) }
+      span = Combat::Bridge.shifted(weapon.try(&.span) || Combat::Bridge.span(UNARMED), damage_bonus)
+      bonus = weapon.try(&.stopgap) || Fixed::ZERO
+      Span.new span.low + bonus, span.high + bonus, span.spread
     end
 
     # The strength modifier, less hunger, plus what a bear's heart adds.
@@ -313,9 +316,10 @@ module Roguelike
         fed_aim + (weapon.to_hit + ammunition.to_hit).rounded
     end
 
-    # What a shot of *ammunition* from *weapon* hits for. See `Combat.shot`.
+    # What a shot of *ammunition* from *weapon* hits for, with the weapon's
+    # `Item#stopgap`. See `Combat.shot`.
     def shot_damage(weapon : Item, ammunition : Item) : Span
-      Combat.shot weapon, ammunition
+      Combat.shot weapon, ammunition, weapon.stopgap
     end
 
     # What the character adds to a throw of *item*, in d20 points.
