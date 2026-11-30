@@ -331,6 +331,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Changed
 
+* A named bonus on a cursed item can roll anywhere in its range, as it does on a plain item. It
+  used to roll only in the lower half.
 * An item's own dodge, parry, deflect and DR penetration combine the way pieces do, as the
   chance that at least one source comes through, instead of adding up. A shield that deflects
   10% and carries an 18.4% suffix now deflects 26.6%, not 28.4%. A blessing counts as a source.
