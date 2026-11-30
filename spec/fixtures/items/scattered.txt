@@ -1,23 +1,22 @@
-  3,2   dagger
-  3,4   scroll of identify
   6,4   candle
  45,4   gold piece
- 11,5   scroll of item detection
  20,5   handful of nuts
- 22,5   leather armor
  37,5   arrow
- 17,6   sling
- 20,7   stone
- 36,7   scroll of identify
+ 13,6   rock
  37,7   potion of healing
  44,7   mace
- 45,7   cap
  37,8   gold piece
- 44,9   scroll of magic mapping
  49,9   dagger
+ 30,10  torch
+ 48,14  boots
+ 48,14  dart
  69,15  gold piece
  15,17  gold piece
+  7,20  gold piece
+  8,20  dagger
+ 42,20  gold piece
+ 59,20  gold piece
   8,21  stone
- 68,21  gold piece
-  4,22  arrow
   7,22  sling
+ 66,22  dart
+ 67,24  stone

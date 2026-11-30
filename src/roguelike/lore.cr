@@ -140,7 +140,7 @@ module Roguelike
     # What *item* is called.
     #
     #     a damaged short sword
-    #     a blessed masterwork +1 chain mail
+    #     a blessed masterwork keen dagger of piercing
     #     3 cursed arrows
     #     a swirly potion
     #     a potion of healing
@@ -208,7 +208,9 @@ module Roguelike
       words << (item.condition.label || "") unless item.condition.plain?
       item.quality_word.try { |word| words << word }
       words << item.size.word unless item.size.medium?
+      item.prefix.try { |affix| words << affix.kind.name }
       words << (plural ? kind.plural : kind.label)
+      item.suffix.try { |affix| words << affix.kind.name }
 
       words.reject(&.empty?).join ' '
     end

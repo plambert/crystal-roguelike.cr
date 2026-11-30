@@ -129,15 +129,20 @@ module Roguelike
     #
     # *size* is who a piece of armor is cut for. It rolls nothing, and
     # anything that is not armor ignores it.
+    #
+    # The affixes roll last, and only with a *depth*. *shallower* rolls them
+    # as if the floor were that many floors shallower. See `Affixes.roll`.
     def self.make(rng : Rng, kind : ItemKind, conditions = CONDITIONS,
-                  depth : Int32? = nil, size : Size = Size::Medium) : Item
+                  depth : Int32? = nil, size : Size = Size::Medium,
+                  shallower : Int32 = 0) : Item
       blessing = pick rng, BLESSINGS
       condition = kind.sized? ? pick(rng, conditions) : Condition::Plain
       level, quality = made rng, kind, blessing, depth
       count = STACKS[kind]?.try { |range| rng.rand range } || 1
+      affixes = depth ? Affixes.roll(rng, kind, level, depth, blessing, shallower) : Item::NO_AFFIXES
 
       Item.new kind, condition, count, blessing: blessing, size: size,
-        level: level, quality: quality
+        level: level, quality: quality, affixes: affixes
     end
 
     # The level and the quality of one item of *kind* with *blessing*,

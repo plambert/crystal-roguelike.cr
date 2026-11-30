@@ -4,6 +4,7 @@
 #     crystal run script/combat-matrix.cr -- par
 #     crystal run script/combat-matrix.cr -- solve
 #     crystal run script/combat-matrix.cr -- plan
+#     crystal run script/combat-matrix.cr -- affixes
 #
 # Every figure is closed form, from `Combat.land_chance` and
 # `Combat.mean_damage`, so it runs in a moment and draws no numbers. Each row
@@ -31,6 +32,16 @@
 # the d20, so `solve` also prints the damage factor, in basis points, that
 # brings its mean damage per attack back down. `plan` prints
 # how the example kinds in the plan would land against the par character.
+#
+# `affixes` prints, for each floor from 1 to 10 and each kind that lives
+# there, the turns to kill and the turns to die of three par characters.
+# "plain" has the par kit with no affixes. "expect" averages over every way
+# the par kit rolls its affixes on that floor, the plain kit included, at
+# the odds of `Affixes::MAGIC` and `Affixes::SECOND`. "magic" does the same
+# with each piece magic for certain. Every affix sits at the middle of its
+# range, and every piece is uncursed. A turn figure is the kind's hit points
+# over the mean damage per turn, averaged over the outcomes. Each floor ends
+# with the mean of each figure over its kinds, as a share of plain.
 require "../src/roguelike"
 
 include Roguelike
@@ -90,13 +101,20 @@ OLD = {
   Kind::GoblinSkirmisher => Old.new(2, 2, "1d4"),
 }
 
-# The par character for *floor*, kitted out.
-def character(floor : Int32) : Player
+# The weapon of the par kit on *floor*.
+def par_weapon(floor : Int32) : ItemKind
+  floor == 1 ? ItemKind::ShortSword : ItemKind::Dagger
+end
+
+# The par character for *floor*, kitted out, its weapon carrying *weapon*
+# and its armor *armor*.
+def character(floor : Int32, weapon : Array(Affix) = [] of Affix,
+              armor : Array(Affix) = [] of Affix) : Player
   par = PAR[floor]
   level = item_level floor
   player = Player.new "par", 0, 0, level: par.level
-  weapon = Item.new floor == 1 ? ItemKind::ShortSword : ItemKind::Dagger, level: level
-  armor = Item.new ItemKind::LeatherArmor, level: level
+  weapon = Item.new par_weapon(floor), level: level, affixes: weapon
+  armor = Item.new ItemKind::LeatherArmor, level: level, affixes: armor
 
   {weapon => Slot::Melee, armor => Slot::Body}.each do |item, slot|
     letter = player.inventory.add item
@@ -232,6 +250,72 @@ PLAN = {
   Kind::IronGolem        => {2_200, 800, 600, 0, 0},
 }
 
+# Every set of affixes an uncursed *kind* at item level *level* rolls on
+# *floor*, with its chance, the way `Affixes.roll` rolls them. *magic*
+# makes the item magic for certain. Each affix sits at the middle of its
+# range.
+def outcomes(kind : ItemKind, level : Int32, floor : Int32,
+             magic : Bool) : Array({Array(Affix), Float64})
+  found = [] of {Array(Affix), Float64}
+  chance = magic ? 1.0 : Affixes.on(Affixes::MAGIC, floor) / 100.0
+  found << {[] of Affix, 1.0 - chance} unless magic
+  second = Affixes.on(Affixes::SECOND, floor) / 100.0
+  middle = Ratio.new Ratio::SCALE // 2
+
+  {AffixForm::Prefix, AffixForm::Suffix}.each do |first|
+    other = first.prefix? ? AffixForm::Suffix : AffixForm::Prefix
+    firsts = Affixes.pool kind, level, first
+    others = Affixes.pool kind, level, other
+    side = chance / 2
+    if firsts.empty?
+      total = others.sum(&.[1])
+      others.each { |(one, weight)| found << {[Affix.new(one, middle)], side * weight / total} }
+      next
+    end
+
+    total = firsts.sum(&.[1])
+    firsts.each do |(one, weight)|
+      share = side * weight / total
+      paired = others.empty? ? 0.0 : second
+      found << {[Affix.new(one, middle)], share * (1 - paired)}
+      others_total = others.sum(&.[1])
+      others.each do |(two, also)|
+        pair = [Affix.new(one, middle), Affix.new(two, middle)].sort_by!(&.kind.facts.form)
+        found << {pair, share * paired * also / others_total}
+      end
+    end
+  end
+
+  found.reject { |(_, odds)| odds <= 0 }
+end
+
+# The turns the par character on *floor* takes to kill *kind*, and the
+# turns *kind* takes to kill it, averaged over *kits* by chance.
+def turns(kind : Kind, floor : Int32, kits : Array({Array(Affix), Array(Affix), Float64})) : {Float64, Float64}
+  monster = creature kind, floor
+  health = kind.hit_points.value / 100.0
+  theirs = kind.speed / monster.swing
+  dealt = 0.0
+  taken = 0.0
+  kits.each do |(weapon, armor, odds)|
+    player = character floor, weapon, armor
+    mine = Costs::TURN / player.swing
+    dealt += odds * Combat.mean_damage(player.offense, monster.defense).value / 100.0 * mine
+    taken += odds * Combat.mean_damage(monster.offense, player.defense).value / 100.0 * theirs
+  end
+  {health / dealt, PAR[floor].hit_points / taken}
+end
+
+# Every pairing of the par weapon's and the par armor's outcomes on *floor*.
+def kits(floor : Int32, magic : Bool) : Array({Array(Affix), Array(Affix), Float64})
+  level = item_level floor
+  weapons = outcomes par_weapon(floor), level, floor, magic
+  armors = outcomes ItemKind::LeatherArmor, level, floor, magic
+  weapons.flat_map do |(weapon, one)|
+    armors.map { |(armor, two)| {weapon, armor, one * two} }
+  end
+end
+
 kinds = Kind.values.sort_by! { |kind| {kind.depths.begin, kind.to_s} }
 
 case ARGV[0]?
@@ -272,6 +356,33 @@ when "plan"
     puts "%-16s %2d | %6.1f%% %8s | %5.1f%% %8s" % {kind.label, floor, you * 100,
                                                     Combat.land_chance(player.offense, planned),
                                                     it * 100, Combat.land_chance(attack, player.defense)}
+  end
+  exit
+when "affixes"
+  puts "kind              fl | kill: plain expect  magic | die: plain expect  magic"
+  (1..10).each do |floor|
+    plain = kits floor, false
+    plain.select! { |(weapon, armor, _)| weapon.empty? && armor.empty? }
+    plain = plain.map { |(weapon, armor, _)| {weapon, armor, 1.0} }
+    expected = kits floor, false
+    magic = kits floor, true
+    shares = [] of {Float64, Float64, Float64, Float64}
+    kinds.select(&.depths.includes?(floor)).each do |kind|
+      kill, die = turns kind, floor, plain
+      kill_expected, die_expected = turns kind, floor, expected
+      kill_magic, die_magic = turns kind, floor, magic
+      shares << {kill_expected / kill, kill_magic / kill, die_expected / die, die_magic / die}
+      puts "%-16s %3d | %10.1f %6.1f %6.1f | %9.1f %6.1f %6.1f" % {kind.label, floor, kill,
+                                                                   kill_expected, kill_magic, die,
+                                                                   die_expected, die_magic}
+    end
+    count = shares.size
+    puts "%-16s %3d | %10s %5.1f%% %5.1f%% | %9s %5.1f%% %5.1f%%" % {"mean share", floor, "",
+                                                                     shares.sum(&.[0]) / count * 100,
+                                                                     shares.sum(&.[1]) / count * 100, "",
+                                                                     shares.sum(&.[2]) / count * 100,
+                                                                     shares.sum(&.[3]) / count * 100}
+    puts
   end
   exit
 end

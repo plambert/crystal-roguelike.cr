@@ -24,7 +24,10 @@ module Roguelike
     #
     # Format 3 gives every item a level and a quality in place of its `+N`.
     # A format 2 file would load every item at level 1 and quality 0.
-    FORMAT = 3
+    #
+    # Format 4 gives a magic item its affixes. A format 3 file would load
+    # every item plain.
+    FORMAT = 4
 
     # A file whose format is not `FORMAT`.
     class Refused < Exception

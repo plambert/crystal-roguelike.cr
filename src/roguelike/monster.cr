@@ -557,9 +557,9 @@ module Roguelike
         lucky << item.lucky
       end
       items.first?.try do |item|
-        crits << item.kind.crit
-        multiplier += item.kind.crit_multiplier
-        penetrations << item.kind.penetration
+        crits << item.crit
+        multiplier += item.crit_multiplier
+        penetrations << item.penetration
       end
 
       Combat.offense flat, increased, damage, crits: crits,

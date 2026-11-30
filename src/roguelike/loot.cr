@@ -139,6 +139,10 @@ module Roguelike
     # The same, for a cursed item, which never rolls above the floor.
     CURSED_SHIFTS = { {-1, 20}, {0, 60} }
 
+    # How many floors shallower what a monster carries rolls its affixes.
+    # Its level still rolls from the floor it lives on.
+    SHALLOWER = 1
+
     # How often a monster's ammunition comes out one quality step up, out of
     # a hundred, from floor 1 down. A floor deeper than the last entry reads
     # the last entry.
@@ -367,23 +371,25 @@ module Roguelike
       ammunition = ranged_weapon.try &.ammunition
       return [] of Item unless ranged_weapon && ammunition
 
-      weapon = Items.make rng, ranged_weapon, CONDITIONS, depth
+      weapon = Items.make rng, ranged_weapon, CONDITIONS, depth, shallower: SHALLOWER
       count = Math.max kind.quiver.roll(rng), 1
       step = rng.rand(100) < fletched(depth) ? Item::STEPS[3] : 0
 
       [weapon, Item.new(ammunition, count: count, quality: Ratio.new(step))]
     end
 
-    # The body armor *piece*, cut for *size*, with its blessing, level and
-    # quality rolled on *rng*.
+    # The body armor *piece*, cut for *size*, with its blessing, level,
+    # quality and affixes rolled on *rng*.
     #
-    # They roll the way they do on anything lying about.
+    # They roll the way they do on anything a monster carries.
     private def self.dressed(rng : Rng, piece : ItemKind, condition : Condition,
                              size : Size, depth : Int32?) : Item
       blessing = Items.pick rng, Items::BLESSINGS
       level, quality = Items.made rng, piece, blessing, depth
+      affixes = depth ? Affixes.roll(rng, piece, level, depth, blessing, SHALLOWER) : Item::NO_AFFIXES
 
-      Item.new piece, condition, blessing: blessing, size: size, level: level, quality: quality
+      Item.new piece, condition, blessing: blessing, size: size, level: level, quality: quality,
+        affixes: affixes
     end
 
     # The kind *kind* stands for.
@@ -404,7 +410,7 @@ module Roguelike
       kind = Items.pick rng, kinds
       return Item.new kind, count: rng.rand(draw.count) if kind.item_class.treasure?
 
-      item = Items.make rng, kind, CONDITIONS, depth, size
+      item = Items.make rng, kind, CONDITIONS, depth, size, SHALLOWER
       item.kindle
       item
     end

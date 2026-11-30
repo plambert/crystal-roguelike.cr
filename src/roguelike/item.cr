@@ -5,7 +5,8 @@ module Roguelike
   # One thing a character can pick up.
   #
   # A kind and its variants. The kind says what it is. The level, the
-  # quality, the condition and the charges say which one of them this is.
+  # quality, the affixes, the condition and the charges say which one of
+  # them this is.
   #
   # An item does not know what it is called. `Lore#name` names it, because the
   # name depends on what the character has found out.
@@ -33,6 +34,10 @@ module Roguelike
     # Where in its range this one fell, from -10,000 to +10,000. A kind
     # that stacks takes one of `STEPS`. Zero for a kind that is not sized.
     getter quality : Ratio = Ratio::ZERO
+
+    # Its named bonuses and banes, the prefix first. `nil` for an item with
+    # none, so a save holds the field only for a magic item.
+    @affixes : Array(Affix)? = nil
 
     # How well made it is, or how badly worn.
     getter condition : Condition
@@ -106,7 +111,8 @@ module Roguelike
                    age : Int32 = 0,
                    creature : Kind? = nil,
                    level : Int32 = 1,
-                   quality : Ratio = Ratio::ZERO)
+                   quality : Ratio = Ratio::ZERO,
+                   affixes : Array(Affix) = NO_AFFIXES)
       @lit = @kind.light? && lit
       @age = age if Food.facts?(@kind).try &.spoils?
       @creature = creature if @kind.corpse?
@@ -116,6 +122,42 @@ module Roguelike
       @condition = @kind.sized? ? @condition : Condition::Plain
       @level = @kind.sized? && !@kind.stacks? ? Math.max(level, 1) : 1
       @quality = Item.quality_for @kind, quality
+      @affixes = Item.kept @kind, affixes
+    end
+
+    # *affixes* as an item of *kind* holds them. `nil` when there are none
+    # or the kind carries none.
+    def self.kept(kind : ItemKind, affixes : Array(Affix)) : Array(Affix)?
+      affixes.dup if Affixes.carries?(kind) && !affixes.empty?
+    end
+
+    # What an item with no affixes holds.
+    NO_AFFIXES = [] of Affix
+
+    # Its named bonuses and banes, the prefix first.
+    def affixes : Array(Affix)
+      @affixes || NO_AFFIXES
+    end
+
+    # Whether it carries any affix.
+    def magic? : Bool
+      !affixes.empty?
+    end
+
+    # Its prefix, or `nil`.
+    def prefix : Affix?
+      affixes.find &.kind.facts.form.prefix?
+    end
+
+    # Its suffix, or `nil`.
+    def suffix : Affix?
+      affixes.find &.kind.facts.form.suffix?
+    end
+
+    # What its affixes add to *stat*, sized by its level, in the stat's
+    # unit.
+    def affixed(stat : AffixStat) : Int32
+      affixes.sum(0) { |affix| affix.kind.facts.stat == stat ? affix.value(@level) : 0 }
     end
 
     # *quality* as an item of *kind* holds it. A kind that stacks takes the
@@ -326,7 +368,7 @@ module Roguelike
 
     # What this item adds to an attack's accuracy.
     def to_hit : Fixed
-      scaled @kind.facts.to_hit
+      scaled(@kind.facts.to_hit) + Fixed.new(affixed AffixStat::ToHit)
     end
 
     # What one blow, shot or throw of this hits for. `nil` for anything that
@@ -335,7 +377,36 @@ module Roguelike
       found = @kind.facts.span
       return unless found
 
-      Span.new scaled(found.low), scaled(found.high), found.spread
+      change = Ratio.new Math.max(Ratio::SCALE + affixed(AffixStat::Damage), 0)
+      Span.new scaled(found.low) * change, scaled(found.high) * change, found.spread
+    end
+
+    # What one blow with this costs, in energy, when it is swung. Its
+    # affixes change its kind's swing.
+    def swing : Int32
+      return @kind.swing unless @kind.item_class.melee?
+
+      change = Ratio::SCALE + affixed(AffixStat::Swing)
+      Math.max FixedPoint.divide(@kind.swing.to_i64 * Math.max(change, 0), Ratio::SCALE).to_i32, 1
+    end
+
+    # What it adds to the crit chance of an attack made with it.
+    def crit : Chance
+      Chance.clamped @kind.crit.value + affixed(AffixStat::Crit)
+    end
+
+    # What it adds to the crit multiplier of an attack made with it.
+    def crit_multiplier : Ratio
+      @kind.crit_multiplier + Ratio.new(affixed AffixStat::CritMultiplier)
+    end
+
+    # The share of a target's DR an attack made with it ignores. Its kind's
+    # and its affixes' stack.
+    def penetration : Chance
+      found = affixed AffixStat::Penetration
+      return @kind.penetration if found.zero?
+
+      Chance.stack [@kind.penetration, Chance.clamped(found)]
     end
 
     # The damage the old `+N` gave the median character, by item level. A
@@ -379,40 +450,59 @@ module Roguelike
 
     # The lucky chance an attack made with this gains.
     def lucky : Chance
-      blessed_line.lucky
+      Chance.clamped blessed_line.lucky.value + affixed(AffixStat::Lucky)
     end
 
     # What this adds to the lucky chance of an attack on its wearer, in
     # basis points.
     def lucky_shift : Int32
-      blessed_line.lucky_shift
+      blessed_line.lucky_shift + affixed(AffixStat::LuckyShift)
     end
 
     # What it adds to its wearer's dodge.
     def dodge : Chance
-      Chance.clamped @kind.dodge.value + blessed_line.dodge.value
+      Chance.clamped @kind.dodge.value + blessed_line.dodge.value + affixed(AffixStat::Dodge)
     end
 
     # What it adds to its holder's parry against a blow.
     def parry : Chance
-      Chance.clamped @kind.parry.value + blessed_line.parry.value
+      Chance.clamped @kind.parry.value + blessed_line.parry.value + affixed(AffixStat::Parry)
     end
 
     # What it adds to its wearer's deflect against a missile.
     def deflect : Chance
-      Chance.clamped @kind.deflect.value + blessed_line.deflect.value
+      Chance.clamped @kind.deflect.value + blessed_line.deflect.value +
+                     affixed(AffixStat::Deflect)
     end
 
     # What it does to an attacker whose blow it parried.
+    #
+    # Its kind's effects come first, then each affix's. Spikes are sized by
+    # level like any other `Fixed` bonus.
     def parry_effects : Array(ParryEffect)
-      @kind.parry_effects
+      return @kind.parry_effects unless magic?
+
+      found = @kind.parry_effects.dup
+      affixes.each do |affix|
+        facts = affix.kind.facts
+        unless facts.stun.zero?
+          found << ParryEffect.new(facts.stun, stun: Affixes::STUN, source: @kind.label)
+        end
+        facts.spikes.try do |spikes|
+          par = Ratio.new Item.par(@level)
+          found << ParryEffect.new(Chance::ALWAYS,
+            damage: Span.new(spikes.low * par, spikes.high * par, spikes.spread),
+            source: "#{affix.kind.name} #{@kind.label}")
+        end
+      end
+      found
     end
 
     # What it soaks off a blow. A blessing's DR is sized like the kind's.
     def dr : Fixed
       return Fixed::ZERO unless @kind.item_class.armor?
 
-      scaled @kind.facts.dr + blessed_line.dr
+      scaled(@kind.facts.dr + blessed_line.dr) + Fixed.new(affixed AffixStat::Dr)
     end
 
     # What wearing this adds to one melee blow, in energy.
@@ -424,7 +514,9 @@ module Roguelike
       return Costs::SHIELD_BLOW if where.try &.shield?
       return 0 unless where.try &.body?
 
-      blessed_line.blow || @kind.bulk.blow
+      found = blessed_line.blow || @kind.bulk.blow
+      found + FixedPoint.divide(Costs::TURN.to_i64 * Math.max(affixed(AffixStat::Swing), 0),
+        Ratio::SCALE).to_i32
     end
 
     # What this item does to whatever it hits in one turn of the world.
@@ -439,7 +531,7 @@ module Roguelike
       found = span
       return Fixed::ZERO unless found
 
-      Fixed.new FixedPoint.divide(found.mean.value.to_i64 * Costs::TURN, @kind.swing.to_i64).to_i32
+      Fixed.new FixedPoint.divide(found.mean.value.to_i64 * Costs::TURN, swing.to_i64).to_i32
     end
 
     # What a shield of the wrong size takes off its own AC.
@@ -452,7 +544,7 @@ module Roguelike
     def ac(wearer : Size? = nil) : Fixed
       return Fixed::ZERO unless @kind.item_class.armor?
 
-      Math.max scaled(@kind.ac) - misfit(wearer), Fixed::ZERO
+      Math.max scaled(@kind.ac) + Fixed.new(affixed AffixStat::Ac) - misfit(wearer), Fixed::ZERO
     end
 
     # What a wearer of size *wearer* loses for wearing this at the wrong
@@ -703,13 +795,13 @@ module Roguelike
     #
     # The count and the id are left out, because a stack that grows is the
     # same stack. `Inventory#signature` adds these up.
-    def known : Tuple(ItemKind, Int32, Ratio, Condition, Blessing, Bool, Bool, Size)
-      {@kind, @level, @quality, @condition, @blessing, @blessing_known, @lit, size}
+    def known : Tuple(ItemKind, Int32, Ratio, Array(Affix), Condition, Blessing, Bool, Bool, Size)
+      {@kind, @level, @quality, affixes, @condition, @blessing, @blessing_known, @lit, size}
     end
 
-    # Whether this and *other* have the same level and quality.
+    # Whether this and *other* have the same level, quality and affixes.
     protected def same_make?(other : Item) : Bool
-      @level == other.level && @quality == other.quality
+      @level == other.level && @quality == other.quality && affixes == other.affixes
     end
 
     # Whether *other* would sit under the same letter as this.
@@ -790,7 +882,8 @@ module Roguelike
     # happens.
     def with_count(count : Int32, id : Int32 = @id) : Item
       found = Item.new @kind, @condition, count, @charges,
-        @blessing, @blessing_known, @lit, @handling, size, age, @creature, @level, @quality
+        @blessing, @blessing_known, @lit, @handling, size, age, @creature, @level, @quality,
+        affixes
       found.eat_raw @eaten || 0
       found.enroll id
       found.set_down if dropped?
@@ -827,6 +920,7 @@ module Roguelike
     protected def hide_behind(before : Item) : Nil
       @level = before.level
       @quality = before.quality
+      @affixes = before.affixes.empty? ? nil : before.affixes.dup
       @condition = before.condition
       @charges = before.charges
       @blessing = before.blessing
@@ -886,7 +980,7 @@ module Roguelike
     end
 
     def hash(hasher)
-      {@kind, @level, @quality, @condition, @count, @charges,
+      {@kind, @level, @quality, affixes, @condition, @count, @charges,
        @blessing, @blessing_known, @lit, size, age, eaten, @creature}.hash hasher
     end
 
@@ -897,6 +991,7 @@ module Roguelike
       io << ' ' << @condition if !@condition.plain?
       io << " L" << @level if @level > 1
       io << " q" << @quality.value unless @quality.value.zero?
+      affixes.each { |affix| io << ' ' << affix.kind << ':' << affix.roll.value }
       io << " lit" if @lit
       io << ' ' << size unless size.medium?
       io << " age " << age if @age

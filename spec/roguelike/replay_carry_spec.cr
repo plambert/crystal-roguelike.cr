@@ -147,7 +147,7 @@ Spectator.describe "a replay log carried across a save" do
     recording(where) do
       game = play fresh, 15, 1_u64
       store.write game
-      play game, 15, 3_u64
+      play game, 15, 4_u64
       store.write game
       Log.ended nil
 
@@ -167,12 +167,12 @@ Spectator.describe "a replay log carried across a save" do
     store = Playing.store
 
     recording(where) do
-      game = play fresh, 20, 1_u64
+      game = play fresh, 15, 1_u64
       store.write game
       play game, 20, 3_u64
       Log.ended Exception.new("crashed")
 
-      play loaded(store), 20, 7_u64
+      play loaded(store), 20, 4_u64
     end
 
     file = only where

@@ -51,6 +51,7 @@ module Roguelike::Ui
       lines << blessing(item) unless item.food? || item.remains? || item.reagent? || item.refuse?
       lines << marked(Palette.burning, Palette::LIT_WORD) if item.lit?
       lines.concat facts(game, item)
+      item.affixes.each { |affix| lines << affixed(item, affix) }
       lines << "weight #{item.weight}"
       lines << "cursed: it will not leave a slot" if item.blessing_known? && item.cursed?
 
@@ -234,7 +235,7 @@ module Roguelike::Ui
 
     # How long one use of *item* takes, as a word and as a number.
     private def self.pace(verb : String, item : Item) : String
-      cost = item.kind.swing
+      cost = item.swing
       "#{verb} #{Costs.pace_word cost} (#{cost})"
     end
 
@@ -282,6 +283,52 @@ module Roguelike::Ui
       found << "parry #{item.parry}" unless item.parry.zero?
       found << "deflect #{item.deflect}" unless item.deflect.zero?
       found.join ", "
+    end
+
+    # What one affix does on *item*, with the affix named after it, as in
+    # "crit +3.2% (keen)".
+    def self.affixed(item : Item, affix : Affix) : String
+      value = affix.value item.level
+      facts = affix.kind.facts
+      said = case facts.stat
+             in .to_hit?          then "to hit #{signed Fixed.new(value)}"
+             in .crit?            then "crit #{Ratio.new(value).percent}"
+             in .damage?          then "damage #{Ratio.new(value).percent}"
+             in .swing?           then paced(item, value)
+             in .penetration?     then "ignores #{Chance.clamped value} of DR"
+             in .crit_multiplier? then "crit multiplier #{signed Fixed.new(value // 100)}"
+             in .lucky?           then "lucky #{Ratio.new(value).percent}"
+             in .parry?           then parried(facts, value)
+             in .ac?              then "AC #{signed Fixed.new(value)}"
+             in .dr?              then "DR #{signed Fixed.new(value)}"
+             in .dodge?           then "dodge #{Ratio.new(value).percent}"
+             in .deflect?         then "deflect #{Ratio.new(value).percent}"
+             in .lucky_shift?     then "attackers get lucky #{Ratio.new(value).percent}"
+             in .spikes?          then spiked(item)
+             end
+      "#{said} (#{affix.kind.name})"
+    end
+
+    # What a change of *value* to the cost of a blow does on *item*.
+    private def self.paced(item : Item, value : Int32) : String
+      word = value < 0 ? "quicker" : "slower"
+      return "attacks #{Ratio.new(value.abs).percent.lchop('+')} #{word}" unless item.kind.item_class.melee?
+
+      "swing #{Ratio.new(value.abs).percent.lchop('+')} #{word}"
+    end
+
+    # What a parry affix of *value* adds, and its stun when it has one.
+    private def self.parried(facts : AffixFacts, value : Int32) : String
+      found = "parry #{Ratio.new(value).percent}"
+      return found if facts.stun.zero?
+
+      "#{found}, and a parry has a #{facts.stun} chance to stun"
+    end
+
+    # What the spikes on *item* do to an attacker it parries.
+    private def self.spiked(item : Item) : String
+      spikes = item.parry_effects.find(&.damage).try(&.damage)
+      spikes ? "a parry cuts the attacker for #{spikes}" : "its spikes hurt an attacker it parries"
     end
 
     # *value* with its sign, as in "+1.5".
