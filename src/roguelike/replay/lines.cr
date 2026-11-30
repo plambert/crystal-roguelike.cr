@@ -31,7 +31,10 @@ module Roguelike
     #
     # Format 6 gives magic items their affixes, so every older file is
     # refused.
-    FORMAT = 6
+    #
+    # Format 7 rolls how many uses identify each item, which moves the
+    # item streams, so every older file is refused.
+    FORMAT = 7
 
     # The formats this build reads.
     READS = FORMAT..FORMAT

@@ -51,9 +51,10 @@ module Roguelike::Ui
       lines << blessing(item) unless item.food? || item.remains? || item.reagent? || item.refuse?
       lines << marked(Palette.burning, Palette::LIT_WORD) if item.lit?
       lines.concat facts(game, item)
-      item.affixes.each { |affix| lines << affixed(item, affix) }
+      lines.concat affix_lines(item)
       lines << "weight #{item.weight}"
       lines << "cursed: it will not leave a slot" if item.blessing_known? && item.cursed?
+      lines << UNMEASURED unless item.identified?
 
       unless game.lore.known? kind
         lines << "nobody has found out what this is"
@@ -61,6 +62,19 @@ module Roguelike::Ui
 
       lines
     end
+
+    # A line for each affix the character can see on *item*. An identified
+    # item gives each one's numbers, and an unidentified one says in words
+    # what its obvious affixes do.
+    private def self.affix_lines(item : Item) : Array(String)
+      return item.affixes.map { |affix| affixed(item, affix) } if item.identified?
+
+      item.shown_affixes.map { |affix| obvious(affix) }
+    end
+
+    # What is written about a weapon or a piece of armor that is not
+    # identified.
+    UNMEASURED = "you have not worked out how good this one is"
 
     # What to write about *creature*, as far as the character has made it out.
     #
@@ -197,23 +211,26 @@ module Roguelike::Ui
     # What a weapon swung by hand does.
     #
     # A melee weapon says what the character would do with it in a turn, in
-    # the armor they have on.
+    # the armor they have on. An unidentified one says how fast it swings
+    # and no more.
     private def self.hitting(game : Game, item : Item) : Array(String)
       melee = item.kind.item_class.melee?
+      known = item.identified?
       found = [] of String
-      found << "to hit #{signed item.to_hit}" if melee
-      found << "damage #{item.span}"
-      found << pace(melee ? "swing" : "throw", item)
+      found << "to hit #{signed item.to_hit}" if melee && known
+      found << "damage #{item.span}" if known
+      found << pace(melee ? "swing" : "throw", item.seeming)
       found << "thrown #{item.kind.reach} squares" if item.kind.reach > 0
-      found << rate(game, item) if melee
+      found << rate(game, item) if melee && game.player.rate_known?(item)
       found
     end
 
     # What the character does in one turn holding *item*, as "3.21 dps
-    # against the orc".
+    # against the orc". The rate is "about" while the gear of the creature
+    # fought is not all identified.
     def self.rate(game : Game, item : Item? = game.player.wielded) : String
-      against, whom = target game
-      "#{dps game.player.per_turn(against, item)} dps against #{whom}"
+      against, whom, exact = target game
+      "#{exact ? "" : "about "}#{dps game.player.per_turn(against, item)} dps against #{whom}"
     end
 
     # A damage rate written the way the game writes it, to two places.
@@ -222,15 +239,19 @@ module Roguelike::Ui
       "#{value // Fixed::SCALE}.#{(value % Fixed::SCALE).to_s.rjust(2, '0')}"
     end
 
-    # The defense a damage rate is worked out against, and what to call it.
+    # The defense a damage rate is worked out against, what to call it, and
+    # whether the rate is exact.
     #
     # The creature being fought, while the bar for it shows. Otherwise
-    # `Combat::REFERENCE`.
-    def self.target(game : Game) : {Defense, String}
+    # `Combat::REFERENCE`. A piece of the creature's gear that is not
+    # identified counts as an average one for the floor, and the rate is
+    # then not exact.
+    def self.target(game : Game) : {Defense, String, Bool}
       creature = game.fought
-      return {Combat::REFERENCE, "AC #{Combat::REFERENCE.ac}"} unless creature
+      return {Combat::REFERENCE, "AC #{Combat::REFERENCE.ac}", true} unless creature
 
-      {creature.defense, Naming.creature(creature, game.fought_regard)}
+      {creature.defense(game.depth), Naming.creature(creature, game.fought_regard),
+       creature.gear_known?}
     end
 
     # How long one use of *item* takes, as a word and as a number.
@@ -241,8 +262,9 @@ module Roguelike::Ui
 
     # What a ranged weapon does, and what it takes.
     private def self.shooting(item : Item) : Array(String)
-      found = ["to hit #{signed item.to_hit}, draw #{item.draw}",
-               "shoots #{item.kind.reach} squares", pace("shot", item)]
+      found = [] of String
+      found << "to hit #{signed item.to_hit}, draw #{item.draw}" if item.identified?
+      found << "shoots #{item.kind.reach} squares" << pace("shot", item)
       ammunition = item.kind.ammunition
       found << "takes #{ammunition.plural}" if ammunition
       found
@@ -258,15 +280,19 @@ module Roguelike::Ui
 
     # What a piece of armor does, where it goes, and what it does to the
     # pace.
+    #
+    # An unidentified piece leaves out its rating, and its cost to a blow is
+    # its kind's.
     private def self.worn(item : Item) : Array(String)
       kind = item.kind
       where = kind.slot
-      found = [rating(item)]
+      found = [] of String
+      found << rating(item) if item.identified?
       found << "worn on the #{where.to_s.downcase}" if where
       return found << "does not change your pace" unless where.try(&.body?) || where.try(&.shield?)
 
       found << (where.try(&.body?) ? walking(kind.bulk) : "does not slow a step")
-      blow = Costs.blow_drag [item]
+      blow = Costs.blow_drag [item.seeming]
       found << (blow > 0 ? "attacks #{Costs.share blow} slower (+#{percent blow}%)" : UNHURRIED)
       found
     end
@@ -305,6 +331,28 @@ module Roguelike::Ui
              in .deflect?         then "deflect #{Ratio.new(value).percent}"
              in .lucky_shift?     then "attackers get lucky #{Ratio.new(value).percent}"
              in .spikes?          then spiked(item)
+             end
+      "#{said} (#{affix.kind.name})"
+    end
+
+    # What an obvious affix does, in words, with the affix named after it,
+    # as in "it hits harder than most (heavy)". Its numbers wait for the
+    # item to be identified.
+    def self.obvious(affix : Affix) : String
+      facts = affix.kind.facts
+      lower = facts.low < 0 || facts.high < 0
+      said = case facts.stat
+             in .spikes?                    then "its spikes hurt an attacker it parries"
+             in .swing?                     then lower ? "it quickens your attacks" : "it slows your attacks"
+             in .damage?                    then lower ? "it hits softer than most" : "it hits harder than most"
+             in .dr?                        then "it turns blows better than most"
+             in .ac?                        then lower ? "it guards worse than most" : "it guards better than most"
+             in .to_hit?                    then lower ? "it is hard to aim" : "it is easy to aim"
+             in .crit?, .crit_multiplier?   then "it strikes deep now and then"
+             in .penetration?               then "it bites through armor"
+             in .lucky?                     then "it brings luck"
+             in .lucky_shift?               then "it brings bad luck"
+             in .parry?, .dodge?, .deflect? then "it helps you turn attacks aside"
              end
       "#{said} (#{affix.kind.name})"
     end

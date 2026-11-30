@@ -27,7 +27,10 @@ module Roguelike
     #
     # Format 4 gives a magic item its affixes. A format 3 file would load
     # every item plain.
-    FORMAT = 4
+    #
+    # Format 5 marks an item unidentified and counts its uses. A format 4
+    # file would load every item identified.
+    FORMAT = 5
 
     # A file whose format is not `FORMAT`.
     class Refused < Exception

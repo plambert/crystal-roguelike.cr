@@ -130,8 +130,11 @@ module Roguelike
     # *size* is who a piece of armor is cut for. It rolls nothing, and
     # anything that is not armor ignores it.
     #
-    # The affixes roll last, and only with a *depth*. *shallower* rolls them
+    # The affixes roll next, and only with a *depth*. *shallower* rolls them
     # as if the floor were that many floors shallower. See `Affixes.roll`.
+    #
+    # An item that has rolled stats rolls last how many uses identify it,
+    # and starts unidentified.
     def self.make(rng : Rng, kind : ItemKind, conditions = CONDITIONS,
                   depth : Int32? = nil, size : Size = Size::Medium,
                   shallower : Int32 = 0) : Item
@@ -142,7 +145,16 @@ module Roguelike
       affixes = depth ? Affixes.roll(rng, kind, level, depth, blessing, shallower) : Item::NO_AFFIXES
 
       Item.new kind, condition, count, blessing: blessing, size: size,
-        level: level, quality: quality, affixes: affixes
+        level: level, quality: quality, affixes: affixes, uses_to_know: uses_to_know(rng, kind)
+    end
+
+    # How many uses identify an item of *kind*, rolled on *rng*. `nil`
+    # without a roll for a kind that has no rolled stats.
+    def self.uses_to_know(rng : Rng, kind : ItemKind) : Int32?
+      return unless Affixes.carries? kind
+
+      range = Item::USES_TO_KNOW
+      range.begin + rng.below(range.size)
     end
 
     # The level and the quality of one item of *kind* with *blessing*,

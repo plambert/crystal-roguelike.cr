@@ -2461,6 +2461,7 @@ module Roguelike
           with_facts(Event::Attack.new(true, target: creature.id,
             damage: blow.damage.rounded, with: weapon, flanking: flanking),
             fight_facts(nil, creature, held, roll: roll, blow: blow))
+        tested blow, swung_item, creature.worn, wearer: creature
         kill creature, held unless creature.alive?
       else
         line = "You miss the #{creature.label}."
@@ -2469,6 +2470,7 @@ module Roguelike
           with_facts(Event::Attack.new(false, target: creature.id,
             with: weapon, flanking: flanking, parried: blow.outcome.parried?),
             fight_facts(nil, creature, held, roll: roll, blow: blow))
+        tested blow, swung_item, creature.worn, wearer: creature
         riposte_on_player creature, blow
       end
 
@@ -2610,6 +2612,42 @@ module Roguelike
     private def with_facts(event : T, facts : Events::Facts) : T forall T
       event.facts = facts
       event
+    end
+
+    # Counts one attack toward identifying the gear on both sides of it.
+    #
+    # *weapon* is what struck, or the launcher that sent the shot. It counts
+    # when *blow* landed. Every piece in *worn* counts, because the attack
+    # reached the to-hit roll. *wielder* and *wearer* hold them, and are
+    # `nil` for the character. The caller decides that the character
+    # witnessed the attack.
+    private def tested(blow : Strike, weapon : Item?, worn : Array(Item),
+                       wielder : Monster? = nil, wearer : Monster? = nil) : Nil
+      weapon.try { |item| measured item, wielder if blow.landed? }
+      worn.each { |item| measured item, wearer }
+    end
+
+    # Counts one use of *item*, held by *holder*, and says so when that use
+    # identified it. *holder* is `nil` for the character.
+    private def measured(item : Item, holder : Monster?) : Nil
+      before = @lore.noun_for item, blessing: false
+      return unless item.use
+
+      whose = holder ? "the #{holder.label}'s" : "the"
+      line = "You have the measure of #{whose} #{before}."
+      line += " It is #{name item}." unless @lore.noun_for(item, blessing: false) == before
+      say line, Event::Measured.new(item.id, name(item), holder.try(&.id))
+    end
+
+    # What the character swings, as an item that use can identify. `nil`
+    # for bare hands.
+    private def swung_item : Item?
+      @player.wielded.try { |item| item if Player.swung? item }
+    end
+
+    # Every piece the character wears.
+    private def worn_items : Array(Item)
+      @player.worn.map &.[1]
     end
 
     # The facts of a blow, a kill or a death, for the events file.
@@ -2936,11 +2974,13 @@ module Roguelike
           with_facts(Event::Attack.new(true, target: creature.id,
             damage: blow.damage.rounded, with: noun),
             fight_facts(nil, creature, weapon, launcher, roll, blow))
+        tested blow, launcher || weapon, creature.worn, wearer: creature
         kill creature, weapon, launcher unless creature.alive?
       else
         say "The #{noun} misses the #{creature.label}.",
           with_facts(Event::Attack.new(false, target: creature.id, with: noun),
             fight_facts(nil, creature, weapon, launcher, roll, blow))
+        tested blow, launcher || weapon, creature.worn, wearer: creature
       end
 
       wake creature, ranged: true if creature.alive?
@@ -3440,12 +3480,14 @@ module Roguelike
           say told(blow, "The #{noun} hits you", "The #{noun} grazes you"),
             with_facts(Event::Attack.new(true, attacker: shooter,
               damage: blow.damage.rounded, with: noun), facts)
+          tested blow, weapon, worn_items, wielder: creature
           character_died creature, one, weapon unless @player.alive?
         else
           @assailed += 1
           say "The #{noun} misses you.",
             with_facts(Event::Attack.new(false, attacker: shooter, with: noun),
               fight_facts(creature, nil, one, weapon, roll, blow))
+          tested blow, weapon, worn_items, wielder: creature
           spot = stray creature.at, spot
         end
       else
@@ -3689,6 +3731,7 @@ module Roguelike
           with_facts(Event::Attack.new(true, attacker: creature.id,
             damage: blow.damage.rounded, flanking: flanking),
             fight_facts(creature, nil, held, roll: roll, blow: blow))
+        tested blow, held, worn_items, wielder: creature
         character_died creature, held unless @player.alive?
       else
         line = "The #{creature.label} misses you."
@@ -3697,6 +3740,7 @@ module Roguelike
           with_facts(Event::Attack.new(false, attacker: creature.id,
             flanking: flanking, parried: blow.outcome.parried?),
             fight_facts(creature, nil, held, roll: roll, blow: blow))
+        tested blow, held, worn_items, wielder: creature
         riposte_on_creature creature, blow
       end
 
@@ -3786,6 +3830,7 @@ module Roguelike
             target: victim.id, parried: blow.outcome.parried?),
             fight_facts(creature, victim, creature.wielded, roll: roll, blow: blow))
       end
+      tested blow, creature.wielded, victim.worn, creature, victim if shown
 
       standing = blow.landed? || riposte_in_brawl(victim, creature, blow, shown)
 
@@ -5721,22 +5766,26 @@ module Roguelike
     end
 
     # What the character has yet to learn about an item.
+    #
+    # A member is never removed and never reordered.
     @[Flags]
     enum Unlearned
       Kind
       Blessing
+      Stats
     end
 
     # What is left to learn about *item*.
     #
     # *reading* is the kind of the scroll being read. Reading it names that
     # kind, so only the blessing is left to learn on another of the same kind.
-    # A kind that is known shows its level and quality, so there is nothing
-    # more to learn of them apart from the kind.
+    # The rolled stats of a weapon or a piece of armor are left to learn
+    # until it is identified.
     def unlearned(item : Item, reading : ItemKind? = nil) : Unlearned
       found = Unlearned::None
       found |= Unlearned::Kind unless @lore.known?(item.kind) || item.kind == reading
       found |= Unlearned::Blessing unless item.blessing_known?
+      found |= Unlearned::Stats unless item.identified?
       found
     end
 
@@ -7132,12 +7181,13 @@ module Roguelike
       identify_one choice
     end
 
-    # Learns the kind and the blessing of *item* under *letter*. Answers
-    # whether either was news.
+    # Learns the kind, the stats and the blessing of *item* under
+    # *letter*. Answers whether any of them was news.
     private def make_out(letter : Char, item : Item) : Bool
       kind = @lore.learn item.kind
+      stats = item.identify
       blessing = learned letter, item
-      kind || blessing
+      kind || stats || blessing
     end
 
     # An uncursed scroll, which names the carried item under *choice*.

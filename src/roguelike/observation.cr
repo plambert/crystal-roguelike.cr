@@ -204,7 +204,8 @@ module Roguelike
       getter level : Int32
       getter experience : Int32
 
-      # What an attack on them is reduced by.
+      # What an attack on them is reduced by. An unidentified piece counts as
+      # `Item#seeming` gives it.
       getter armor_class : Int32
 
       # What they are carrying in coins.
@@ -268,7 +269,7 @@ module Roguelike
           max_hit_points: player.max_hit_points.ceil,
           level: player.level,
           experience: player.experience,
-          armor_class: player.armor_class,
+          armor_class: player.armor_class(seen: true),
           gold: player.gold,
           attributes: player.attributes,
           statuses: statuses,
@@ -414,7 +415,8 @@ module Roguelike
       # The mean of what one blow does. `nil` wherever `#damage` is `nil`.
       #
       # It is the mean of `Item#span`, so level, quality and condition are
-      # in it.
+      # in it. For an unidentified item it is the mean of `Item#seeming`,
+      # which is all the character can be shown.
       getter damage_average : Float64?
 
       # What it does in one turn of the world. `nil` wherever `#damage` is.
@@ -426,7 +428,7 @@ module Roguelike
       #
       # A bot choosing which weapon to fight with wants this one. One
       # choosing which to throw wants `#damage_average`, because a throw is
-      # one blow.
+      # one blow. An unidentified item gives the rate of `Item#seeming`.
       getter damage_per_turn : Float64?
 
       # What it takes off an attack against whoever wears it. `nil` short of
@@ -434,7 +436,8 @@ module Roguelike
       # armor.
       #
       # `Item#ac`, rounded. Level, quality and condition are in it and it is
-      # never below zero.
+      # never below zero. An unidentified item gives the AC of
+      # `Item#seeming`.
       getter armor : Int32?
 
       # How many uses a wand has left. `nil` for anything else.
@@ -485,7 +488,8 @@ module Roguelike
         kind = item.kind
         known = lore.known? kind
         hits = known ? Seen.hitting(item) : nil
-        average, per_turn = hits ? Seen.rates(item) : {nil, nil}
+        shown = item.seeming
+        average, per_turn = hits ? Seen.rates(shown) : {nil, nil}
 
         new id: item.id,
           name: lore.name(item),
@@ -502,7 +506,7 @@ module Roguelike
           damage: hits,
           damage_average: average,
           damage_per_turn: per_turn,
-          armor: known ? Seen.guarding(item) : nil,
+          armor: known ? Seen.guarding(shown) : nil,
           charges: item.charges,
           letter: letter,
           slot: slot,

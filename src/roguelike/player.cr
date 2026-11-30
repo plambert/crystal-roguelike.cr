@@ -244,10 +244,31 @@ module Roguelike
     #
     # The events file and the observation carry this in place of the old
     # armor class. Combat reads `#defense`.
-    def armor_class : Int32
-      total = worn.sum(Fixed::ZERO) { |_slot, item| item.ac SIZE }
+    #
+    # *seen* counts each unidentified piece as `Item#seeming` gives it, which
+    # is what the character can be shown.
+    def armor_class(seen : Bool = false) : Int32
+      total = worn.sum(Fixed::ZERO) { |_slot, item| (seen ? item.seeming : item).ac SIZE }
 
       Math.max total.rounded + worn_attributes.modifier(Attributes::Which::Dexterity), 0
+    end
+
+    # Whether every piece worn is identified.
+    def armor_known? : Bool
+      worn.all? { |_slot, item| item.identified? }
+    end
+
+    # Whether the character knows every stat their melee rate in a turn
+    # reads, holding *held*.
+    #
+    # The weapon has to be identified. A piece of armor that is not counts
+    # only when an obvious affix on it changes the cost of a blow.
+    def rate_known?(held : Item? = wielded) : Bool
+      return false if held && Player.swung?(held) && !held.identified?
+
+      worn.all? do |_slot, item|
+        item.identified? || item.shown_affixes.none?(&.kind.facts.stat.swing?)
+      end
     end
 
     # What the character adds to a swing, in d20 points.
@@ -257,12 +278,14 @@ module Roguelike
     # observation carry this. Combat reads `#offense`.
     #
     # *held* is the wielded weapon unless another is named.
-    def to_hit(held : Item? = wielded) : Int32
+    #
+    # *seen* counts an unidentified weapon as `Item#seeming` gives it.
+    def to_hit(held : Item? = wielded, seen : Bool = false) : Int32
       bonus = worn_attributes.modifier(Attributes::Which::Dexterity) - @sustenance.to_hit_penalty +
               fed_melee
       return bonus unless held && Player.swung?(held)
 
-      bonus + held.to_hit.rounded
+      bonus + (seen ? held.seeming : held).to_hit.rounded
     end
 
     # Whether what is in the hand is swung for its own span.

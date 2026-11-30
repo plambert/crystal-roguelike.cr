@@ -570,14 +570,26 @@ module Roguelike
     #
     # Its kind's own numbers, with its dexterity's dodge, and every piece it
     # wears and the weapon in its hand stacked on them.
-    def defense : Defense
+    #
+    # With a *seeming* level, each piece the character has not identified
+    # counts as `Item#seeming` gives it at that level. That is what the
+    # character can be shown.
+    def defense(seeming : Int32? = nil) : Defense
       facts = kind.facts
       gear = worn
       swung.try { |weapon| gear << weapon }
+      gear = gear.map { |item| item.seeming(seeming).as(Item) } if seeming
 
       Combat.defense gear, kind.size, ac: facts.ac, dr: facts.dr,
         dodges: [facts.dodge, Combat.dexterity_dodge(@attributes.dexterity)],
         parries: [facts.parry], effects: facts.parry_effects, deflects: [facts.deflect]
+    end
+
+    # Whether the character has identified everything it wears and the
+    # weapon in its hand.
+    def gear_known? : Bool
+      weapon = swung
+      worn.all?(&.identified?) && (weapon.nil? || weapon.identified?)
     end
 
     # What one of its blows costs, in energy.

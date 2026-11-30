@@ -341,7 +341,7 @@ module Roguelike::Ui
       @number_names.put_right "Turn", Palette.faint
 
       @numbers.clear
-      @numbers.put 0, player.armor_class.to_s, Palette.strong
+      @numbers.put 0, CharacterPane.armor_class(player), Palette.strong
       @numbers.put GOLD, player.gold.to_s, Palette.coin
       @numbers.put_right game.turn.to_s, Palette.plain
 
@@ -351,7 +351,23 @@ module Roguelike::Ui
       written_slots game
       written_pack game
 
-      @scoring.summary = "AC #{player.armor_class}"
+      @scoring.summary = "AC #{CharacterPane.armor_class(player)}"
+    end
+
+    # The character's AC as the pane writes it. Unidentified armor counts
+    # as `Item#seeming` gives it, and a `~` in front says so.
+    def self.armor_class(player : Player) : String
+      shown = player.armor_class(seen: true).to_s
+      player.armor_known? ? shown : "~#{shown}"
+    end
+
+    # The melee rate the pacing row writes against *against*. "?" while a
+    # stat it needs is not identified, and a `~` in front while *exact* is
+    # false.
+    def self.rate(player : Player, against : Defense, exact : Bool) : String
+      return "? dps" unless player.rate_known?
+
+      "#{exact ? "" : "~"}#{Detail.dps player.per_turn(against)} dps"
     end
 
     # The experience bar: how far through the level the character is.
@@ -480,15 +496,15 @@ module Roguelike::Ui
     #
     # A haste or a slow is in the walking, and so is the body armor. The
     # damage rate is against the creature being fought, or against
-    # `Combat::REFERENCE`, as the weapon's detail box says.
+    # `Combat::REFERENCE`, as the weapon's detail box says. See `.rate`.
     private def written_pacing(game : Game) : Nil
       player = game.player
-      against, _whom = Detail.target game
+      against, _whom, exact = Detail.target game
 
       @pacing.clear
       @pacing.put 0, "Walk", Palette.faint
       @pacing.put GOLD, "#{player.speed * 100 // player.stride}%", Palette.plain
-      @pacing.put_right "#{Detail.dps player.per_turn(against)} dps", Palette.plain
+      @pacing.put_right CharacterPane.rate(player, against, exact), Palette.plain
     end
 
     # The noise bar: how many squares the character's recent noise carries.
