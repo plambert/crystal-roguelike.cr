@@ -542,8 +542,7 @@ module Roguelike
       scaled @kind.facts.draw
     end
 
-    # The kind's old dice. A blow at a door rolls them, and the observation
-    # reports them.
+    # The kind's old dice. A blow at a door rolls them.
     def damage : Dice
       @kind.damage
     end
