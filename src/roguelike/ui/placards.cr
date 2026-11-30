@@ -213,7 +213,7 @@ module Roguelike::Ui
 
       entries.each do |letter, item|
         slot = game.slot_of letter
-        name = lore.name item
+        name = lore.name item, numbers: true
         name = "#{name} (#{slot.note})" if slot
 
         lines << "  #{name}"

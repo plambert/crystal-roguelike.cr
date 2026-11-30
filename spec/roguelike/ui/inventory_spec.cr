@@ -116,8 +116,8 @@ Spectator.describe "picking up and dropping" do
       run.press "i"
 
       expect(run.menu.showing?).to be_true
-      expect(run.menu.entries.map &.text).to contain " a dagger"
-      expect(run.menu.entries.map &.text).to contain " 9 arrows"
+      expect(run.menu.entries.map &.text).to contain " a dagger (+1.5, 3.3dps)"
+      expect(run.menu.entries.map &.text).to contain " 9 arrows (1.0–6.0)"
     end
 
     it "closes on Escape" do

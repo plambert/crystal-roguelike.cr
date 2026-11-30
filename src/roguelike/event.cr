@@ -264,12 +264,46 @@ module Roguelike
       # True when the target parried the blow. `nil` otherwise.
       getter parried : Bool?
 
+      # True when the target dodged the attack. `nil` otherwise.
+      getter dodged : Bool?
+
+      # True when the target deflected the missile. `nil` otherwise.
+      getter deflected : Bool?
+
+      # True when the attack failed and the lucky roll turned it into a
+      # hit. `nil` otherwise.
+      getter lucky : Bool?
+
+      # True when the hit was a crit. `nil` otherwise.
+      getter crit : Bool?
+
       def initialize(@hit : Bool, @attacker : Int32? = nil,
                      @target : Int32? = nil, @damage : Int32? = nil,
                      @with : String? = nil, flanking : Bool = false,
-                     parried : Bool = false)
+                     parried : Bool = false, dodged : Bool = false,
+                     deflected : Bool = false, lucky : Bool = false,
+                     crit : Bool = false)
         @flanking = true if flanking
         @parried = true if parried
+        @dodged = true if dodged
+        @deflected = true if deflected
+        @lucky = true if lucky
+        @crit = true if crit
+      end
+
+      # An attack that *blow* settled, with the outcome it rolled.
+      #
+      # An attack that failed says why: parried, dodged or deflected, and a
+      # plain miss for neither. A hit says whether it was lucky and whether
+      # it was a crit.
+      def self.of(blow : Strike, attacker : Int32? = nil, target : Int32? = nil,
+                  with held : String? = nil, flanking : Bool = false) : Attack
+        landed = blow.landed?
+        outcome = blow.outcome
+        new landed, attacker: attacker, target: target,
+          damage: landed ? blow.damage.rounded : nil, with: held, flanking: flanking,
+          parried: !landed && outcome.parried?, dodged: !landed && outcome.dodged?,
+          deflected: !landed && outcome.deflected?, lucky: blow.lucky?, crit: blow.crit?
       end
     end
 

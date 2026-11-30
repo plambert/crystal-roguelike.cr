@@ -214,6 +214,26 @@ module Roguelike
       found
     end
 
+    # What the character can be shown of this item's stats.
+    #
+    # `#seeming` at *level* while it is unidentified. Once it is identified,
+    # itself, except that a blessing the character does not know adds no
+    # line. The blessed line is in play, but showing it would tell the
+    # blessing.
+    def shown(level : Int32 = 1) : Item
+      return seeming(level) unless identified?
+      return self if @blessing_known || !blessed?
+
+      found = copy
+      found.hide_blessing
+      found
+    end
+
+    # Makes the blessing plain, for a copy that shows only what is known.
+    protected def hide_blessing : Nil
+      @blessing = Blessing::Uncursed
+    end
+
     # *affixes* as an item of *kind* holds them. `nil` when there are none
     # or the kind carries none.
     def self.kept(kind : ItemKind, affixes : Array(Affix)) : Array(Affix)?

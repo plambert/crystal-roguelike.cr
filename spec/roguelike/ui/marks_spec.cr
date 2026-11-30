@@ -84,13 +84,13 @@ Spectator.describe "the marks against a row of a list" do
     it "holds the article" do
       run = carrying [Item.new Kind::Dagger]
 
-      expect(pack(run).first.text).to eq " a dagger"
+      expect(pack(run).first.text).to eq " a dagger (+1.5, 3.3dps)"
     end
 
     it "holds the count" do
       run = carrying [Item.new Kind::Arrow, count: 9]
 
-      expect(pack(run).first.text).to eq " 9 arrows"
+      expect(pack(run).first.text).to eq " 9 arrows (1.0–6.0)"
     end
 
     # The names line up down the list. Two cells hold every count up to
@@ -100,14 +100,14 @@ Spectator.describe "the marks against a row of a list" do
       run = carrying [Item.new(Kind::Arrow, count: 120), Item.new(Kind::Dagger)]
       rows = pack run
 
-      expect(rows[0].text).to eq "120 arrows"
-      expect(rows[1].text).to eq "  a dagger"
+      expect(rows[0].text).to eq "120 arrows (1.0–6.0)"
+      expect(rows[1].text).to eq "  a dagger (+1.5, 3.3dps)"
     end
 
     it "is blank for a name that takes no article" do
       run = carrying [Item.new Kind::LeatherArmor]
 
-      expect(pack(run).first.text).to eq "   leather armor"
+      expect(pack(run).first.text).to eq "   leather armor (AC 2.4)"
     end
   end
 

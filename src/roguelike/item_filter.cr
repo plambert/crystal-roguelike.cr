@@ -202,8 +202,19 @@ module Roguelike
         in .stacks?        then @held.any?(&.might_be?(item))
         in .quiver?        then quiver? item
         in .spoiled?       then item.food? && item.freshness.rotten?
-        in .better?        then Appraisal.better? item, @player, @lore
+        in .better?        then worth_a_look? item
         end
+      end
+
+      # Whether *item* is better than what the character uses, as
+      # `Appraisal.better?` says. A melee weapon or a piece of armor it
+      # cannot judge, such as an unidentified one, counts as better, since
+      # it is worth a look. Anything else it cannot judge stays `nil`.
+      private def worth_a_look?(item : Item) : Bool?
+        found = Appraisal.better? item, @player, @lore
+        return found unless found.nil?
+
+        true if item.kind.item_class.melee? || item.kind.item_class.armor?
       end
 
       # Whether the quiver takes *item* back. A full quiver takes what it

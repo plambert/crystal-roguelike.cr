@@ -147,7 +147,7 @@ Spectator.describe "what a monster wields and wears" do
 
       expect(game.wear letter).to be_false
       expect(game.player.in_slot Slot::Body).to be_nil
-      expect(game.log.lines.last).to eq "You cannot wear small leather armor, " \
+      expect(game.log.lines.last).to eq "You cannot wear small leather armor (AC 2.4), " \
                                         "which was made for somebody smaller."
     end
 
@@ -287,7 +287,7 @@ Spectator.describe "what a monster wields and wears" do
 
       game.wait
 
-      expect(game.log.lines).to contain "The goblin scout drops a dagger and picks up a short sword."
+      expect(game.log.lines).to contain "The goblin scout drops a dagger (+1.5, 3.3dps) and picks up a short sword (+1.0, 3.5dps)."
     end
 
     it "leaves everything alone when it is a slime" do
@@ -500,7 +500,7 @@ Spectator.describe "what a monster wields and wears" do
 
       said = Roguelike::Ui::ExaminePane.gear goblin, Roguelike::Lore.new
 
-      expect(said).to eq "It wields a short sword and wears small leather armor and a small cap."
+      expect(said).to eq "It wields a short sword (+1.0, 3.5dps) and wears small leather armor (AC 2.4) and a small cap (AC 0.6)."
     end
 
     it "says nothing for a creature with nothing readied" do

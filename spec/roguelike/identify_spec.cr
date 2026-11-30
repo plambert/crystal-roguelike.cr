@@ -247,7 +247,7 @@ Spectator.describe "identification" do
       expect(mail.identified?).to be_true
       expect(all(game, Event::Measured).map &.holder).to eq [orc.id]
       expect(game.log.lines.any? &.includes?("You have the measure of the orc's chain mail. " \
-                                             "It is sturdy chain mail.")).to be_true
+                                             "It is sturdy chain mail (AC ")).to be_true
     end
   end
 
@@ -329,7 +329,7 @@ Spectator.describe "identification" do
       game.read scroll_letter, sword_letter
 
       expect(sword.identified?).to be_true
-      expect(game.log.lines.any? &.includes?("It is an uncursed keen long sword.")).to be_true
+      expect(game.log.lines.any? &.includes?("It is an uncursed keen long sword (")).to be_true
     end
   end
 
@@ -342,7 +342,8 @@ Spectator.describe "identification" do
 
       expect(player.armor_class(seen: true)).to eq seen
       expect(player.armor_class).to be > seen
-      expect(Roguelike::Ui::CharacterPane.armor_class player).to eq "~#{seen}"
+      expect(Roguelike::Ui::CharacterPane.armor_class player)
+        .to eq "~#{player.base_ac + Item.new(ItemKind::ChainMail).ac(Player::SIZE)}"
       expect(Observation::Character.of(player).armor_class).to eq seen
     end
 

@@ -223,7 +223,7 @@ Spectator.describe "drinking, reading and zapping" do
       game.read 'a', 'b'
 
       expect(game.log.lines.last(2)).to eq [
-        "It is an uncursed dagger.",
+        "It is an uncursed dagger (+1.5, 3.3dps).",
         "You learn that a scroll #{look} is a scroll of identify.",
       ]
       learned = game.events.compact_map(&.as?(Roguelike::Event::Learned))
@@ -247,7 +247,7 @@ Spectator.describe "drinking, reading and zapping" do
 
       game.read 'a', 'b'
 
-      expect(game.log.lines.last).to eq "It is an uncursed dagger."
+      expect(game.log.lines.last).to eq "It is an uncursed dagger (+1.5, 3.3dps)."
       expect(game.log.lines.any? &.starts_with? "You learn").to be_false
       expect(game.events.any?(Roguelike::Event::Learned)).to be_false
     end
@@ -555,7 +555,7 @@ Spectator.describe "drinking, reading and zapping" do
       game.read 'a', 'b'
 
       expect(dagger.blessing_known?).to be_true
-      expect(game.log.lines).to contain "It is a blessed dagger."
+      expect(game.log.lines).to contain "It is a blessed dagger (+1.5, 3.3dps)."
     end
 
     it "is not offered an item with nothing left to learn" do

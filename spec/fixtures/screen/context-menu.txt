@@ -4,21 +4,21 @@
  food                6h │#.>.......#
  water 20/20         7h │####+┌────────────┐
  ▼ Scores               │     │Open       o│
- AC   Gold         Turn │     │Walk here  _│
- 0    0               0 │     │Examine    x│
- St Dx Cn In Sl         │     └────────────┘
+ AC     Gold       Turn │     │Walk here  _│
+ 6.0    0             0 │     │Examine    x│
+ Dodge Parry            │     └────────────┘
+ 0%    0%               │
+ St Dx Cn In Sl         │
  10 10 10 10 10         │
- Walk 111%     0.80 dps │
+ Walk 111%     0.98 dps │
+ Hit  10.0  Crit 3.0%   │
  ▶ Equipment          0 │
  ▶ Pack               0 │
  ▼ Here                 │
    staircase up         │
  ▼ Seen                 │
-   a dagger             │
+   a dagger (+1.5, 3.3… │───────────────────────────────────────────────────────
  ▼ Look                 │
  4, 4                   │
- closed door            │───────────────────────────────────────────────────────
+ closed door            │
  a shut wooden door     │
-                        │
-                        │
-                        │

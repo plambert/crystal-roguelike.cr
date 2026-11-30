@@ -173,10 +173,14 @@ module Roguelike
     # rather than "a cursed -2 spear", and "a scroll" rather than "a scroll
     # YLOH". The default makes everything out, so a caller that is
     # not about distance writes what it has always written.
+    #
+    # *numbers* ends the name of an identified weapon or piece of armor, or
+    # of ammunition, with its numbers. See `.numbers`.
     def name(item : Item, blessing : Bool = true,
              identified : Bool = false,
-             regard : Regard = Regard::Everything) : String
-      noun = noun_for item, blessing, identified, regard
+             regard : Regard = Regard::Everything,
+             numbers : Bool = false) : String
+      noun = noun_for item, blessing, identified, regard, numbers
       return noun if item.kind.proper?
       return "#{item.count} #{noun}" if item.count > 1
       return noun if item.kind.uncountable?
@@ -200,11 +204,48 @@ module Roguelike
     # :ditto:, without the article or the count.
     def noun_for(item : Item, blessing : Bool = true,
                  identified : Bool = false,
-                 regard : Regard = Regard::Everything) : String
+                 regard : Regard = Regard::Everything,
+                 numbers : Bool = false) : String
       return item.kind.label if item.kind.proper?
       return Lore.food_name(item) if (item.food? || item.reagent? || item.refuse?) && regard.everything?
 
-      composed_noun item, blessing, identified, regard
+      noun = composed_noun item, blessing, identified, regard
+      return noun unless numbers && regard.everything? && (identified || known?(item.kind))
+
+      Lore.numbers(item).try { |found| "#{noun} #{found}" } || noun
+    end
+
+    # The numbers an item's name ends with, or `nil` for an item that has
+    # none or is not identified. They are the item's own, with nothing of
+    # its wielder's in them.
+    #
+    #     (+1.1, 3.9dps)      a melee weapon: to-hit and dps
+    #     (+1.6, ×1.1)        a launcher: to-hit and draw
+    #     (2.5–6.0)           ammunition or a thrown thing: damage
+    #     (AC 6.2, DR 1.5)    armor: AC, and DR when it has any
+    #
+    # A blessing nobody knows adds nothing. See `Item#shown`.
+    def self.numbers(item : Item) : String?
+      return unless item.identified?
+
+      shown = item.shown
+      case item.kind.item_class
+      when .melee?
+        return unless shown.span
+
+        "(#{signed shown.to_hit}, #{shown.per_turn}dps)"
+      when .ranged_weapon?
+        "(#{signed shown.to_hit}, #{shown.draw})"
+      when .ammunition?, .thrown?
+        shown.span.try { |span| "(#{span})" }
+      when .armor?
+        shown.dr.zero? ? "(AC #{shown.ac})" : "(AC #{shown.ac}, DR #{shown.dr})"
+      end
+    end
+
+    # *value* with its sign, as in "+1.5".
+    private def self.signed(value : Fixed) : String
+      value < Fixed::ZERO ? value.to_s : "+#{value}"
     end
 
     private def composed_noun(item : Item, blessing : Bool,

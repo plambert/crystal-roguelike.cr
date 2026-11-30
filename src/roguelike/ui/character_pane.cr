@@ -114,9 +114,15 @@ module Roguelike::Ui
     # letters. The word goes inside the bar with the count.
     NOISE_LABEL = "♪"
 
-    # Where the gold starts on the number rows. The armor class has the
-    # columns before it.
-    GOLD = 5
+    # Where the gold starts on the number rows. The AC has the columns
+    # before it.
+    GOLD = 7
+
+    # Where a value starts on a row of names and values, such as the pace.
+    VALUE = 5
+
+    # Where the crit goes on the row of the character's attack.
+    CRIT = 11
 
     # How many pack rows there are. One for every letter the pack has.
     MOST_PACK = Inventory::LETTERS.size
@@ -163,12 +169,20 @@ module Roguelike::Ui
     getter number_names : Line
     getter numbers : Line
 
+    # DR, dodge, parry and deflect, under their names. DR and deflect are
+    # left out while they are zero.
+    getter guard_names : Line
+    getter guards : Line
+
     # The five scores, under their names.
     getter score_names : Line
     getter scores : Line
 
     # How fast the character walks, and their melee damage rate.
     getter pacing : Line
+
+    # The to-hit and the crit chance of the character's blow.
+    getter aim : Line
 
     # The heading over the achievements. Hidden while there are none.
     getter achieved : Line
@@ -217,9 +231,12 @@ module Roguelike::Ui
       @noise = Meter.new NOISE_LABEL, levels: Palette.noise
       @number_names = Line.new
       @numbers = Line.new
+      @guard_names = Line.new
+      @guards = Line.new
       @score_names = Line.new
       @scores = Line.new
       @pacing = Line.new
+      @aim = Line.new
       @achieved = Line.new
       @achieved.hidden = true
       @slots = Slot.listed.map { Line.new }
@@ -251,7 +268,8 @@ module Roguelike::Ui
       @vitals.add @who, @health, @magic, @learning, @food, @water, @lasting, @noisy, @fight
 
       @scoring = InfoPanel.section SCORES
-      @scoring.body.add @number_names, @numbers, @score_names, @scores, @pacing, @achieved
+      @scoring.body.add @number_names, @numbers, @guard_names, @guards, @score_names, @scores,
+        @pacing, @aim, @achieved
 
       @worn = InfoPanel.section WORN
       @slots.each { |row| @worn.body.add row }
@@ -345,8 +363,10 @@ module Roguelike::Ui
       @numbers.put GOLD, player.gold.to_s, Palette.coin
       @numbers.put_right game.turn.to_s, Palette.plain
 
+      written_guards player
       written_scores player
       written_pacing game
+      written_aim player
       written_achievements player
       written_slots game
       written_pack game
@@ -354,11 +374,57 @@ module Roguelike::Ui
       @scoring.summary = "AC #{CharacterPane.armor_class(player)}"
     end
 
-    # The character's AC as the pane writes it. Unidentified armor counts
-    # as `Item#seeming` gives it, and a `~` in front says so.
+    # The character's AC as the pane writes it, as "9.4". Unidentified
+    # armor counts as `Item#shown` gives it, and a `~` in front says so.
     def self.armor_class(player : Player) : String
-      shown = player.armor_class(seen: true).to_s
+      shown = player.defense(shown: true).ac.to_s
       player.armor_known? ? shown : "~#{shown}"
+    end
+
+    # How wide a value is at most on the row of defenses, after its name.
+    # DR takes four cells, as "10.5", and a chance five, as "12.0%".
+    GUARD_WIDTHS = {4, 5, 5, 5}
+
+    # DR, dodge, parry and deflect, each under its name, from the left.
+    #
+    # Each takes the room of its widest value and one cell more, so the
+    # four fit the narrow panel. DR and deflect are left out at zero, and
+    # the ones after them move left. Unidentified armor counts as
+    # `Item#shown` gives it, as for the AC.
+    private def written_guards(player : Player) : Nil
+      defense = player.defense shown: true
+      found = [
+        {"DR", defense.dr.to_s, !defense.dr.zero?},
+        {"Dodge", defense.dodge.to_s, true},
+        {"Parry", defense.parry.to_s, true},
+        {"Defl", defense.deflect.to_s, !defense.deflect.zero?},
+      ]
+
+      @guard_names.clear
+      @guards.clear
+      column = 0
+      found.each_with_index do |(name, value, shown), index|
+        next unless shown
+
+        @guard_names.put column, name, Palette.faint
+        @guards.put column, value, Palette.plain
+        column += Math.max(GUARD_WIDTHS[index], name.size) + 1
+      end
+    end
+
+    # The to-hit and the crit chance of the character's blow, with what is
+    # in the hand. An unidentified weapon counts as `Item#shown` gives it,
+    # and a `~` in front says so.
+    private def written_aim(player : Player) : Nil
+      held = player.wielded
+      offense = player.offense held.try(&.shown)
+      mark = held.nil? || held.identified? ? "" : "~"
+
+      @aim.clear
+      @aim.put 0, "Hit", Palette.faint
+      @aim.put VALUE, "#{mark}#{offense.accuracy}", Palette.plain
+      @aim.put CRIT, "Crit", Palette.faint
+      @aim.put CRIT + VALUE, "#{mark}#{offense.crit}", Palette.plain
     end
 
     # The melee rate the pacing row writes against *against*. "?" while a
@@ -367,7 +433,7 @@ module Roguelike::Ui
     def self.rate(player : Player, against : Defense, exact : Bool) : String
       return "? dps" unless player.rate_known?
 
-      "#{exact ? "" : "~"}#{Detail.dps player.per_turn(against)} dps"
+      "#{exact ? "" : "~"}#{Detail.dps player.per_turn(against, player.wielded.try(&.shown))} dps"
     end
 
     # The experience bar: how far through the level the character is.
@@ -496,14 +562,14 @@ module Roguelike::Ui
     #
     # A haste or a slow is in the walking, and so is the body armor. The
     # damage rate is against the creature being fought, or against
-    # `Combat::REFERENCE`, as the weapon's detail box says. See `.rate`.
+    # `Combat.reference`, as the weapon's detail box says. See `.rate`.
     private def written_pacing(game : Game) : Nil
       player = game.player
       against, _whom, exact = Detail.target game
 
       @pacing.clear
       @pacing.put 0, "Walk", Palette.faint
-      @pacing.put GOLD, "#{player.speed * 100 // player.stride}%", Palette.plain
+      @pacing.put VALUE, "#{player.speed * 100 // player.stride}%", Palette.plain
       @pacing.put_right CharacterPane.rate(player, against, exact), Palette.plain
     end
 

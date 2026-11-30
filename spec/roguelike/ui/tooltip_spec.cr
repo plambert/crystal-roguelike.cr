@@ -111,8 +111,8 @@ Spectator.describe Roguelike::Ui::Tooltip do
 
       expect(run.play.tooltip.written).to eq [
         "a masterwork long sword", "\u2694 weapon in hand", "unknown",
-        "to hit +1.1", "damage 2.8–7.3", "swing slow (120)", "thrown 8 squares",
-        "1.89 dps against AC 8.5",
+        "to hit +1.1", "damage 2.8–7.3", "crit +1.0%", "swing slow (120)", "thrown 8 squares",
+        "4.2 dps", "2.33 dps against a typical foe here", "weight 40",
       ]
     end
 
@@ -207,8 +207,8 @@ Spectator.describe Roguelike::Ui::Tooltip do
       expect(run.play.tooltip.showing?).to be_true
       expect(run.play.tooltip.written).to eq [
         "a masterwork long sword", "\u2694 weapon in hand", "unknown",
-        "to hit +1.1", "damage 2.8–7.3", "swing slow (120)", "thrown 8 squares",
-        "1.89 dps against AC 8.5",
+        "to hit +1.1", "damage 2.8–7.3", "crit +1.0%", "swing slow (120)", "thrown 8 squares",
+        "4.2 dps", "2.33 dps against a typical foe here", "weight 40",
       ]
     end
 
@@ -354,8 +354,9 @@ Spectator.describe Roguelike::Ui::Tooltip do
       point_at run, rows_of(run.nearby.here).last
 
       expect(run.play.tooltip.written).to eq [
-        "a long sword", "unknown", "to hit +1.0", "damage 2.5–6.5", "swing slow (120)",
-        "thrown 8 squares", "1.68 dps against AC 8.5", "weight 40",
+        "a long sword", "unknown", "to hit +1.0", "damage 2.5–6.5", "crit +1.0%",
+        "swing slow (120)", "thrown 8 squares", "3.8 dps", "2.06 dps against a typical foe here",
+        "weight 40",
       ]
     end
 
@@ -385,10 +386,12 @@ Spectator.describe Roguelike::Ui::Tooltip do
 
       point_at run, rows_of(run.nearby.seen).first
 
-      expect(run.play.tooltip.written).to eq [
+      expect(run.play.tooltip.written.first(4)).to eq [
         "goblin fighter", Roguelike::Kind::GoblinWarrior.description,
         "hit points 11/11", "asleep",
       ]
+      expect(run.play.tooltip.written[4..]).to eq Roguelike::Ui::ExaminePane.measure(
+        run.game, run.game.floor.monster(8, 3) || raise "no goblin")
     end
 
     it "writes what an item across the room is" do
@@ -462,6 +465,23 @@ Spectator.describe Roguelike::Ui::Tooltip do
       run.hover_map 7, 1
 
       expect(run.examine.what.text).to eq "goblin fighter"
+    end
+  end
+  describe "its height" do
+    it "counts the rows each line wraps into, and the border" do
+      policy = TermBuf::Unicode.policy
+      lines = ["a long sword", "2.20 dps against a typical foe here"]
+
+      expect(described_class.rows lines, 44, policy).to eq 2
+      expect(described_class.rows lines, 20, policy).to eq 4
+    end
+
+    it "does not cut a line too long for the box" do
+      run = playing 16
+      run.press "i"
+
+      expect(run.play.tooltip.written).to contain "weight 40"
+      expect(run.text).to contain "weight 40"
     end
   end
 end

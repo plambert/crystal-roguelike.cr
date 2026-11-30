@@ -367,7 +367,7 @@ Spectator.describe "aiming" do
       run.press "f"
       run.press "Enter"
 
-      expect(run.log.join " ").to match /arrow (hits|misses) the goblin/
+      expect(run.log.join " ").to match /arrow (hits|grazes|misses|glances off) the goblin|goblin fighter dodges the arrow/
       expect(run.game.player.quivered.try &.count).to eq 11
     end
 
@@ -382,7 +382,7 @@ Spectator.describe "aiming" do
       run.press "t", "c"
       run.press "Enter"
 
-      expect(run.log.join " ").to match /rock (hits|misses) the goblin/
+      expect(run.log.join " ").to match /rock (hits|grazes|misses|glances off) the goblin|goblin fighter dodges the rock/
     end
   end
 
@@ -460,7 +460,7 @@ Spectator.describe "aiming" do
       run.press "f"
       run.press "Enter"
 
-      expect(run.log.join " ").to match /arrow (hits|misses) the goblin/
+      expect(run.log.join " ").to match /arrow (hits|grazes|misses|glances off) the goblin|goblin fighter dodges the arrow/
     end
   end
 

@@ -4528,7 +4528,7 @@ module Roguelike::Ui
       return unless reason && route && route.size >= 2
 
       names = @game.explore_items(route.last, reason).map do |remembered|
-        @game.name remembered.item, remembered.regard
+        @game.called remembered.item, remembered.regard
       end
       Play.heading_for reason, names
     end

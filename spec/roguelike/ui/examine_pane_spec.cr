@@ -134,7 +134,7 @@ Spectator.describe Roguelike::Ui::ExaminePane do
       pane.show floor, 2, 1, lore, Roguelike::Vision.blind(1, 1), knowledge
 
       expect(pane.litter.hidden?).to be_false
-      expect(pane.litter.text).to eq "Here: #{lore.name arrows}, #{lore.name sword}"
+      expect(pane.litter.text).to eq "Here: #{lore.name arrows, numbers: true}, #{lore.name sword, numbers: true}"
     end
 
     it "shows the coordinates it had been hiding" do
@@ -167,6 +167,63 @@ Spectator.describe Roguelike::Ui::ExaminePane do
     it "starts cleared" do
       expect(pane.what.text).to eq Roguelike::Ui::ExaminePane::NOTHING
       expect(pane.where.hidden?).to be_true
+    end
+  end
+
+  describe "a creature in the light" do
+    alias Item = Roguelike::Item
+    alias ItemKind = Roguelike::ItemKind
+
+    # A lit room with the character at 1,1 and an orc at 3,1, carrying
+    # *gear*.
+    def facing(gear : Array(Item) = [] of Item) : {Roguelike::Game, Roguelike::Monster}
+      floor = Roguelike::Floor.parse "room", "#####\n#...#\n#####"
+      floor.ambient = 1
+      orc = Roguelike::Monster.new Roguelike::Species::Orc, 3, 1, "band-one"
+      orc.outfit gear
+      floor.place orc
+      game = Roguelike::Game.new Roguelike::World.new(Playing::SEED, {floor.id => floor}),
+        Roguelike::Player.new(floor.id, 1, 1)
+
+      {game, orc}
+    end
+
+    it "writes its defenses and the rates both ways" do
+      game, orc = facing
+      defense = orc.defense
+      offense = game.player.offense
+      lines = described_class.measure game, orc
+
+      expect(lines[0]).to eq "AC #{defense.ac}, DR 0, dodge #{defense.dodge}, parry #{defense.parry}"
+      expect(lines[1]).to eq "you land #{Roguelike::Combat.land_chance offense, defense} " \
+                             "for #{Roguelike::Ui::Detail.dps game.player.per_turn(defense)} dps"
+      expect(lines[2]).to start_with "it lands "
+      expect(lines[2]).to end_with " dps"
+    end
+
+    it "says about while its gear is not identified" do
+      game, orc = facing [Item.new(ItemKind::Shield, uses_to_know: 5)]
+      lines = described_class.measure game, orc
+
+      expect(lines[0]).to start_with "about AC "
+      expect(lines[0]).to contain "deflect"
+      expect(lines[1]).to match /^you land about \d+% for about \d+\.\d dps$/
+    end
+
+    it "leaves out the rate of a weapon the character has not identified" do
+      game, orc = facing
+      letter = game.player.inventory.add(Item.new(ItemKind::Mace, uses_to_know: 5)) || raise "pack full"
+      game.wield letter
+
+      expect(described_class.measure(game, orc)[1]).to match /^you land about \d+%$/
+    end
+
+    it "is written under the creature when the pane has a game" do
+      game, orc = facing
+      pane.show game.floor, 3, 1, game.lore, game.sight, game: game
+
+      expect(pane.sizing.hidden?).to be_false
+      expect(pane.sizing.text).to eq described_class.measure(game, orc).join('\n')
     end
   end
 end

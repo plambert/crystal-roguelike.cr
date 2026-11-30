@@ -259,7 +259,7 @@ Spectator.describe "the quiver remembering its ammunition" do
       expect(game.player.quivered.try &.count).to eq 3
       expect(game.player.quivered.try &.condition).to eq Condition::Plain
       expect(game.player.inventory['c'].try &.condition).to eq Condition::Damaged
-      expect(game.log.lines.last).to eq "You pick up a damaged superb arrow."
+      expect(game.log.lines.last).to eq "You pick up a damaged superb arrow (1.0–6.1)."
     end
   end
 

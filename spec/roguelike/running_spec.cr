@@ -316,7 +316,7 @@ Spectator.describe "running" do
       expect(game.knowledge[LATER].try &.shown).not_to be_nil
       expect(game.player.at).to eq FAR_END
       expect(went.halt).to eq Halt::Blocked
-      expect(game.log.lines).to contain "You see a dagger here."
+      expect(game.log.lines).to contain "You see a dagger (+1.5, 3.3dps) here."
     end
 
     # `MessageLog#add` drops a line identical to the one before it. Two
@@ -336,7 +336,7 @@ Spectator.describe "running" do
 
       expect(game.player.at).to eq({8, 2})
       expect(went.halt).to eq Halt::Blocked
-      expect(game.log.last?).to eq "You see a dagger here."
+      expect(game.log.last?).to eq "You see a dagger (+1.5, 3.3dps) here."
     end
 
     # The log being full does not forgive a line about anything else. A

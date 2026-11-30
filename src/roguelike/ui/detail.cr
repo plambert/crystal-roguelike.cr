@@ -41,7 +41,7 @@ module Roguelike::Ui
       # The blessing is on a line of its own below, beside the mark a list
       # puts against the item. The blessing word in the name would be the
       # same thing twice.
-      name = game.name item, regard: regard, blessing: false
+      name = game.name item, regard: regard, blessing: false, numbers: false
       return [name, TOO_FAR] unless regard.everything?
 
       lines = [name]
@@ -63,11 +63,11 @@ module Roguelike::Ui
       lines
     end
 
-    # A line for each affix the character can see on *item*. An identified
-    # item gives each one's numbers, and an unidentified one says in words
-    # what its obvious affixes do.
+    # A line for each obvious affix on the unidentified *item*, saying in
+    # words what it does. An identified item names its affixes beside its
+    # stats.
     private def self.affix_lines(item : Item) : Array(String)
-      return item.affixes.map { |affix| affixed(item, affix) } if item.identified?
+      return [] of String if item.identified?
 
       item.shown_affixes.map { |affix| obvious(affix) }
     end
@@ -95,7 +95,7 @@ module Roguelike::Ui
         game.floor.doing(creature),
       ]
       ExaminePane.gear(creature, game.lore).try { |armed| lines << armed }
-      lines
+      lines.concat ExaminePane.measure(game, creature)
     end
 
     # What to write about *fitting*.
@@ -208,21 +208,118 @@ module Roguelike::Ui
       end
     end
 
-    # What a weapon swung by hand does.
+    # What a weapon swung by hand or thrown does.
     #
-    # A melee weapon says what the character would do with it in a turn, in
-    # the armor they have on. An unidentified one says how fast it swings
-    # and no more.
+    # An identified one has a line for each stat it has, and an affix names
+    # itself on the line of the stat it changes. A melee weapon then says
+    # what it does in a turn, and what the character would do with it in a
+    # turn. An unidentified one says how fast it swings and no more.
     private def self.hitting(game : Game, item : Item) : Array(String)
       melee = item.kind.item_class.melee?
-      known = item.identified?
+      shown = item.shown
       found = [] of String
-      found << "to hit #{signed item.to_hit}" if melee && known
-      found << "damage #{item.span}" if known
-      found << pace(melee ? "swing" : "throw", item.seeming)
+      found.concat striking(shown, melee) if item.identified?
+      found << pace(melee ? "swing" : "throw", shown)
       found << "thrown #{item.kind.reach} squares" if item.kind.reach > 0
+      found << "#{shown.per_turn} dps" if melee && item.identified?
       found << rate(game, item) if melee && game.player.rate_known?(item)
       found
+    end
+
+    # The stat lines of the identified weapon *item*: to-hit, damage, crit,
+    # what it does to DR, parry and lucky. A line at zero is left out, and
+    # *melee* leaves the to-hit line in.
+    private def self.striking(item : Item, melee : Bool) : Array(String)
+      kind = item.kind
+      found = [] of String
+      if melee
+        found << "to hit #{signed item.to_hit}#{from item, AffixStat::ToHit, kind.facts.to_hit.zero?}"
+      end
+      item.span.try { |span| found << "damage #{span}#{from item, AffixStat::Damage}" }
+      found.concat edges(item)
+    end
+
+    # The lines a weapon of any sort may have past its to-hit and damage:
+    # crit, crit multiplier, what it ignores of DR, parry and its effects,
+    # and lucky.
+    private def self.edges(item : Item) : Array(String)
+      kind = item.kind
+      found = [] of String
+      unless item.crit.zero?
+        found << "crit +#{item.crit}#{from item, AffixStat::Crit, kind.crit.zero?}"
+      end
+      unless item.crit_multiplier.zero?
+        found << "crit multiplier #{signed Fixed.new(item.crit_multiplier.value // 100)}" \
+                 "#{from item, AffixStat::CritMultiplier, kind.crit_multiplier.zero?}"
+      end
+      unless item.penetration.zero?
+        found << "ignores #{item.penetration} of DR" \
+                 "#{from item, AffixStat::Penetration, kind.penetration.zero?}"
+      end
+      unless item.parry.zero?
+        found << "parry #{item.parry}#{from item, AffixStat::Parry, kind.parry.zero?}"
+      end
+      found.concat stunning(item)
+      unless item.lucky.zero?
+        found << "lucky +#{item.lucky}#{lucky_sources item}"
+      end
+      found
+    end
+
+    # A line for each parry effect of *item* that stuns, as in "a parry has
+    # a 10% chance to stun". One from an affix names it.
+    private def self.stunning(item : Item) : Array(String)
+      found = item.kind.parry_effects.select(&.stun.positive?).map do |effect|
+        "a parry has a #{whole effect.chance} chance to stun"
+      end
+      item.affixes.each do |affix|
+        stun = affix.kind.facts.stun
+        found << "a parry has a #{whole stun} chance to stun (#{affix.kind.name})" unless stun.zero?
+      end
+      found
+    end
+
+    # Where the lucky chance of *item* comes from, as in " (blessed +3.0%,
+    # of fortune +2.4%)", or the one source alone, as in " (blessed)". The
+    # blessing counts only once it is known, which `Item#shown` sees to.
+    private def self.lucky_sources(item : Item) : String
+      sources = [] of {String, String}
+      blessed = item.blessed_line.lucky
+      sources << {"blessed", "+#{blessed}"} unless blessed.zero?
+      item.affixes.each do |affix|
+        sources << {affix.kind.name, amount(item, affix)} if affix.kind.facts.stat.lucky?
+      end
+      return "" if sources.empty?
+      return " (#{sources.first[0]})" if sources.size == 1
+
+      " (#{sources.join(", ") { |name, value| "#{name} #{value}" }})"
+    end
+
+    # The affixes of *item* that change *stat*, as in " (keen +3.2%)". An
+    # affix that is the only source of the stat, which *alone* says, is
+    # named without its number. Empty when no affix changes *stat*.
+    private def self.from(item : Item, stat : AffixStat, alone : Bool = false) : String
+      found = item.affixes.select(&.kind.facts.stat.==(stat))
+      return "" if found.empty?
+      return " (#{found.first.kind.name})" if alone && found.size == 1
+
+      " (#{found.join(", ") { |affix| "#{affix.kind.name} #{amount item, affix}" }})"
+    end
+
+    # The number one affix adds to its stat on *item*, as in "+3.2%".
+    private def self.amount(item : Item, affix : Affix) : String
+      value = affix.value item.level
+      case affix.kind.facts.stat
+      when .to_hit?, .ac?, .dr? then signed Fixed.new(value)
+      when .crit_multiplier?    then signed Fixed.new(value // 100)
+      else                           Ratio.new(value).percent
+      end
+    end
+
+    # *chance* as a percentage, without a decimal when it is whole, as in
+    # "10%".
+    private def self.whole(chance : Chance) : String
+      Ratio.new(chance.value).percent.lchop('+')
     end
 
     # What the character does in one turn holding *item*, as "3.21 dps
@@ -230,7 +327,7 @@ module Roguelike::Ui
     # fought is not all identified.
     def self.rate(game : Game, item : Item? = game.player.wielded) : String
       against, whom, exact = target game
-      "#{exact ? "" : "about "}#{dps game.player.per_turn(against, item)} dps against #{whom}"
+      "#{exact ? "" : "about "}#{dps game.player.per_turn(against, item.try(&.shown))} dps against #{whom}"
     end
 
     # A damage rate written the way the game writes it, to two places.
@@ -239,31 +336,42 @@ module Roguelike::Ui
       "#{value // Fixed::SCALE}.#{(value % Fixed::SCALE).to_s.rjust(2, '0')}"
     end
 
+    # What a rate against `Combat.reference` is said to be against.
+    TYPICAL = "a typical foe here"
+
     # The defense a damage rate is worked out against, what to call it, and
     # whether the rate is exact.
     #
     # The creature being fought, while the bar for it shows. Otherwise
-    # `Combat::REFERENCE`. A piece of the creature's gear that is not
-    # identified counts as an average one for the floor, and the rate is
-    # then not exact.
+    # `Combat.reference` for the floor. A piece of the creature's gear that
+    # is not identified counts as an average one for the floor, and the rate
+    # is then not exact.
     def self.target(game : Game) : {Defense, String, Bool}
       creature = game.fought
-      return {Combat::REFERENCE, "AC #{Combat::REFERENCE.ac}", true} unless creature
+      return {Combat.reference(game.depth), TYPICAL, true} unless creature
 
       {creature.defense(game.depth), Naming.creature(creature, game.fought_regard),
        creature.gear_known?}
     end
 
-    # How long one use of *item* takes, as a word and as a number.
+    # How long one use of *item* takes, as a word and as a number. An affix
+    # that changes the swing of a melee weapon names itself beside the
+    # number, as in "swing normal (102, swift -15%)".
     private def self.pace(verb : String, item : Item) : String
       cost = item.swing
-      "#{verb} #{Costs.pace_word cost} (#{cost})"
+      changed = item.kind.item_class.melee? ? from(item, AffixStat::Swing).lchop(" (").rchop(')') : ""
+      "#{verb} #{Costs.pace_word cost} (#{cost}#{changed.empty? ? "" : ", #{changed}"})"
     end
 
     # What a ranged weapon does, and what it takes.
     private def self.shooting(item : Item) : Array(String)
+      shown = item.shown
       found = [] of String
-      found << "to hit #{signed item.to_hit}, draw #{item.draw}" if item.identified?
+      if item.identified?
+        found << "to hit #{signed shown.to_hit}#{from shown, AffixStat::ToHit, item.kind.facts.to_hit.zero?}"
+        found << "draw #{shown.draw}"
+        found.concat edges(shown)
+      end
       found << "shoots #{item.kind.reach} squares" << pace("shot", item)
       ammunition = item.kind.ammunition
       found << "takes #{ammunition.plural}" if ammunition
@@ -281,18 +389,24 @@ module Roguelike::Ui
     # What a piece of armor does, where it goes, and what it does to the
     # pace.
     #
-    # An unidentified piece leaves out its rating, and its cost to a blow is
-    # its kind's.
+    # An identified piece gives its rating, a line for each affix, and what
+    # a parry with it does. An unidentified piece leaves those out, and its
+    # cost to a blow is its kind's.
     private def self.worn(item : Item) : Array(String)
       kind = item.kind
       where = kind.slot
+      shown = item.shown
       found = [] of String
-      found << rating(item) if item.identified?
+      if item.identified?
+        found << rating(shown)
+        found.concat shown.affixes.map { |affix| affixed(shown, affix) }
+        found.concat stunning(shown)
+      end
       found << "worn on the #{where.to_s.downcase}" if where
       return found << "does not change your pace" unless where.try(&.body?) || where.try(&.shield?)
 
       found << (where.try(&.body?) ? walking(kind.bulk) : "does not slow a step")
-      blow = Costs.blow_drag [item.seeming]
+      blow = Costs.blow_drag [shown]
       found << (blow > 0 ? "attacks #{Costs.share blow} slower (+#{percent blow}%)" : UNHURRIED)
       found
     end

@@ -47,7 +47,7 @@ Spectator.describe "a scroll of repair" do
 
       game.read reading(game), mace
 
-      expect(game.log.last?.to_s).to eq "A damaged mace is as good as new."
+      expect(game.log.last?.to_s).to eq "A damaged mace (+0.4, 3.1dps) is as good as new."
     end
 
     it "agrees with a stack" do
@@ -57,7 +57,7 @@ Spectator.describe "a scroll of repair" do
 
       game.read reading(game), arrows
 
-      expect(game.log.last?.to_s).to eq "6 damaged arrows are as good as new."
+      expect(game.log.last?.to_s).to eq "6 damaged arrows (0.9–5.1) are as good as new."
     end
 
     # A masterwork item is better than plain. Mending undoes wear; it does
@@ -157,7 +157,7 @@ Spectator.describe "a scroll of repair" do
 
       game.read reading(game, Blessing::Cursed)
 
-      expect(game.log.last?.to_s).to eq "A mace buckles and cracks."
+      expect(game.log.last?.to_s).to eq "A mace (+0.5, 3.6dps) buckles and cracks."
     end
 
     it "agrees with a stack" do
@@ -166,7 +166,7 @@ Spectator.describe "a scroll of repair" do
 
       game.read reading(game, Blessing::Cursed)
 
-      expect(game.log.last?.to_s).to eq "6 arrows buckle and crack."
+      expect(game.log.last?.to_s).to eq "6 arrows (1.0–6.0) buckle and crack."
     end
 
     it "leaves what is damaged already alone" do

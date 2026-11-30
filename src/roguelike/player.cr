@@ -447,10 +447,14 @@ module Roguelike
     #
     # AC from level and every piece worn. Dodge from dexterity and the
     # pieces. Parry from the pieces and the weapon in hand.
-    def defense : Defense
+    #
+    # *shown* counts each piece as `Item#shown` gives it, which is what the
+    # character can be shown.
+    def defense(shown : Bool = false) : Defense
       gear = worn.map &.[1]
       held = wielded
       gear << held if held && Player.swung?(held)
+      gear = gear.map { |item| item.shown.as(Item) } if shown
 
       Combat.defense gear, SIZE, ac: base_ac,
         dodges: [Combat.dexterity_dodge(worn_attributes.dexterity)]

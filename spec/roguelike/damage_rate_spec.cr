@@ -95,21 +95,21 @@ Spectator.describe "what a fighter does in a turn" do
       player = fighter Kind::ShortSword, [Kind::LeatherArmor]
 
       expect(player.swing).to eq 100
-      expect(player.per_turn Combat::REFERENCE).to eq Combat.per_turn(player.offense, Combat::REFERENCE, 100)
+      expect(player.per_turn Combat.reference(1)).to eq Combat.per_turn(player.offense, Combat.reference(1), 100)
     end
 
     it "pays for chain mail and a shield in the rate" do
       player = fighter Kind::Mace, [Kind::ChainMail, Kind::Shield]
 
       expect(player.swing).to eq 145
-      expect(player.per_turn Combat::REFERENCE).to eq Combat.per_turn(player.offense, Combat::REFERENCE, 145)
+      expect(player.per_turn Combat.reference(1)).to eq Combat.per_turn(player.offense, Combat.reference(1), 145)
     end
 
     it "rates a weapon in the pack as if it were in the hand" do
       player = fighter Kind::Dagger, [Kind::ChainMail]
       sword = Item.new Kind::LongSword
 
-      expect(player.per_turn Combat::REFERENCE, sword).to eq fighter(Kind::LongSword, [Kind::ChainMail]).per_turn(Combat::REFERENCE)
+      expect(player.per_turn Combat.reference(1), sword).to eq fighter(Kind::LongSword, [Kind::ChainMail]).per_turn(Combat.reference(1))
     end
   end
 end

@@ -19,9 +19,8 @@ module Roguelike::Ui
     # The columns left clear between the square and the box.
     GAP = 1
 
-    # The rows and columns a box with no text takes: the border and the
-    # padding.
-    CHROME = {4, 2}
+    # How many lines it writes. A pile longer than this is cut short.
+    MOST_LINES = 8
 
     # The square it is beside, in buffer coordinates. `nil` while it is down.
     getter cell : {Int32, Int32}? = nil

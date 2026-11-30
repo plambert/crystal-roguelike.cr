@@ -97,7 +97,7 @@ Spectator.describe Roguelike::Ui::NearbyPane do
       run.game.floor.drop HERE[0], HERE[1], Item.new(Kind::ShortSword)
       run.play.refresh
 
-      expect(underfoot run).to contain "a short sword"
+      expect(underfoot run).to contain "a short sword (+1.0, 3.5dps)"
     end
 
     it "lists a whole pile" do
@@ -106,8 +106,8 @@ Spectator.describe Roguelike::Ui::NearbyPane do
       run.game.floor.drop HERE[0], HERE[1], Item.new(Kind::Cap)
       run.play.refresh
 
-      expect(underfoot run).to contain "a dagger"
-      expect(underfoot run).to contain "a cap"
+      expect(underfoot run).to contain "a dagger (+1.5, 3.3dps)"
+      expect(underfoot run).to contain "a cap (AC 0.6)"
     end
 
     it "names a fixture on the square" do
@@ -155,7 +155,7 @@ Spectator.describe Roguelike::Ui::NearbyPane do
       run.game.floor.drop 8, 3, Item.new(Kind::LongSword)
       run.play.refresh
 
-      expect(in_sight run).to contain "a long sword"
+      expect(in_sight run).to contain "a long sword (+1.0, 3.8dps)"
     end
 
     it "leaves out what is on the character's own square" do
@@ -163,7 +163,7 @@ Spectator.describe Roguelike::Ui::NearbyPane do
       run.game.floor.drop HERE[0], HERE[1], Item.new(Kind::LongSword)
       run.play.refresh
 
-      expect(underfoot run).to contain "a long sword"
+      expect(underfoot run).to contain "a long sword (+1.0, 3.8dps)"
       expect(in_sight run).to eq [NearbyPane::NOTHING]
     end
 
@@ -173,7 +173,7 @@ Spectator.describe Roguelike::Ui::NearbyPane do
       run.game.floor.place Monster.new(Species::Goblin, 8, 3, "band-one")
       run.play.refresh
 
-      expect(in_sight run).to eq ["goblin fighter", "a long sword"]
+      expect(in_sight run).to eq ["goblin fighter", "a long sword (+1.0, 3.8dps)"]
     end
 
     it "puts the nearest first" do
@@ -182,7 +182,7 @@ Spectator.describe Roguelike::Ui::NearbyPane do
       run.game.floor.drop 6, 3, Item.new(Kind::Dagger)
       run.play.refresh
 
-      expect(in_sight run).to eq ["a dagger", "a long sword"]
+      expect(in_sight run).to eq ["a dagger (+1.5, 3.3dps)", "a long sword (+1.0, 3.8dps)"]
     end
 
     it "says how many were left out" do
@@ -201,7 +201,7 @@ Spectator.describe Roguelike::Ui::NearbyPane do
       run = room dark: true
       run.game.floor.drop 8, 3, Item.new(Kind::LongSword)
       run.play.refresh
-      expect(in_sight run).to contain "a long sword"
+      expect(in_sight run).to contain "a long sword (+1.0, 3.8dps)"
 
       # Put the torch out. The sword is remembered and no longer seen.
       run.press "a"

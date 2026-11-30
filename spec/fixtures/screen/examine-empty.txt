@@ -4,21 +4,21 @@
  food                6h │ #..........
  water 20/20         7h │ #..........
  ▼ Scores               │ #....@......
- AC   Gold         Turn │ #..........
- 2    0               0 │ #..........
- St Dx Cn In Sl         │ #...|.....(
- 10 10 10 10 10         │  ########+
- Walk 100%     1.57 dps │
+ AC     Gold       Turn │ #..........
+ 8.4    0             0 │ #..........
+ Dodge Parry            │ #...|.....(
+ 5.0%  0%               │  ########+
+ St Dx Cn In Sl         │
+ 10 10 10 10 10         │
+ Walk 100%     1.93 dps │
+ Hit  11.0  Crit 4.5%   │
  ▶ Equipment          2 │
  ▶ Pack               5 │
  ▼ Here                 │
    staircase up         │
  ▼ Seen                 │
-   a torch              │
- ▼ Look                 │
- Point at the map, or   │
- press x.               │───────────────────────────────────────────────────────
-                        │ You are in a dungeon with a short sword, leather
-                        │ armor and a lit torch.
-                        │ You carry three spikes and a potion of minor healing.
+   a torch              │───────────────────────────────────────────────────────
+ ▼ Look                 │ You are in a dungeon with a short sword, leather
+ Point at the map, or   │ armor and a lit torch.
+ press x.               │ You carry three spikes and a potion of minor healing.
                         │ Press ? for the keys.

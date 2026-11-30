@@ -1,24 +1,24 @@
- —              D1 Lv 1 │#########
- HP        4/12         │#....o..#
- XP        0/20         │#..<...@#
- food             5h50m │#########
+ —              D1 Lv 1 █#########
+ HP        4/12         █#....o..#
+ XP        0/20         █#..<...@#
+ food             5h50m █#########
  water╭─ You win ─────────────────────────────────────────────────╮
  vs   │  You climbed down and out of the dungeon with your life.  │
  ▼ Sco│                                                           │
  AC   │  turn 4                                                   │
- 0    │  level 1, 0 experience                                    │
- St Dx│  37 gold                                                  │
- 10 10│                                                           │
- Walk │  You were carrying:                                       │
- ▶ Equ│    a torch                                                │
- ▶ Pac│    a long sword (weapon in hand)                          │
- ▼ Her│    12 arrows                                              │
-   sta│    a potion of healing                                    │
- ▼ See│                                                           │
-   orc│  seed 20260915                                            │
- ▼ Loo│  Play again? y starts a new run, n quits.  [yN]           │
- Point╰───────────────────────────────────────────────────────────╯─────
- press x.               │ The orc notices you.
-                        │ The orc hits you for 8.
-                        │ There is a staircase leading down here.
-                        │
+ 6.0  │  level 1, 0 experience                                    │
+ Dodge│  37 gold                                                  │
+ 0%   │                                                           │
+ St Dx│  You were carrying:                                       │
+ 10 10│    a torch                                                │
+ Walk │    a long sword (+1.0, 3.8dps) (weapon in hand)           │
+ Hit  │    12 arrows (1.0–6.0)                                    │
+ ▶ Equ│    a potion of healing                                    │
+ ▶ Pac│                                                           │
+ ▼ Her│  seed 20260915                                            │
+   sta│  Play again? y starts a new run, n quits.  [yN]           │
+ ▼ See╰───────────────────────────────────────────────────────────╯─────
+   orc                  █ The orc notices you.
+ ▼ Look                 █ The orc hits you for 8.
+ Point at the map, or   │ There is a staircase leading down here.
+ press x.               │

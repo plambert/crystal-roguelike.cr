@@ -1,24 +1,24 @@
- —              D1 Lv 1 │#########
- HP        0/12         │#..o....#
- XP        0/20         │#..@...>#
- food             5h50m │#########
+ —              D1 Lv 1 █#########
+ HP        0/12         █#..o....#
+ XP        0/20         █#..@...>#
+ food             5h50m █#########
  water 20/╭─ You died ───────────────────────────────────────╮
  vs      o│  Killed by an orc.                               │
  ▼ Scores │                                                  │
- AC   Gold│  turn 1                                          │
- 0    37  │  level 1, 0 experience                           │
- St Dx Cn │  37 gold                                         │
- 10 10 10 │                                                  │
- Walk 111%│  You were carrying:                              │
- ▶ Equipme│    a torch                                       │
- ▶ Pack   │    a long sword (weapon in hand)                 │
- ▼ Here   │    12 arrows                                     │
-   stairca│    a potion of healing                           │
- ▼ Seen   │                                                  │
-   orc    │  seed 20260915                                   │
- ▼ Look   │  Play again? y starts a new run, n quits.  [yN]  │
- Point at ╰──────────────────────────────────────────────────╯──────────
- press x.               │ The orc notices you.
-                        │ The orc hits you for 8.
-                        │ You die...
-                        │
+ AC     Go│  turn 1                                          │
+ 6.0    37│  level 1, 0 experience                           │
+ Dodge Par│  37 gold                                         │
+ 0%    0% │                                                  │
+ St Dx Cn │  You were carrying:                              │
+ 10 10 10 │    a torch                                       │
+ Walk 111%│    a long sword (+1.0, 3.8dps) (weapon in hand)  │
+ Hit  11.0│    12 arrows (1.0–6.0)                           │
+ ▶ Equipme│    a potion of healing                           │
+ ▶ Pack   │                                                  │
+ ▼ Here   │  seed 20260915                                   │
+   stairca│  Play again? y starts a new run, n quits.  [yN]  │
+ ▼ Seen   ╰──────────────────────────────────────────────────╯──────────
+   orc                  █ The orc notices you.
+ ▼ Look                 █ The orc hits you for 8.
+ Point at the map, or   │ You die...
+ press x.               │

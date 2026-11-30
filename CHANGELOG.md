@@ -18,6 +18,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   and a last row says what happens to everything else. `+` adds a rule, `-` removes one, `[` and
   `]` move one up and down, and Enter edits one. The rules you start with pick up what the game
   always picked up, and Reset puts them back.
+* A rule that asks whether a weapon or a piece of armor is better than yours counts one you have
+  not identified as better, since it is worth a look.
 * Gold is a rule like any other, so a list without it leaves gold on the floor, and `X` then
   does not walk to gold.
 * During play the rules change your character and are kept in the save and the replay. From the
@@ -59,7 +61,7 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * A scroll of identify identifies a weapon or a piece of armor, and one that is unidentified is
   something left to learn for it.
 * While you wear unidentified armor the character pane counts it as an average piece and writes
-  the AC with a "~", as "~5". While you wield an unidentified weapon it writes "? dps". Against a
+  the AC with a "~", as "~10.5". While you wield an unidentified weapon it writes "? dps". Against a
   creature whose gear is unidentified the rate is counted with average gear, written "~2.10 dps"
   in the pane and "about 2.10 dps" in a weapon's description.
 * Plate armor, the heaviest body armor, turns up from floor 6. It has the most AC and is the one
@@ -412,8 +414,33 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   and boots help you dodge.
 * Some blows crit and do half as much damage again, yours and every creature's. A dagger crits
   most often. A mace ignores part of the armor that soaks blows.
-* The damage rate in a weapon's description is worked out against a goblin warrior in leather
-  armor when you are fighting nothing, and it reads "against AC 8.5".
+* The damage rate in a weapon's description is worked out against a typical creature of the
+  floor you are on when you are fighting nothing, and it reads "against a typical foe here".
+* A weapon's description has a line for each of its numbers: to hit, damage, crit, crit
+  multiplier, how much of DR it ignores, parry, and lucky. A named bonus shows on the line of the
+  number it changes, as "crit +4.2% (keen +3.2%)", and so does a known blessing. It also gives
+  what the weapon does in a turn on its own, as "3.8 dps", above the rate against a creature.
+* A shield's description says what a parry with it does, as "a parry has a 10% chance to stun".
+* The character pane shows your AC as combat counts it, your own from your level and your armor's,
+  to one decimal, as "AC 9.4". Under it a row shows your dodge and parry, with DR before them and
+  deflect after them when you have any. Under the walking pace a row shows your to-hit and your
+  crit chance with what you hold, marked "~" while the weapon is unidentified.
+* The log says how each attack went. A crit hits hard, as "You hit the orc hard for 11.", and a
+  lucky hit says so, as "You get lucky and hit the orc for 3.". A dodge reads "The orc dodges."
+  and a shot turned by a shield reads "The arrow glances off the orc's shield.", where both read
+  as misses before. The same holds for attacks on you and for fights between creatures.
+* The name of an identified weapon or piece of armor ends with its numbers: to hit and dps for a
+  weapon, as "long sword (+1.1, 3.9dps)", to hit and draw for a bow or a sling, and AC, with any
+  DR, for armor, as "plate armor (AC 6.2, DR 1.5)". Arrows, stones and other things you shoot or
+  throw show their damage, as "fine arrows (2.5–6.0)". The short names in the equipment and pack
+  rows and the lines about a shot in flight leave them out.
+* Looking at a creature shows its AC, DR, dodge and parry, how often you land on it and for how
+  much in a turn, and the same for it on you, as "you land 53.7% for 2.11 dps". While its gear is
+  unidentified the figures are worked out with average gear and say "about". While your own
+  weapon or armor is unidentified, the rate that reads it is left out.
+* A description or a menu's item box no longer cuts off lines that do not fit. A long line wraps
+  onto the next row, and a box shows up to twenty lines. When the room beside a menu is too
+  narrow for the box to fit the screen's height, the box goes over the menu instead.
 
 ### Fixed
 

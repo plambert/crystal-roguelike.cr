@@ -95,7 +95,7 @@ Spectator.describe "the debug console on the keyboard" do
       run.type "spawn bow"
       run.press "Enter"
 
-      expect(pane(run).console.lines.last).to eq "a - a bow"
+      expect(pane(run).console.lines.last).to eq "a - a bow (+1.0, ×1.0)"
       expect(run.game.player.inventory['a'].try &.kind).to eq Kind::Bow
     end
 

@@ -352,6 +352,16 @@ Spectator.describe "the rules of automatic pickup" do
       expect(Rule.new(Outcome::Take, tests: wanting(Trait::Better, false)).matches? arrow, facts(bare)).to be_false
     end
 
+    it "counts an unidentified weapon or piece of armor as worth a look" do
+      sword = Item.new ItemKind::LongSword, uses_to_know: 5
+      cap = Item.new ItemKind::Cap, uses_to_know: 5
+
+      expect(Appraisal.better? sword, bare, lore).to be_nil
+      expect(Rule.new(Outcome::Take, tests: wanting(Trait::Better)).matches? sword, facts(bare)).to be_true
+      expect(Rule.new(Outcome::Take, tests: wanting(Trait::Better)).matches? cap, facts(bare)).to be_true
+      expect(Rule.new(Outcome::Leave, tests: wanting(Trait::Better, false)).matches? sword, facts(bare)).to be_false
+    end
+
     it "takes a better weapon off the floor under a rule that asks for one" do
       game = game_with [Item.new(ItemKind::LongSword), Item.new(ItemKind::Arrow)]
       game.perform Action::Configure.new(pickup: listed([Rule.new(Outcome::Take, tests: wanting(Trait::Better))]))

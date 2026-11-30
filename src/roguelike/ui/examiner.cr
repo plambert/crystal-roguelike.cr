@@ -151,7 +151,7 @@ module Roguelike::Ui
 
       if here
         @pane.show @map.floor, here[0], here[1], @lore, @map.sight,
-          @map.knowledge, ->(item : Item) { regard_at item, here[0], here[1] }
+          @map.knowledge, ->(item : Item) { regard_at item, here[0], here[1] }, @game
       else
         @pane.clear
       end
