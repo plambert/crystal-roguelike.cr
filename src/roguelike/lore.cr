@@ -206,7 +206,7 @@ module Roguelike
       words << item.blessing.label if blessing &&
                                       (identified || item.blessing_known?)
       words << (item.condition.label || "") unless item.condition.plain?
-      words << Lore.enchantment(item.enchantment) unless item.enchantment.zero?
+      item.quality_word.try { |word| words << word }
       words << item.size.word unless item.size.medium?
       words << (plural ? kind.plural : kind.label)
 
@@ -304,11 +304,6 @@ module Roguelike
       return name unless item.food? && freshened?(name)
 
       name.split(' ').map { |word| word == Freshness::Fresh.word ? item.freshness.word : word }.join ' '
-    end
-
-    # `+1`, `-2`, and so on.
-    def self.enchantment(amount : Int32) : String
-      amount > 0 ? "+#{amount}" : amount.to_s
     end
 
     # Words that start with a vowel letter and take `a` anyway.

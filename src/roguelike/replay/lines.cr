@@ -24,7 +24,11 @@ module Roguelike
     # in every fingerprint. Combat rules change from this format on, so the
     # actions in an older file lead to different fights. Every older file is
     # refused, and the release that recorded one still plays it.
-    FORMAT = 4
+    #
+    # Format 5 gives every item a level and a quality in place of its `+N`,
+    # in the run a header carries. Item stats change with it, so every
+    # older file is refused.
+    FORMAT = 5
 
     # The formats this build reads.
     READS = FORMAT..FORMAT

@@ -241,7 +241,7 @@ Spectator.describe Roguelike::Observation do
       found = Observation.of(game).inventory.first
 
       expect(found.damage_average).to eq 2.5
-      expect(found.damage_per_turn).to be_close 2.5 / 0.75, 1e-9
+      expect(found.damage_per_turn).to eq 3.33
     end
 
     it "gives no rate where it gives no damage" do
@@ -251,14 +251,15 @@ Spectator.describe Roguelike::Observation do
         .to eq [nil, nil]
     end
 
-    it "puts the enchantment and the condition in the bonus" do
+    it "puts the quality and the condition in the mean and leaves the dice alone" do
       game = played ROOMS, items: [Item.new(Kind::ShortSword,
-        enchantment: 2, condition: Roguelike::Condition::Masterwork)]
+        quality: Roguelike::Ratio.new(5_000), condition: Roguelike::Condition::Masterwork)]
       found = Observation.of(game).inventory.first
 
-      expect(found.damage).to eq Roguelike::Dice.new(1, 6, 3)
-      expect(found.damage_average).to eq 6.5
-      expect(found.damage_per_turn).to eq 6.5
+      expect(found.damage).to eq Roguelike::Dice.new(1, 6)
+      expect(found.damage_average).to eq 4.24
+      expect(found.damage_per_turn).to eq 4.24
+      expect(found.enchantment).to eq 0
     end
 
     it "leaves a blessing out of it" do
@@ -272,13 +273,13 @@ Spectator.describe Roguelike::Observation do
       expect(found.map &.damage).to eq [plain.damage, plain.damage]
     end
 
-    it "gives the same dice the readout writes" do
-      item = Item.new Kind::Spear, enchantment: 1
+    it "gives the mean of the span the readout writes" do
+      item = Item.new Kind::Spear, quality: Roguelike::Ratio.new(5_000)
       game = played ROOMS, items: [item]
       found = Observation.of(game).inventory.first
 
-      expect(Roguelike::Ui::Detail.about(game, item)).to contain "damage #{item.damage}"
-      expect(found.damage.to_s).to eq item.damage.to_s
+      expect(Roguelike::Ui::Detail.about(game, item)).to contain "damage #{item.span}"
+      expect(found.damage_average).to eq 4.95
     end
 
     it "gives ammunition its dice" do
@@ -325,18 +326,11 @@ Spectator.describe Roguelike::Observation do
       expect(found.damage).to be_nil
     end
 
-    it "puts the enchantment and the condition in it" do
-      game = played ROOMS, items: [Item.new(Kind::LeatherArmor,
-        enchantment: 1, condition: Roguelike::Condition::Damaged)]
+    it "puts the quality and the condition in it, rounded" do
+      game = played ROOMS, items: [Item.new(Kind::ChainMail,
+        quality: Roguelike::Ratio.new(10_000), condition: Roguelike::Condition::Masterwork)]
 
-      expect(Observation.of(game).inventory.first.armor).to eq 2
-    end
-
-    # `Item#armor` never answers below zero, and neither does this.
-    it "never gives less than nothing" do
-      game = played ROOMS, items: [Item.new(Kind::LeatherArmor, enchantment: -5)]
-
-      expect(Observation.of(game).inventory.first.armor).to eq 0
+      expect(Observation.of(game).inventory.first.armor).to eq 6
     end
 
     it "gives a weapon none" do
@@ -386,11 +380,11 @@ Spectator.describe Roguelike::Observation do
       expect(found.name).to eq "a spear"
     end
 
-    # The dice follow the enchantment and the condition, and a spear across a
+    # The damage follows the quality and the condition, and a spear across a
     # hall shows neither.
     it "gives no damage for a weapon too far off to read" do
       game = played HALL
-      game.floor.drop FAR[0], FAR[1], Item.new(Kind::Spear, enchantment: 3)
+      game.floor.drop FAR[0], FAR[1], Item.new(Kind::Spear, quality: Roguelike::Ratio.new(10_000))
       found = Observation.of(game).items.first
 
       expect(found.damage).to be_nil
@@ -400,16 +394,16 @@ Spectator.describe Roguelike::Observation do
 
     it "gives no armor for a suit too far off to read" do
       game = played HALL
-      game.floor.drop FAR[0], FAR[1], Item.new(Kind::ChainMail, enchantment: 3)
+      game.floor.drop FAR[0], FAR[1], Item.new(Kind::ChainMail, quality: Roguelike::Ratio.new(10_000))
       found = Observation.of(game).items.first
 
       expect(found.kind).to eq Kind::ChainMail
       expect(found.armor).to be_nil
     end
 
-    it "writes no enchanted damage into the JSON from across the room" do
+    it "writes no damage into the JSON from across the room" do
       game = played HALL
-      game.floor.drop FAR[0], FAR[1], Item.new(Kind::Spear, enchantment: 3)
+      game.floor.drop FAR[0], FAR[1], Item.new(Kind::Spear, quality: Roguelike::Ratio.new(10_000))
 
       expect(Observation.of(game).to_json.includes? "damage").to be_false
     end

@@ -96,7 +96,7 @@ Spectator.describe "floors of the dungeon" do
     it "digs a floor once and finds it again after that" do
       game = down Game.dug(Rng.new SEED)
       below = game.floor
-      marker = Item.new ItemKind::Dagger, enchantment: 1
+      marker = Item.new ItemKind::Dagger, quality: Roguelike::Ratio.new(1000)
       below.drop game.player.x, game.player.y, marker
 
       down up(game)
@@ -201,14 +201,14 @@ Spectator.describe "floors of the dungeon" do
       expect(Loot.from ItemKind::StrikingWand).to eq 3
     end
 
-    it "hands nothing held back or above +1 out on floor 1" do
+    it "hands nothing held back or above level 3 out on floor 1" do
       rng = Rng.new SEED
 
       ROLLS.times do
         item = Roguelike::Items.random rng, 1
 
         expect(Loot.allowed? item.kind, 1).to be_true
-        expect(item.enchantment).to be <= 1
+        expect(item.level).to be <= 3
       end
     end
 
@@ -219,7 +219,7 @@ Spectator.describe "floors of the dungeon" do
       ROLLS.times do |roll|
         Loot.for(goblins[roll % goblins.size], rng, 1).each do |item|
           expect(Loot.allowed? item.kind, 1).to be_true
-          expect(item.enchantment).to be <= 1
+          expect(item.level).to be <= 3
         end
       end
     end
@@ -319,7 +319,7 @@ Spectator.describe "floors of the dungeon" do
       Generator.chamber.each_pile { |_c, _r, pile| amulet = pile.first }
 
       expect(amulet.try &.blessing).to eq Roguelike::Blessing::Uncursed
-      expect(amulet.try &.enchantment).to eq 0
+      expect(amulet.try &.quality).to eq Roguelike::Ratio::ZERO
       expect(amulet.try &.condition).to eq Roguelike::Condition::Plain
     end
   end

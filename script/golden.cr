@@ -20,7 +20,7 @@ SCHEME = Roguelike::Fingerprint::Scheme.values.find(&.label.==(ARGV[1]?)) ||
          Roguelike::Fingerprint::Scheme::Streamed
 
 # The seed a replay recorded from scratch is played on.
-SEED = 4272_u64
+SEED = 4273_u64
 
 # What the character is called in it.
 PLAYER = "tester"

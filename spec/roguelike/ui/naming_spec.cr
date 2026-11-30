@@ -24,9 +24,9 @@ Spectator.describe Roguelike::Ui::Naming do
     end
 
     it "shortens the condition" do
-      item = Item.new Kind::ChainMail, enchantment: 1, condition: Condition::Masterwork
+      item = Item.new Kind::ChainMail, quality: Roguelike::Ratio.new(1000), condition: Condition::Masterwork
 
-      expect(Naming.short lore, item).to eq "mwk +1 chain"
+      expect(Naming.short lore, item).to eq "mwk chain"
     end
 
     # The sidebar draws the blessing as a mark beside the name.
@@ -83,7 +83,7 @@ Spectator.describe Roguelike::Ui::Naming do
 
       # The amulet is a proper name written whole. Taking it ends the run.
       Kind.values.reject(&.proper?).each do |kind|
-        item = Item.new kind, enchantment: 1, condition: Condition::Masterwork
+        item = Item.new kind, quality: Roguelike::Ratio.new(1000), condition: Condition::Masterwork
         [lore, known].each do |which|
           found = Naming.short which, item
           too_long << found if found.size > ROOM
@@ -94,7 +94,7 @@ Spectator.describe Roguelike::Ui::Naming do
     end
 
     it "fits a stack of ammunition with a plus on it" do
-      item = Item.new Kind::Arrow, enchantment: 1, count: 99
+      item = Item.new Kind::Arrow, quality: Roguelike::Ratio.new(5000), count: 99
 
       expect(Naming.short(known, item).size).to be <= ROOM
     end

@@ -277,13 +277,14 @@ Spectator.describe "blessing and uncursing" do
 
   describe "a blessed weapon" do
     # A blessing adds nothing to the damage, so it never shows in a number
-    # the character is told. It shows in how often a swing lands.
-    it "adds to a swing landing and not to what it does" do
+    # the character is told. It shows in how often an attack turns lucky.
+    it "adds to the lucky chance and not to what it does" do
       plain = Item.new Kind::LongSword
       blessed = Item.new Kind::LongSword, blessing: Blessing::Blessed
 
-      expect(blessed.aim - plain.aim).to eq Item::BLESSED_AIM
-      expect(blessed.damage).to eq plain.damage
+      expect(blessed.lucky).to eq Roguelike::Chance.new(300)
+      expect(blessed.span).to eq plain.span
+      expect(blessed.to_hit).to eq plain.to_hit
     end
 
     it "reads the same in the detail pane" do
@@ -292,7 +293,7 @@ Spectator.describe "blessing and uncursing" do
       blessed = Item.new Kind::LongSword, blessing: Blessing::Blessed
 
       expect(Roguelike::Ui::Detail.about game, blessed)
-        .to contain "damage #{plain.damage}"
+        .to contain "damage #{plain.span}"
     end
 
     it "counts whether or not the character knows" do
@@ -300,15 +301,15 @@ Spectator.describe "blessing and uncursing" do
       shown = Item.new Kind::LongSword, blessing: Blessing::Blessed,
         blessing_known: true
 
-      expect(hidden.aim).to eq shown.aim
+      expect(hidden.lucky).to eq shown.lucky
     end
 
-    it "lands more often in the hand" do
+    it "turns lucky more often in the hand" do
       game = bare
       letter = game.player.inventory.add Item.new(Kind::LongSword)
       raise "no room" unless letter
       game.wield letter
-      plain = game.player.to_hit
+      plain = game.player.offense.lucky
 
       game.take_off Roguelike::Slot::Melee
       blessed = game.player.inventory.add Item.new(Kind::LongSword,
@@ -316,7 +317,7 @@ Spectator.describe "blessing and uncursing" do
       raise "no room" unless blessed
       game.wield blessed
 
-      expect(game.player.to_hit - plain).to eq Item::BLESSED_AIM
+      expect(game.player.offense.lucky.value - plain.value).to eq 300
     end
 
     it "counts on a bow and on its arrows alike" do
@@ -327,14 +328,11 @@ Spectator.describe "blessing and uncursing" do
       blessed_arrow = Item.new Kind::Arrow, count: 5,
         blessing: Blessing::Blessed
 
-      plain = player.to_shoot bow, arrow
+      plain = player.shot(bow, arrow).lucky.value
 
-      expect(player.to_shoot(blessed_bow, arrow) - plain)
-        .to eq Item::BLESSED_AIM
-      expect(player.to_shoot(bow, blessed_arrow) - plain)
-        .to eq Item::BLESSED_AIM
-      expect(player.to_shoot(blessed_bow, blessed_arrow) - plain)
-        .to eq Item::BLESSED_AIM * 2
+      expect(player.shot(blessed_bow, arrow).lucky.value - plain).to eq 300
+      expect(player.shot(bow, blessed_arrow).lucky.value - plain).to eq 300
+      expect(player.shot(blessed_bow, blessed_arrow).lucky.value - plain).to eq 600
     end
 
     it "counts on a thrown weapon" do
@@ -342,25 +340,19 @@ Spectator.describe "blessing and uncursing" do
       plain = Item.new Kind::Dart, count: 5
       blessed = Item.new Kind::Dart, count: 5, blessing: Blessing::Blessed
 
-      expect(player.to_throw(blessed) - player.to_throw(plain))
-        .to eq Item::BLESSED_AIM
+      expect(player.throw(blessed).lucky.value - player.throw(plain).lucky.value).to eq 300
     end
 
-    # A blessing leans the plus the way a curse leans the minus, and harder.
-    it "is usually found with a plus on it" do
+    # A blessing takes its quality from the upper half of the range.
+    it "is never found below quality zero" do
       rng = Roguelike::Rng.new(Playing::SEED).derive "loot"
-      plus = 0
-      total = 0
 
       20_000.times do
         item = Roguelike::Items.make rng, Kind::LongSword
         next unless item.blessed?
 
-        total += 1
-        plus += 1 if item.enchantment > 0
+        expect(item.quality.value).to be >= 0
       end
-
-      expect(plus * 100 // total).to be > 80
     end
   end
 

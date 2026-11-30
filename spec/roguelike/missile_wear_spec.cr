@@ -173,9 +173,9 @@ Spectator.describe "missiles wearing out" do
     end
 
     it "look alike when wear is left out" do
-      sound = Item.new Kind::Arrow, enchantment: 2
-      damaged = Item.new Kind::Arrow, enchantment: 2, condition: Condition::Damaged
-      other = Item.new Kind::Arrow, enchantment: 1, condition: Condition::Damaged
+      sound = Item.new Kind::Arrow, quality: Roguelike::Ratio.new(10000)
+      damaged = Item.new Kind::Arrow, quality: Roguelike::Ratio.new(10000), condition: Condition::Damaged
+      other = Item.new Kind::Arrow, quality: Roguelike::Ratio.new(5000), condition: Condition::Damaged
 
       expect(sound.looks_like?(damaged, any_condition: true)).to be_true
       expect(sound.looks_like?(other, any_condition: true)).to be_false
@@ -200,9 +200,9 @@ Spectator.describe "missiles wearing out" do
 
     it "says a stack is damaged" do
       game = armed [] of Item
-      arrows = Item.new Kind::Arrow, 1, condition: Condition::Damaged, count: 12
+      arrows = Item.new Kind::Arrow, quality: Roguelike::Ratio.new(5000), condition: Condition::Damaged, count: 12
 
-      expect(game.name arrows).to eq "12 damaged +1 arrows"
+      expect(game.name arrows).to eq "12 damaged fine arrows"
     end
   end
 

@@ -110,6 +110,7 @@ module Roguelike
       Gate.new(ItemKind::Rapier, 2),
       Gate.new(ItemKind::Spear, 2),
       Gate.new(ItemKind::ChainMail, 3),
+      Gate.new(ItemKind::PlateArmor, 6),
       Gate.new(ItemKind::Shield, 2),
       Gate.new(ItemClass::Wand, 2),
       Gate.new(ItemKind::StrikingWand, 3),
@@ -132,33 +133,33 @@ module Roguelike
       Share.new(ItemKind::MinorHealingPotion, ItemKind::HealingPotion, [25, 3]),
     ]
 
-    # The highest `+N` anything turns up with, from floor 1 down. A floor
-    # deeper than the last entry reads the last entry.
-    #
-    # A minus is never capped. A curse is as bad on floor 1 as anywhere.
-    CEILINGS = [1, 1, 2, 2, 3, 3, 3, 4, 4, 5]
+    # How far from the floor's depth an item's level falls, by weight.
+    SHIFTS = { {-1, 20}, {0, 60}, {1, 15}, {2, 5} }
 
-    # How often a plus goes up by one more, out of a hundred, from floor 1
-    # down. A floor deeper than the last entry reads the last entry.
-    #
-    # `Items.make` rolls this again after each step, so two steps are as
-    # rare as the chance squared. Only a roll of zero or better on an item
-    # that is not cursed is raised. A floor with no chance rolls nothing.
-    RAISES = [0, 0, 2, 4, 6, 8, 10, 14, 15, 15]
+    # The same, for a cursed item, which never rolls above the floor.
+    CURSED_SHIFTS = { {-1, 20}, {0, 60} }
 
-    # How often a monster's ammunition comes out +1, out of a hundred, from
-    # floor 1 down. A floor deeper than the last entry reads the last entry.
+    # How often a monster's ammunition comes out one quality step up, out of
+    # a hundred, from floor 1 down. A floor deeper than the last entry reads
+    # the last entry.
     #
-    # The whole stack comes out +1 or none of it does.
+    # The whole stack comes out one step up or none of it does.
     FLETCHED = [0, 0, 10, 20, 30, 35, 40, 45, 50, 50]
+
+    # The level of an item with *blessing* turning up on the floor at
+    # *depth*, rolled on *rng*. Never below 1.
+    def self.level(rng : Rng, depth : Int32, blessing : Blessing) : Int32
+      shift = Items.pick rng, blessing.cursed? ? CURSED_SHIFTS : SHIFTS
+      Math.max depth + shift, 1
+    end
 
     # The shallowest floor *kind* turns up on.
     def self.from(kind : ItemKind) : Int32
       GATES.select(&.covers?(kind)).max_of?(&.from) || 1
     end
 
-    # How often ammunition a monster carries on the floor at *depth* is +1,
-    # out of a hundred. `nil` holds nothing back.
+    # How often ammunition a monster carries on the floor at *depth* is one
+    # step up, out of a hundred. `nil` holds nothing back.
     def self.fletched(depth : Int32?) : Int32
       return FLETCHED.last unless depth
 
@@ -168,17 +169,6 @@ module Roguelike
     # Whether *kind* turns up on the floor at *depth*.
     def self.allowed?(kind : ItemKind, depth : Int32) : Bool
       from(kind) <= depth
-    end
-
-    # The highest `+N` on the floor at *depth*.
-    def self.ceiling(depth : Int32) : Int32
-      CEILINGS[(depth - 1).clamp(0, CEILINGS.size - 1)]
-    end
-
-    # How often a plus on the floor at *depth* goes up by one more, out of a
-    # hundred.
-    def self.raise(depth : Int32) : Int32
-      RAISES[(depth - 1).clamp(0, RAISES.size - 1)]
     end
 
     # *table* with every kind that waits for a floor deeper than *depth*
@@ -335,9 +325,11 @@ module Roguelike
     #
     # The body armor a kind always wears, its `Kind#garb`, comes first and
     # plain. A kind in `GARBS` rolls its body armor there instead, before
-    # anything else. Either piece rolls its blessing and enchantment on a
+    # anything else. Either piece rolls its blessing, level and quality on a
     # stream derived for it, so what else the creature carries is what it
     # carried before its armor could be cursed.
+    #
+    # Everything rolls its level from *depth*, as anything lying about does.
     #
     # The weapon comes first, so `Monster#outfit` readies it before anything
     # else that wants the hand.
@@ -368,7 +360,8 @@ module Roguelike
     # what it carried before monsters shot.
     #
     # The ranged weapon rolls the way any other weapon a monster carries does.
-    # The ammunition is sound, and `#fletched` says how often it is +1.
+    # The ammunition is sound, and `#fletched` says how often it is one step
+    # up.
     def self.shooting(kind : Kind, rng : Rng, depth : Int32?) : Array(Item)
       ranged_weapon = kind.ranged_weapon
       ammunition = ranged_weapon.try &.ammunition
@@ -376,23 +369,21 @@ module Roguelike
 
       weapon = Items.make rng, ranged_weapon, CONDITIONS, depth
       count = Math.max kind.quiver.roll(rng), 1
-      plus = rng.rand(100) < fletched(depth) ? 1 : 0
+      step = rng.rand(100) < fletched(depth) ? Item::STEPS[3] : 0
 
-      [weapon, Item.new(ammunition, plus, count: count)]
+      [weapon, Item.new(ammunition, count: count, quality: Ratio.new(step))]
     end
 
-    # The body armor *piece*, cut for *size*, with its blessing and
-    # enchantment rolled on *rng*.
+    # The body armor *piece*, cut for *size*, with its blessing, level and
+    # quality rolled on *rng*.
     #
-    # The two roll the way they do on anything lying about. A plus is capped
-    # at what the floor at *depth* allows.
+    # They roll the way they do on anything lying about.
     private def self.dressed(rng : Rng, piece : ItemKind, condition : Condition,
                              size : Size, depth : Int32?) : Item
       blessing = Items.pick rng, Items::BLESSINGS
-      enchantment = Items.pick rng, Items.enchantments_for(blessing)
-      depth.try { |deep| enchantment = Math.min enchantment, ceiling(deep) }
+      level, quality = Items.made rng, piece, blessing, depth
 
-      Item.new piece, enchantment, condition, blessing: blessing, size: size
+      Item.new piece, condition, blessing: blessing, size: size, level: level, quality: quality
     end
 
     # The kind *kind* stands for.

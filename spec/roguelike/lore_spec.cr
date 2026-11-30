@@ -125,17 +125,17 @@ Spectator.describe Roguelike::Lore do
     end
 
     it "puts the condition before the noun" do
-      expect(lore.name(Item.new(Kind::ShortSword, 0, Condition::Damaged)))
+      expect(lore.name(Item.new(Kind::ShortSword, Condition::Damaged)))
         .to eq "a damaged short sword"
     end
 
     it "puts the condition before the plus" do
-      expect(lore.name(Item.new(Kind::ChainMail, 1, Condition::Masterwork)))
-        .to eq "masterwork +1 chain mail"
+      expect(lore.name(Item.new(Kind::ChainMail, Condition::Masterwork, quality: Roguelike::Ratio.new(5000))))
+        .to eq "masterwork chain mail"
     end
 
     it "writes a penalty with its sign" do
-      expect(lore.name(Item.new(Kind::Dagger, -1))).to eq "a -1 dagger"
+      expect(lore.name(Item.new(Kind::Dagger, quality: Roguelike::Ratio.new(-5000)))).to eq "a dagger"
     end
 
     it "counts a stack and drops the article" do
@@ -154,10 +154,10 @@ Spectator.describe Roguelike::Lore do
       end
 
       it "goes first, before the condition and the plus" do
-        item = Item.new Kind::LongSword, 1, Condition::Masterwork,
+        item = Item.new Kind::LongSword, Condition::Masterwork, quality: Roguelike::Ratio.new(5000),
           blessing: Roguelike::Blessing::Blessed, blessing_known: true
 
-        expect(lore.name(item)).to eq "a blessed masterwork +1 long sword"
+        expect(lore.name(item)).to eq "a blessed masterwork long sword"
       end
 
       it "says uncursed once the character knows" do
@@ -193,7 +193,7 @@ Spectator.describe Roguelike::Lore do
 
     describe "a proper name" do
       let(amulet) do
-        Item.new Kind::Amulet, enchantment: 2,
+        Item.new Kind::Amulet, quality: Roguelike::Ratio.new(2000),
           condition: Condition::Damaged,
           blessing: Roguelike::Blessing::Cursed, blessing_known: true
       end
@@ -249,7 +249,7 @@ Spectator.describe Roguelike::Lore do
       end
 
       it "is still nothing with a condition on it" do
-        expect(lore.name(Item.new(Kind::Boots, 0, Condition::Damaged)))
+        expect(lore.name(Item.new(Kind::Boots, Condition::Damaged)))
           .to eq "damaged boots"
       end
     end

@@ -24,14 +24,19 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   title screen they set what a new character starts with, in `options.json`.
 * A bot can change the rules at any point in a run with the `configure` action, in a new optional
   `pickup` field. It takes no turn.
-* You can use a shield cut for another size, such as a small one a goblin dropped. It gives one
-  point less armor, and its description shows the loss, as in "armor 2 - 1 (wrong size)". Other
-  armor still fits only its own size. Goblins can now carry a shield of your size the same way.
+* You can use a shield cut for another size, such as a small one a goblin dropped. It gives 1.0
+  less AC, and its description shows the loss, as in "AC 2.0 - 1.0 (wrong size)". Other armor
+  still fits only its own size. Goblins can now carry a shield of your size the same way.
 * The oil of resizing, the first oil. It turns up in place of some of the potions and scrolls
   lying about, as a vial of colored oil until you know it. Use it with `q` and pick what to put it
   on. It cuts a piece of armor that is not metal for you, so you can wear the small armor goblins
-  drop. Chain mail is the one metal armor, and the oil runs off it. The oil is used up either way.
-* The debug console's `spawn` takes a size, as in `spawn small shield`.
+  drop. Chain mail and plate armor are metal, and the oil runs off them. The oil is used up
+  either way.
+* The debug console's `spawn` takes a size, as in `spawn small shield`, an item level, as in
+  `spawn l5 long sword`, and a quality word, as in `spawn 12 fine arrow`.
+* Plate armor, the heaviest body armor, turns up from floor 6. It has the most AC and is the one
+  armor that turns part of every blow. You attack two fifths slower in it and walk slower than in
+  chain mail. Blessed plate slows your attacks only a quarter.
 * `/` opens a search panel listing every item you remember on this floor, nearest walk first,
   with how far away each is and how long ago you saw it. Items are named only as well as you made
   them out. Typing narrows the list, and choosing an item shows the way to it on the map without
@@ -323,9 +328,23 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   from further off once they are awake.
 * A wand of striking is the bane of an iron golem. Its bolts hit an iron golem far more often
   and do three times the damage.
-* Weapons and armor turn up with higher pluses the deeper you go, from floor 3 down, both lying
-  about and in monsters' hands. Floors 1 and 2 are as they were. +4 turns up from floor 8, and a
-  very rare +5 on floor 10. Cursed items lean toward a minus as before.
+* Weapons and armor no longer carry a plus. Each piece has an item level from the floor it turns
+  up on, and a quality that says how good this one is. Both size its numbers: to hit, damage, AC
+  and DR. A deeper piece is a little better, about a sixth better by floor 10, and quality moves
+  a piece up to a fifth either way. Dodge, parry, deflect and crit stay the same on every piece
+  of a kind.
+* Arrows, stones, darts and rocks come crude, rough, plain, fine or superb in place of a plus,
+  and their name says which. An orc archer's arrows are sometimes fine.
+* A cursed piece is from no deeper than the floor and is worse than most. A blessed one is better
+  than most.
+* A blessing no longer adds a hidden point to hit. A blessed weapon, bow, sling or missile gets
+  lucky more often. Blessed leather armor and chain mail turn part of every blow, a blessed
+  shield deflects more, a blessed padded jacket and boots dodge more, blessed gloves parry, and a
+  blessed cap makes attackers get lucky less often.
+* A damaged piece has 15% less of its numbers and a masterwork piece 10% more, in place of one
+  point either way.
+* A weapon's description shows its to hit and its damage as a range, as "damage 2.5–6.5". A
+  piece of armor's shows its AC and any DR, dodge, parry and deflect, as "AC 2.4, dodge 5.0%".
 * A scroll of magic mapping shows the fountains on the floor as well as the walls, so you can
   find water. It still never shows the stairs.
 * Floors 5 to 7 never go more than two floors in a row without a fountain, so one of them
@@ -347,6 +366,12 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   kind fights the median character on its first floor about as it did before. Your accuracy
   grows with your level, and so does your armor, so a kind you meet again deeper down lands less
   and falls faster. Creatures fight each other more slowly than before.
+* Your weapon, bow or sling adds a flat bonus to your damage that grows with its item level, from
+  nothing at level 1 to 3 from level 6. It stands in for the plus your weapon used to carry. With
+  it, each kind takes as many of your attacks to kill as before on its first floor, and hurts you
+  as much each attack. A deep creature that could not touch you lands a little more often than
+  before, still rarely, and its blows are lighter to match, so it takes as long to kill you as
+  before.
 * A rat, a goblin warrior and an imp dodge some blows. A skeleton parries some blows and turns a
   little of every blow that lands. An iron golem shrugs off part of every blow, a wand bolt
   included.
@@ -360,7 +385,7 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * Some blows crit and do half as much damage again, yours and every creature's. A dagger crits
   most often. A mace ignores part of the armor that soaks blows.
 * The damage rate in a weapon's description is worked out against a goblin warrior in leather
-  armor when you are fighting nothing, and it reads "against AC 7.7".
+  armor when you are fighting nothing, and it reads "against AC 8.5".
 
 ### Fixed
 
@@ -397,7 +422,7 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   there whenever the hidden ground was open. A bot may aim it at any square it has seen, not
   only at the creatures the legal actions list.
 * The armor a goblin always wears, such as a goblin fighter's small chain mail, can be cursed or
-  blessed and can carry a plus or a minus, as other armor can. Before, it was always plain and
+  blessed and rolls its level and quality, as other armor does. Before, it was always plain and
   uncursed, so nearly every chain mail in the dungeon was safe to put on.
 
 ## [0.7.0] - 2026-10-28

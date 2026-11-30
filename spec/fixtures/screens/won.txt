@@ -11,7 +11,7 @@
  10 10│                                                           │
  Walk │  You were carrying:                                       │
  ▶ Equ│    a torch                                                │
- ▶ Pac│    a +1 long sword (weapon in hand)                       │
+ ▶ Pac│    a long sword (weapon in hand)                          │
  ▼ Her│    12 arrows                                              │
    sta│    a potion of healing                                    │
  ▼ See│                                                           │

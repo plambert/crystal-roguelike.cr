@@ -1,53 +1,22 @@
-1	You drop 3 uncursed iron spikes.
-4	You are no longer wearing uncursed leather armor. You walk a tenth faster now.
-8	You are now wearing uncursed leather armor. You walk a tenth slower now.
-9	You put out an uncursed torch.
-10	You drop an uncursed potion of minor healing.
-11	You drop an uncursed torch.
-13	Something is lying in the doorway.
-18	You are no longer wearing uncursed leather armor. You walk a tenth faster now.
-21	You are no longer holding an uncursed short sword.
-22	You drop an uncursed short sword.
-22	Something is lying in the doorway.
+1	You put out an uncursed torch.
+3	You drop 2 rations.
+4	You drop an uncursed potion of minor healing.
+8	You light an uncursed torch.
+11	You drop 3 uncursed iron spikes.
+13	You drop an uncursed torch.
+19	You are no longer wearing uncursed leather armor. You walk a tenth faster now.
 26	You are now wearing uncursed leather armor. You walk a tenth slower now.
-28	You see an uncursed short sword here.
-29	a - an uncursed short sword
-29	Something is lying in the doorway.
-30	There is a staircase leading up here.
-30	You see 3 uncursed iron spikes here.
-31	c - 3 uncursed iron spikes
-33	You drop 3 uncursed iron spikes.
-35	You drop an uncursed short sword.
-36	You see 3 uncursed iron spikes here.
-39	You close the door.
-41	You open the door.
-47	You are no longer wearing uncursed leather armor. You walk a tenth faster now.
-51	You are now wearing uncursed leather armor. You walk a tenth slower now.
-55	You are no longer wearing uncursed leather armor. You walk a tenth faster now.
-56	You drop uncursed leather armor.
-57	a - uncursed leather armor
-62	You close the door.
-63	You open the door.
-64	You close the door.
-65	You open the door.
-68	You are now wearing uncursed leather armor. You walk a tenth slower now.
-69	You see 3 uncursed iron spikes here.
-70	You see an uncursed short sword here.
-71	b - an uncursed short sword
-72	You see 3 uncursed iron spikes here.
-75	You drop an uncursed short sword.
-75	Something is lying in the doorway.
-77	b - an uncursed short sword
-78	You are now holding an uncursed short sword.
-80	There is a staircase leading up here.
-81	There are 2 things here.
-82	c - an uncursed potion of minor healing
-83	You drink an uncursed potion of minor healing.
-83	You feel no different.
-85	You close the door.
-86	You open the door.
-87	You close the door.
-88	You see an uncursed torch here.
-89	Something is lying in the doorway.
-90	You are no longer holding an uncursed short sword.
-91	You open the door.
+41	You drink from your waterskin.
+48	You are no longer holding an uncursed short sword.
+49	You drop an uncursed short sword.
+55	You open the door.
+65	You are no longer wearing uncursed leather armor. You walk a tenth faster now.
+66	You drop uncursed leather armor.
+68	You see uncursed leather armor here.
+69	a - uncursed leather armor
+70	You drink from your waterskin.
+73	You are now wearing uncursed leather armor. You walk a tenth slower now.
+74	There is a staircase leading up here.
+80	You are no longer wearing uncursed leather armor. You walk a tenth faster now.
+84	You drop uncursed leather armor.
+85	You drink from your waterskin.

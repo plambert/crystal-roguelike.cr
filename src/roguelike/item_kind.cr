@@ -48,8 +48,8 @@ module Roguelike
     # the pack, stacks and never spoils. It does nothing yet.
     Refuse
 
-    # Whether a `+N` means anything on this class.
-    def enchantable? : Bool
+    # Whether level, quality and condition size this class's lines.
+    def sized? : Bool
       melee? || ranged_weapon? || ammunition? || thrown? || armor?
     end
 
@@ -100,6 +100,9 @@ module Roguelike
     Heavy
     VeryHeavy
 
+    # Plate armor.
+    Plate
+
     # What the class is called, for a readout.
     def label : String
       very_heavy? ? "very heavy" : to_s.downcase
@@ -125,6 +128,15 @@ module Roguelike
     Plain
     Masterwork
 
+    # What this condition multiplies an item's sized lines by.
+    def factor : Ratio
+      case self
+      in .damaged?    then Ratio.new 8_500
+      in .plain?      then Ratio::ONE
+      in .masterwork? then Ratio.new 11_000
+      end
+    end
+
     # The word that goes in an item's name. `nil` for a plain one, which is
     # called nothing at all.
     def label : String?
@@ -132,16 +144,6 @@ module Roguelike
       in .damaged?    then "damaged"
       in .plain?      then nil
       in .masterwork? then "masterwork"
-      end
-    end
-
-    # What this condition adds to a weapon's damage or a piece of armor's
-    # rating.
-    def modifier : Int32
-      case self
-      in .damaged?    then -1
-      in .plain?      then 0
-      in .masterwork? then 1
       end
     end
   end
@@ -184,18 +186,43 @@ module Roguelike
     end
   end
 
+  # What a blessing adds to an item, on top of its kind's lines.
+  #
+  # *dr* is sized like the item's own DR. *lucky* adds to the lucky chance
+  # of an attack made with the item. *lucky_shift* is added to the lucky
+  # chance of an attack on its wearer, in basis points. *blow* replaces
+  # what body armor adds to a melee blow.
+  record BlessedLine,
+    lucky : Chance = Chance::NEVER,
+    dr : Fixed = Fixed::ZERO,
+    dodge : Chance = Chance::NEVER,
+    parry : Chance = Chance::NEVER,
+    deflect : Chance = Chance::NEVER,
+    lucky_shift : Int32 = 0,
+    blow : Int32? = nil
+
   # Everything one kind of item is.
+  #
+  # *to_hit*, *span*, *draw*, *ac* and *dr* are level 1 values at quality 0,
+  # and `Item` sizes them. *span* is what a melee weapon, ammunition or a
+  # thrown thing hits for. *draw* is what a ranged weapon multiplies its
+  # ammunition's span by. *damage* is the old dice, which only a door blow
+  # and the observation read.
   #
   # *crit*, *crit_multiplier* and *penetration* are what a weapon adds to
   # an attack. *dodge*, *parry*, *parry_effects* and *deflect* are what a
   # piece of armor or a wielded weapon adds to a defense. Level and quality
-  # never size these lines.
+  # never size these lines. *blessed* is what a blessing adds.
   record ItemFacts,
     label : String,
     plural : String,
     item_class : ItemClass,
     damage : Dice = Dice::NONE,
-    armor : Int32 = 0,
+    to_hit : Fixed = Fixed::ZERO,
+    span : Span? = nil,
+    draw : Ratio = Ratio::ZERO,
+    ac : Fixed = Fixed::ZERO,
+    dr : Fixed = Fixed::ZERO,
     slot : ArmorSlot? = nil,
     bulk : Bulk = Bulk::None,
     ranged_weapon : ItemKind? = nil,
@@ -218,7 +245,8 @@ module Roguelike
     dodge : Chance = Chance::NEVER,
     parry : Chance = Chance::NEVER,
     parry_effects : Array(ParryEffect) = [] of ParryEffect,
-    deflect : Chance = Chance::NEVER do
+    deflect : Chance = Chance::NEVER,
+    blessed : BlessedLine = BlessedLine.new do
     # How far a thing nobody made for throwing goes, before its weight is
     # taken off.
     ARM = 10
@@ -243,9 +271,9 @@ module Roguelike
       Math.max ARM - weight // BURDEN, NEAR
     end
 
-    # Whether a `+N` means anything on this kind.
-    def enchantable? : Bool
-      item_class.enchantable?
+    # Whether level, quality and condition size this kind's lines.
+    def sized? : Bool
+      item_class.sized?
     end
 
     # Whether several of these are held as one entry with a count.
@@ -266,7 +294,7 @@ module Roguelike
     # Whether the label is a proper name.
     #
     # A proper name takes no article, no plural, and none of the blessing,
-    # condition or enchantment words.
+    # condition or quality words.
     def proper? : Bool
       proper
     end
@@ -429,6 +457,9 @@ module Roguelike
     # Rubbed on armor that is not metal, to cut it for the character.
     ResizingOil
 
+    # The heaviest body armor, and the only base kind with DR.
+    PlateArmor
+
     # What this kind is.
     def facts : ItemFacts
       ItemKinds::FACTS[self]
@@ -454,9 +485,9 @@ module Roguelike
       facts.damage
     end
 
-    # What it takes off an attack against whoever wears it.
-    def armor : Int32
-      facts.armor
+    # Its AC at level 1 and quality 0.
+    def ac : Fixed
+      facts.ac
     end
 
     # What it adds to the crit chance of an attack made with it.
@@ -565,9 +596,9 @@ module Roguelike
       facts.power
     end
 
-    # Whether a `+N` means anything on this kind.
-    def enchantable? : Bool
-      facts.enchantable?
+    # Whether level, quality and condition size this kind's lines.
+    def sized? : Bool
+      facts.sized?
     end
 
     # Whether one of these wears out from being fired or thrown.
@@ -631,57 +662,82 @@ module Roguelike
 
   # The table behind `ItemKind`. An enum body cannot hold it.
   module ItemKinds
+    # What a blessing adds to anything swung, shot or thrown.
+    WEAPON_BLESSED = BlessedLine.new lucky: Chance.new(300)
+
     FACTS = {
       ItemKind::Dagger => ItemFacts.new("dagger", "daggers", ItemClass::Melee,
-        damage: Dice.new(1, 4), weight: 10, swing: 75, crit: Chance.new(400)),
+        damage: Dice.new(1, 4), to_hit: Fixed.new(150), span: Span.whole(1, 4),
+        weight: 10, swing: 75, crit: Chance.new(400), blessed: WEAPON_BLESSED),
       ItemKind::ShortSword => ItemFacts.new("short sword", "short swords", ItemClass::Melee,
-        damage: Dice.new(1, 6), weight: 30, swing: 100, crit: Chance.new(150)),
+        damage: Dice.new(1, 6), to_hit: Fixed.whole(1), span: Span.whole(2, 5),
+        weight: 30, swing: 100, crit: Chance.new(150), blessed: WEAPON_BLESSED),
       ItemKind::LongSword => ItemFacts.new("long sword", "long swords", ItemClass::Melee,
-        damage: Dice.new(1, 8), weight: 40, swing: 120, crit: Chance.new(100)),
+        damage: Dice.new(1, 8), to_hit: Fixed.whole(1),
+        span: Span.new(Fixed.new(250), Fixed.new(650)),
+        weight: 40, swing: 120, crit: Chance.new(100), blessed: WEAPON_BLESSED),
       ItemKind::Rapier => ItemFacts.new("rapier", "rapiers", ItemClass::Melee,
-        damage: Dice.new(1, 6, 1), weight: 25, swing: 115, crit: Chance.new(300),
-        parry: Chance.new(600)),
+        damage: Dice.new(1, 6, 1), to_hit: Fixed.whole(2), span: Span.whole(3, 6),
+        weight: 25, swing: 115, crit: Chance.new(300), parry: Chance.new(600),
+        blessed: WEAPON_BLESSED),
       ItemKind::Mace => ItemFacts.new("mace", "maces", ItemClass::Melee,
-        damage: Dice.new(1, 6, 1), weight: 60, swing: 125, crit: Chance.new(50),
-        crit_multiplier: Ratio.new(5_000), penetration: Chance.new(2_000)),
+        damage: Dice.new(1, 6, 1), to_hit: Fixed.new(50),
+        span: Span.new(Fixed.new(350), Fixed.new(550), Spread::Centered),
+        weight: 60, swing: 125, crit: Chance.new(50),
+        crit_multiplier: Ratio.new(5_000), penetration: Chance.new(2_000),
+        blessed: WEAPON_BLESSED),
       ItemKind::Spear => ItemFacts.new("spear", "spears", ItemClass::Melee,
-        damage: Dice.new(1, 8), weight: 50, swing: 125, crit: Chance.new(100)),
+        damage: Dice.new(1, 8), to_hit: Fixed.whole(1), span: Span.whole(2, 7, Spread::Even),
+        weight: 50, swing: 125, crit: Chance.new(100), blessed: WEAPON_BLESSED),
 
       ItemKind::Sling => ItemFacts.new("sling", "slings",
-        ItemClass::RangedWeapon, weight: 5, range: 12, crit: Chance.new(100)),
+        ItemClass::RangedWeapon, to_hit: Fixed.new(50), draw: Ratio::ONE, weight: 5,
+        range: 12, crit: Chance.new(100), blessed: WEAPON_BLESSED),
       ItemKind::Bow => ItemFacts.new("bow", "bows",
-        ItemClass::RangedWeapon, weight: 30, range: 16, swing: 120, crit: Chance.new(200)),
+        ItemClass::RangedWeapon, to_hit: Fixed.whole(1), draw: Ratio::ONE, weight: 30,
+        range: 16, swing: 120, crit: Chance.new(200), blessed: WEAPON_BLESSED),
       ItemKind::Stone => ItemFacts.new("stone", "stones", ItemClass::Ammunition,
-        damage: Dice.new(1, 4), ranged_weapon: ItemKind::Sling, weight: 5),
+        damage: Dice.new(1, 4), span: Span.whole(1, 4, Spread::Even),
+        ranged_weapon: ItemKind::Sling, weight: 5, blessed: WEAPON_BLESSED),
       ItemKind::Arrow => ItemFacts.new("arrow", "arrows", ItemClass::Ammunition,
-        damage: Dice.new(1, 6), ranged_weapon: ItemKind::Bow, weight: 2,
-        brittle: true),
+        damage: Dice.new(1, 6), span: Span.whole(1, 6, Spread::Even),
+        ranged_weapon: ItemKind::Bow, weight: 2, brittle: true, blessed: WEAPON_BLESSED),
 
       ItemKind::Rock => ItemFacts.new("rock", "rocks", ItemClass::Thrown,
-        damage: Dice.new(1, 3), weight: 10, range: 10),
+        damage: Dice.new(1, 3), span: Span.whole(1, 3, Spread::Even), weight: 10,
+        range: 10, blessed: WEAPON_BLESSED),
       ItemKind::Dart => ItemFacts.new("dart", "darts", ItemClass::Thrown,
-        damage: Dice.new(1, 4), weight: 2, range: 14, brittle: true),
+        damage: Dice.new(1, 4), span: Span.whole(1, 4, Spread::Even), weight: 2,
+        range: 14, brittle: true, blessed: WEAPON_BLESSED),
 
       ItemKind::Cap => ItemFacts.new("cap", "caps", ItemClass::Armor,
-        armor: 1, slot: ArmorSlot::Head, weight: 10),
+        ac: Fixed.new(60), slot: ArmorSlot::Head, weight: 10,
+        blessed: BlessedLine.new(lucky_shift: -50)),
       ItemKind::PaddedJacket => ItemFacts.new("padded jacket", "padded jackets",
-        ItemClass::Armor, armor: 1, slot: ArmorSlot::Body, bulk: Bulk::Light,
-        weight: 50, dodge: Chance.new(600)),
+        ItemClass::Armor, ac: Fixed.new(120), slot: ArmorSlot::Body, bulk: Bulk::Light,
+        weight: 50, dodge: Chance.new(600), blessed: BlessedLine.new(dodge: Chance.new(300))),
       ItemKind::LeatherArmor => ItemFacts.new("leather armor", "suits of leather armor",
-        ItemClass::Armor, armor: 2, slot: ArmorSlot::Body, bulk: Bulk::Medium,
-        weight: 100, uncountable: true, dodge: Chance.new(500)),
+        ItemClass::Armor, ac: Fixed.new(240), slot: ArmorSlot::Body, bulk: Bulk::Medium,
+        weight: 100, uncountable: true, dodge: Chance.new(500),
+        blessed: BlessedLine.new(dr: Fixed.new(30))),
       ItemKind::ChainMail => ItemFacts.new("chain mail", "suits of chain mail",
-        ItemClass::Armor, armor: 4, slot: ArmorSlot::Body, bulk: Bulk::Heavy,
-        weight: 300, uncountable: true, metal: true),
+        ItemClass::Armor, ac: Fixed.new(450), slot: ArmorSlot::Body, bulk: Bulk::Heavy,
+        weight: 300, uncountable: true, metal: true, blessed: BlessedLine.new(dr: Fixed.new(50))),
+      ItemKind::PlateArmor => ItemFacts.new("plate armor", "suits of plate armor",
+        ItemClass::Armor, ac: Fixed.whole(6), dr: Fixed.new(150), slot: ArmorSlot::Body,
+        bulk: Bulk::Plate, weight: 400, uncountable: true, metal: true,
+        blessed: BlessedLine.new(blow: 25)),
       ItemKind::Gloves => ItemFacts.new("gloves", "pairs of gloves", ItemClass::Armor,
-        armor: 1, slot: ArmorSlot::Hands, weight: 10, uncountable: true),
+        ac: Fixed.new(50), slot: ArmorSlot::Hands, weight: 10, uncountable: true,
+        blessed: BlessedLine.new(parry: Chance.new(200))),
       ItemKind::Boots => ItemFacts.new("boots", "pairs of boots", ItemClass::Armor,
-        armor: 1, slot: ArmorSlot::Feet, weight: 20, uncountable: true,
-        dodge: Chance.new(200)),
+        ac: Fixed.new(50), slot: ArmorSlot::Feet, weight: 20, uncountable: true,
+        dodge: Chance.new(200), blessed: BlessedLine.new(dodge: Chance.new(200))),
       ItemKind::Shield => ItemFacts.new("shield", "shields", ItemClass::Armor,
-        armor: 2, slot: ArmorSlot::Shield, weight: 60,
+        ac: Fixed.whole(2), slot: ArmorSlot::Shield, weight: 60,
         parry: Chance.new(1_200), deflect: Chance.new(1_000),
-        parry_effects: [ParryEffect.new(Chance.new(1_000), stun: Costs::TURN, source: "shield")]),
+        parry_effects: [ParryEffect.new(Chance.new(1_000), stun: Costs::TURN, source: "shield")],
+        blessed: BlessedLine.new(deflect: Chance.new(300))),
 
       ItemKind::HealingPotion => ItemFacts.new("potion of healing", "potions of healing",
         ItemClass::Potion, weight: 20,

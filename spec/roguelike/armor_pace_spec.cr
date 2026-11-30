@@ -73,19 +73,19 @@ Spectator.describe "what armor costs in pace" do
   end
 
   describe "the table" do
-    it "costs a step 90, 95, 100, 105 and 110 by class" do
-      expect(Bulk.values.map &.step).to eq [90, 95, 100, 105, 110]
+    it "costs a step 90, 95, 100, 105, 110 and 115 by class" do
+      expect(Bulk.values.map &.step).to eq [90, 95, 100, 105, 110, 115]
     end
 
-    it "adds 0, 0, 0, 10 and 20 to a blow by class" do
-      expect(Bulk.values.map &.blow).to eq [0, 0, 0, 10, 20]
+    it "adds 0, 0, 0, 10, 20 and 40 to a blow by class" do
+      expect(Bulk.values.map &.blow).to eq [0, 0, 0, 10, 20, 40]
     end
 
     it "classes the body armor and leaves the rest out" do
       expect(Kind::PaddedJacket.bulk).to eq Bulk::Light
       expect(Kind::LeatherArmor.bulk).to eq Bulk::Medium
       expect(Kind::ChainMail.bulk).to eq Bulk::Heavy
-      expect(Kind::PaddedJacket.armor).to be < Kind::LeatherArmor.armor
+      expect(Kind::PaddedJacket.ac).to be < Kind::LeatherArmor.ac
     end
 
     it "reads the class from the body armor alone" do

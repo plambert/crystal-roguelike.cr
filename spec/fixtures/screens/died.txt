@@ -11,7 +11,7 @@
  10 10 10 │                                                  │
  Walk 111%│  You were carrying:                              │
  ▶ Equipme│    a torch                                       │
- ▶ Pack   │    a +1 long sword (weapon in hand)              │
+ ▶ Pack   │    a long sword (weapon in hand)                 │
  ▼ Here   │    12 arrows                                     │
    stairca│    a potion of healing                           │
  ▼ Seen   │                                                  │

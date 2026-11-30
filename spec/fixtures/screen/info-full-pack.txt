@@ -8,9 +8,9 @@
  3    0                           2 █ #.[........
  St Dx Cn In Sl                     █ #...|......
  10 10 10 10 10                     █  ########+
- Walk 100%                 2.61 dps █
+ Walk 100%                 2.03 dps █
  ▼ Equipment                        █
- wpn  +2 long swd                   █
+ wpn  long swd                      █
  rng  —                             █
  qvr  —                             █
  bod✓ leather                       █
@@ -25,26 +25,26 @@
  d✓ ( 3 iron spike                  █
  e✓ ! minor heal potion             █
  f  ) dagger                        █
- g  ) +1 short swd                  █
- h  ) +2 long swd                   █
+ g  ) short swd                     █
+ h  ) long swd                      █
  i  ) rapier                        █
- j  ) +1 mace                       │
- k  ) +2 spear                      │
+ j  ) mace                          │
+ k  ) spear                         │
  l  ) sling                         │
- m  ) +1 bow                        │
- n  ) +2 stone                      │
+ m  ) bow                           │
+ n  ) superb stone                  │
  o  ) arrow                         │
- p  ) +1 rock                       │
- q  ) +2 dart                       │
+ p  ) fine rock                     │
+ q  ) superb dart                   │
  r  [ cap                           │
- s  [ +1 leather                    │
- t  [ +2 chain                      │
+ s  [ leather                       │
+ t  [ chain                         │
  u  [ gloves                        │
- v  [ +1 boots                      │
- w  [ +2 shield                     │───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ v  [ boots                         │
+ w  [ shield                        │───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
  x  ! swirly potion                 │ You are in a dungeon with a short sword, leather armor and a lit torch.
  y  ? TEMOV scroll                  │ You carry three spikes and a potion of minor healing. Press ? for the keys.
- z  ? BLETCH scroll                 │ You are now holding a +2 long sword.
+ z  ? BLETCH scroll                 │ You are now holding a long sword.
  A  / walnut wand                   │ You hear something stir.
  B  / iron wand                     │ You are now wearing a cap.
  C  ( torch                         │

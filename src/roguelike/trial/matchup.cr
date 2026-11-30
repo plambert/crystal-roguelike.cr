@@ -25,17 +25,15 @@ module Roguelike
     # opponent, so a table is the same from run to run.
     module Matchup
       # One item a kit holds, readied where it belongs.
-      record Gear, kind : ItemKind, enchantment : Int32 = 0 do
-        # What the legend calls it, such as "+1 short sword".
+      record Gear, kind : ItemKind do
+        # What the legend calls it, such as "short sword".
         def label : String
-          return @kind.label if @enchantment.zero?
-
-          "#{@enchantment > 0 ? '+' : '-'}#{@enchantment.abs} #{@kind.label}"
+          @kind.label
         end
 
-        # The item this stands for.
-        def item : Item
-          Item.new @kind, @enchantment, blessing_known: true
+        # The item this stands for, at item level *level* and quality 0.
+        def item(level : Int32) : Item
+          Item.new @kind, blessing_known: true, level: level
         end
       end
 
@@ -56,7 +54,7 @@ module Roguelike
           player = Player.new "matchup", 0, 0, level: @level
 
           @gear.each do |piece|
-            item = piece.item
+            item = piece.item @depth
             slot = Slot.for item
             letter = player.inventory.add item
             player.equipment.put slot, letter if slot && letter
@@ -70,68 +68,68 @@ module Roguelike
       #
       # Level 1 is what the game starts a character with. Each later kit adds
       # what a character would plausibly have found and earned by going one
-      # floor further down.
+      # floor further down. Every item is at the kit's depth as its level.
       KITS = [
         Kit.new(1, 1, [
           Gear.new(ItemKind::ShortSword),
           Gear.new(ItemKind::LeatherArmor),
         ]),
         Kit.new(2, 2, [
-          Gear.new(ItemKind::ShortSword, 1),
+          Gear.new(ItemKind::ShortSword),
           Gear.new(ItemKind::LeatherArmor),
         ]),
         Kit.new(3, 3, [
-          Gear.new(ItemKind::ShortSword, 1),
+          Gear.new(ItemKind::ShortSword),
           Gear.new(ItemKind::ChainMail),
         ]),
         Kit.new(4, 4, [
-          Gear.new(ItemKind::LongSword, 1),
+          Gear.new(ItemKind::LongSword),
           Gear.new(ItemKind::ChainMail),
           Gear.new(ItemKind::Cap),
         ]),
         Kit.new(5, 5, [
-          Gear.new(ItemKind::LongSword, 2),
-          Gear.new(ItemKind::ChainMail, 1),
+          Gear.new(ItemKind::LongSword),
+          Gear.new(ItemKind::ChainMail),
           Gear.new(ItemKind::Cap),
           Gear.new(ItemKind::Shield),
         ]),
         Kit.new(6, 7, [
-          Gear.new(ItemKind::LongSword, 2),
-          Gear.new(ItemKind::ChainMail, 1),
+          Gear.new(ItemKind::LongSword),
+          Gear.new(ItemKind::ChainMail),
           Gear.new(ItemKind::Cap),
           Gear.new(ItemKind::Shield),
           Gear.new(ItemKind::Gloves),
         ]),
         Kit.new(7, 8, [
-          Gear.new(ItemKind::LongSword, 2),
-          Gear.new(ItemKind::ChainMail, 2),
+          Gear.new(ItemKind::LongSword),
+          Gear.new(ItemKind::ChainMail),
           Gear.new(ItemKind::Cap),
           Gear.new(ItemKind::Shield),
           Gear.new(ItemKind::Gloves),
           Gear.new(ItemKind::Boots),
         ]),
         Kit.new(8, 9, [
-          Gear.new(ItemKind::LongSword, 3),
-          Gear.new(ItemKind::ChainMail, 2),
-          Gear.new(ItemKind::Cap, 1),
+          Gear.new(ItemKind::LongSword),
+          Gear.new(ItemKind::ChainMail),
+          Gear.new(ItemKind::Cap),
           Gear.new(ItemKind::Shield),
           Gear.new(ItemKind::Gloves),
           Gear.new(ItemKind::Boots),
         ]),
         Kit.new(9, 10, [
-          Gear.new(ItemKind::LongSword, 3),
-          Gear.new(ItemKind::ChainMail, 3),
-          Gear.new(ItemKind::Cap, 1),
-          Gear.new(ItemKind::Shield, 1),
+          Gear.new(ItemKind::LongSword),
+          Gear.new(ItemKind::ChainMail),
+          Gear.new(ItemKind::Cap),
+          Gear.new(ItemKind::Shield),
           Gear.new(ItemKind::Gloves),
           Gear.new(ItemKind::Boots),
         ]),
         Kit.new(10, 11, [
-          Gear.new(ItemKind::LongSword, 4),
-          Gear.new(ItemKind::ChainMail, 3),
-          Gear.new(ItemKind::Cap, 1),
-          Gear.new(ItemKind::Shield, 1),
-          Gear.new(ItemKind::Gloves, 1),
+          Gear.new(ItemKind::LongSword),
+          Gear.new(ItemKind::ChainMail),
+          Gear.new(ItemKind::Cap),
+          Gear.new(ItemKind::Shield),
+          Gear.new(ItemKind::Gloves),
           Gear.new(ItemKind::Boots),
         ]),
       ]

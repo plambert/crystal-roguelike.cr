@@ -2804,11 +2804,10 @@ module Roguelike
 
     # The letter of the best stack of *kind* in the pack, or `nil`.
     #
-    # A stack ranks by what the character knows of it. The enchantment
-    # comes first, then a known blessing, then the condition, then the
-    # larger count. A damaged stack ranks below a plain one. An
-    # enchantment on a kind not yet known, and a blessing not yet known,
-    # rank as plain. A stack known to be cursed is never chosen. Equal
+    # A stack ranks by what the character knows of it. The quality comes
+    # first, then a known blessing, then the condition, then the larger
+    # count. A damaged stack ranks below a plain one. A quality on a kind
+    # not yet known, and a blessing not yet known, rank as plain. A stack known to be cursed is never chosen. Equal
     # stacks go to the earlier letter.
     private def best_ammunition(kind : ItemKind) : Char?
       known = @lore.known? kind
@@ -2821,7 +2820,7 @@ module Roguelike
         next if item.blessing_known? && item.blessing.cursed?
 
         blessed = item.blessing_known? && item.blessing.blessed? ? 1 : 0
-        rank = {known ? item.enchantment : 0, blessed, item.condition.modifier,
+        rank = {known ? item.quality.value : 0, blessed, item.condition.factor.value,
                 @player.inventory.count(letter)}
         next if best_rank && (rank <=> best_rank) <= 0
 
@@ -3400,8 +3399,8 @@ module Roguelike
 
     # *creature* shoots at *target*. Answers what the shot cost, in energy.
     #
-    # The shot uses the character's rules for a shot. `Combat.aim` is what it
-    # adds, `Combat.shot` is what it hits for, and the ranged weapon's swing is
+    # The shot uses the character's rules for a shot. `Monster#shot` is what
+    # it brings and what it hits for, and the ranged weapon's swing is
     # what it costs. One piece of ammunition leaves the creature's stack and
     # ends on the floor, hit or miss. One that hits lies at the character's
     # feet. One that misses flies on up to `OVERSHOOT` squares past them.
@@ -3415,7 +3414,7 @@ module Roguelike
       return Costs::TURN unless weapon && ammunition
 
       offense = creature.shot weapon, ammunition
-      roll = Combat.shot(weapon, ammunition).to_s
+      roll = offense.damage.to_s
       one = creature.draw_shot next_id
       return Costs::TURN unless one
 
@@ -5732,8 +5731,8 @@ module Roguelike
     #
     # *reading* is the kind of the scroll being read. Reading it names that
     # kind, so only the blessing is left to learn on another of the same kind.
-    # A kind that is known shows its enchantment, so there is no enchantment
-    # to learn apart from the kind.
+    # A kind that is known shows its level and quality, so there is nothing
+    # more to learn of them apart from the kind.
     def unlearned(item : Item, reading : ItemKind? = nil) : Unlearned
       found = Unlearned::None
       found |= Unlearned::Kind unless @lore.known?(item.kind) || item.kind == reading

@@ -834,7 +834,7 @@ Spectator.describe "exploring and travelling" do
     it "leaves ammunition the quiver would not take" do
       game = played SIDE_ROOM
       archer game
-      game.floor.drop *ASIDE, Item.new(Roguelike::ItemKind::Arrow, count: 5, enchantment: 1)
+      game.floor.drop *ASIDE, Item.new(Roguelike::ItemKind::Arrow, count: 5, quality: Roguelike::Ratio.new(5000))
       game.enroll
 
       went = game.explore
@@ -930,10 +930,10 @@ Spectator.describe "exploring and travelling" do
     it "leaves arrows a full pack has no letter for, and goes on" do
       game = played SIDE_ROOM
       pack = game.player.inventory
-      pack.add Item.new(Roguelike::ItemKind::Arrow, 2, count: 13,
+      pack.add Item.new(Roguelike::ItemKind::Arrow, quality: Roguelike::Ratio.new(10000), count: 13,
         blessing: Roguelike::Blessing::Blessed, blessing_known: true)
       (Roguelike::Inventory::LETTERS.size - 1).times { pack.add Item.new(Roguelike::ItemKind::Dagger) }
-      game.floor.drop *ASIDE, Item.new(Roguelike::ItemKind::Arrow, 2, count: 11,
+      game.floor.drop *ASIDE, Item.new(Roguelike::ItemKind::Arrow, quality: Roguelike::Ratio.new(10000), count: 11,
         blessing: Roguelike::Blessing::Blessed)
       game.enroll
 
@@ -947,9 +947,9 @@ Spectator.describe "exploring and travelling" do
     it "takes arrows that join a letter when the pack is full" do
       game = played SIDE_ROOM
       pack = game.player.inventory
-      pack.add Item.new(Roguelike::ItemKind::Arrow, 2, count: 13)
+      pack.add Item.new(Roguelike::ItemKind::Arrow, quality: Roguelike::Ratio.new(10000), count: 13)
       (Roguelike::Inventory::LETTERS.size - 1).times { pack.add Item.new(Roguelike::ItemKind::Dagger) }
-      game.floor.drop *ASIDE, Item.new(Roguelike::ItemKind::Arrow, 2, count: 11)
+      game.floor.drop *ASIDE, Item.new(Roguelike::ItemKind::Arrow, quality: Roguelike::Ratio.new(10000), count: 11)
       game.enroll
 
       went = game.explore

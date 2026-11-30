@@ -89,17 +89,32 @@ Spectator.describe Roguelike::Player do
         expect(armed([Item.new Kind::LongSword]).damage).to eq Roguelike::Dice.new(1, 8)
       end
 
-      it "works in the enchantment and the condition" do
-        sword = Item.new Kind::LongSword, enchantment: 2,
-          condition: Roguelike::Condition::Masterwork
+      it "leaves the level, the quality and the condition out of the dice" do
+        sword = Item.new Kind::LongSword, quality: Roguelike::Ratio.new(2000),
+          condition: Roguelike::Condition::Damaged, level: 5
 
-        expect(armed([sword]).damage).to eq Roguelike::Dice.new(1, 8, 3)
+        expect(armed([sword]).damage).to eq Roguelike::Dice.new(1, 8)
       end
 
-      it "works in a damaged weapon as a penalty" do
-        sword = Item.new Kind::LongSword, condition: Roguelike::Condition::Damaged
+      it "swings the weapon's sized span" do
+        sword = Item.new Kind::LongSword, quality: Roguelike::Ratio.new(5000)
 
-        expect(armed([sword]).damage).to eq Roguelike::Dice.new(1, 8, -1)
+        expect(armed([sword]).melee_span).to eq sword.span
+      end
+
+      it "adds the weapon's stopgap to both ends of the span" do
+        sword = Item.new Kind::LongSword, level: 6
+        span = armed([sword]).melee_span
+
+        expect(span.low).to eq (sword.span.try(&.low) || Roguelike::Fixed::ZERO) + Roguelike::Fixed.whole(3)
+      end
+
+      it "adds the strength modifier to both ends of the span" do
+        strong = Roguelike::Attributes.new strength: 16
+        span = armed([Item.new(Kind::LongSword)], strong).melee_span
+
+        expect(span.low).to eq Roguelike::Fixed.new(550)
+        expect(span.high).to eq Roguelike::Fixed.new(950)
       end
 
       it "adds the strength modifier" do
@@ -128,19 +143,19 @@ Spectator.describe Roguelike::Player do
         expect(armed([] of Item).armor_class).to eq 0
       end
 
-      it "counts one piece" do
-        expect(armed([Item.new Kind::ChainMail]).armor_class).to eq 4
+      it "counts one piece, rounded" do
+        expect(armed([Item.new Kind::ChainMail]).armor_class).to eq 5
       end
 
       it "adds every piece worn" do
         worn = [Kind::ChainMail, Kind::Shield, Kind::Cap, Kind::Boots, Kind::Gloves]
           .map { |kind| Item.new kind }
 
-        expect(armed(worn).armor_class).to eq 4 + 2 + 1 + 1 + 1
+        expect(armed(worn).armor_class).to eq 8
       end
 
-      it "works in the enchantment and the condition" do
-        mail = Item.new Kind::ChainMail, enchantment: 1,
+      it "works in the quality and the condition" do
+        mail = Item.new Kind::ChainMail, quality: Roguelike::Ratio.new(10_000),
           condition: Roguelike::Condition::Masterwork
 
         expect(armed([mail]).armor_class).to eq 6
@@ -149,7 +164,7 @@ Spectator.describe Roguelike::Player do
       it "adds the dexterity modifier" do
         quick = Roguelike::Attributes.new dexterity: 18
 
-        expect(armed([Item.new(Kind::ChainMail)], quick).armor_class).to eq 8
+        expect(armed([Item.new(Kind::ChainMail)], quick).armor_class).to eq 9
       end
 
       it "never goes below nothing" do
@@ -188,7 +203,7 @@ Spectator.describe Roguelike::Player do
 
       expect(again.equipment).to eq player.equipment
       expect(again.wielded.try &.kind).to eq Kind::LongSword
-      expect(again.armor_class).to eq 4
+      expect(again.armor_class).to eq 5
     end
   end
 

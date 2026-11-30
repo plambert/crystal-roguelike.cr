@@ -141,7 +141,7 @@ Spectator.describe "wielding, wearing and taking off" do
       run.press "w"
       run.press "a"
 
-      expect(run.game.player.armor_class).to eq 4
+      expect(run.game.player.armor_class).to eq 5
       expect(run.said).to contain "now wearing"
     end
 
@@ -190,7 +190,7 @@ Spectator.describe "wielding, wearing and taking off" do
       run.press "W"
       run.press "a"
 
-      expect(run.game.player.armor_class).to eq 4
+      expect(run.game.player.armor_class).to eq 5
       expect(run.said).to contain "now wearing"
     end
 
@@ -204,7 +204,7 @@ Spectator.describe "wielding, wearing and taking off" do
       end
 
       expect(run.game.player.worn.size).to eq 5
-      expect(run.game.player.armor_class).to eq 9
+      expect(run.game.player.armor_class).to eq 8
     end
 
     it "takes the old piece off and puts the new one on" do
@@ -405,7 +405,7 @@ Spectator.describe "wielding, wearing and taking off" do
       run.press "W"
       run.press "a"
 
-      expect(run.play.character.numbers.text).to start_with "4"
+      expect(run.play.character.numbers.text).to start_with "5"
     end
 
     it "shows the wielded weapon on the weapon row" do

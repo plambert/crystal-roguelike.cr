@@ -146,14 +146,14 @@ Spectator.describe "monsters that shoot" do
       end
     end
 
-    it "fletches +1 arrows only as deep as the table allows" do
+    it "fletches fine arrows only as deep as the table allows" do
       shallow = Rng.new(SEED).derive "shallow"
       deep = Rng.new(SEED).derive "deep"
 
       pluses = {1 => 0, 5 => 0}
       1000.times do
-        pluses[1] += 1 if Loot.for(Creature::OrcArcher, shallow, 1).any? { |item| item.kind.arrow? && item.enchantment == 1 }
-        pluses[5] += 1 if Loot.for(Creature::OrcArcher, deep, 5).any? { |item| item.kind.arrow? && item.enchantment == 1 }
+        pluses[1] += 1 if Loot.for(Creature::OrcArcher, shallow, 1).any? { |item| item.kind.arrow? && item.quality_word == "fine" }
+        pluses[5] += 1 if Loot.for(Creature::OrcArcher, deep, 5).any? { |item| item.kind.arrow? && item.quality_word == "fine" }
       end
 
       expect(pluses[1]).to eq 0

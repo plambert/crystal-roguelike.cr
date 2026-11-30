@@ -69,11 +69,11 @@ Spectator.describe "modern controls reviewed interaction flows" do
       Item.new(Kind::Dagger, blessing: Roguelike::Blessing::Blessed, blessing_known: true),
       Item.new(Kind::Bow), Item.new(Kind::Arrow, count: 5), Item.new(Kind::Cap),
       Item.new(Kind::LeatherArmor), Item.new(Kind::Gloves), Item.new(Kind::Boots),
-      Item.new(Kind::Shield), Item.new(Kind::Dagger, enchantment: 2),
+      Item.new(Kind::Shield), Item.new(Kind::Dagger, quality: Roguelike::Ratio.new(2000)),
       Item.new(Kind::Torch, lit: true),
     ]
     run.game.player.inventory.each do |letter, item|
-      next unless item.enchantment == 0
+      next unless item.quality.zero?
       if slot = Roguelike::Slot.for(item)
         run.game.player.equipment.put slot, letter
       end
@@ -136,7 +136,7 @@ Spectator.describe "modern controls reviewed interaction flows" do
 
   it "uses a value-based floor picker for g even with more than 52 items" do
     run = run_with
-    60.times { |enchantment| run.game.floor.drop 2, 2, Item.new(Kind::Dagger, enchantment: enchantment) }
+    60.times { |level| run.game.floor.drop 2, 2, Item.new(Kind::Dagger, level: level + 1) }
     run.game.enroll
     run.play.refresh
     run.press "g"
@@ -144,7 +144,7 @@ Spectator.describe "modern controls reviewed interaction flows" do
     expect(run.menu.entries.size).to eq 60
     expect(run.turn).to eq 0
     run.press "End", "f"
-    expect(run.game.player.inventory.entries.first[1].enchantment).to eq 59
+    expect(run.game.player.inventory.entries.first[1].level).to eq 60
     expect(run.game.here.size).to eq 59
     expect(run.turn).to eq 1
   end

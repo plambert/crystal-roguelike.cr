@@ -54,7 +54,7 @@ Spectator.describe "an oil of resizing" do
 
     game.quaff oil(game), shield
 
-    expect(game.player.inventory[shield].try &.misfit(Size::Medium)).to eq 0
+    expect(game.player.inventory[shield].try &.misfit(Size::Medium)).to eq Roguelike::Fixed::ZERO
   end
 
   it "runs off metal armor and is used up" do

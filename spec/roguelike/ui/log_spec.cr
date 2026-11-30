@@ -178,7 +178,7 @@ Spectator.describe "the message log" do
       x, y = game.player.at
       12.times do |number|
         game.floor.drop x - 2 + (number % 5), y - 1 + (number // 5),
-          Roguelike::Item.new(kinds[number % 4], enchantment: number % 3)
+          Roguelike::Item.new(kinds[number % 4], quality: Roguelike::Ratio.new((number % 3) * 1000))
       end
       letter = game.player.inventory.add(
         Roguelike::Item.new Roguelike::ItemKind::DetectionScroll)

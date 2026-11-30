@@ -140,22 +140,15 @@ module Roguelike
       Math.max damage.roll(rng), LEAST
     end
 
-    # What a shooter adds to a shot from *weapon* with *ammunition*.
-    #
-    # *modifier* is the shooter's dexterity modifier. What each of the two
-    # adds goes on top. A masterwork bow and a bent arrow both count, and so
-    # does a blessing on either. The character and a monster aim alike.
-    def self.aim(modifier : Int32, weapon : Item, ammunition : Item) : Int32
-      modifier + weapon.aim + ammunition.aim
-    end
-
     # What a shot of *ammunition* from *weapon* hits for.
     #
-    # The ammunition's dice, which already carry its own enchantment and its
-    # condition, plus the weapon's enchantment and condition. Strength adds
-    # nothing. The bow throws the arrow, not the arm.
-    def self.shot(weapon : Item, ammunition : Item) : Dice
-      ammunition.damage.with_bonus weapon.enchantment + weapon.condition.modifier
+    # The ammunition's span, which already carries its own quality and its
+    # condition, times the weapon's draw, plus *bonus* on both ends.
+    # Strength adds nothing. The bow throws the arrow, not the arm.
+    def self.shot(weapon : Item, ammunition : Item, bonus : Fixed = Fixed::ZERO) : Span
+      span = ammunition.span || Span.new(Fixed::ZERO, Fixed::ZERO)
+      draw = weapon.draw
+      Span.new span.low * draw + bonus, span.high * draw + bonus, span.spread
     end
 
     # The least accuracy the hit curve reads.
@@ -306,9 +299,9 @@ module Roguelike
 
     # A defense from a defender's own numbers and its *gear*.
     #
-    # *gear* is what it wears and the weapon in its hand. AC is the sum of
-    # *ac* and every worn piece's. Dodge, parry and deflect stack each
-    # source. Parry effects are the defender's own, then each piece's, in
+    # *gear* is what it wears and the weapon in its hand. AC and DR are the
+    # sums of the defender's own and every piece's. Dodge, parry and deflect
+    # stack each source, and each piece's lucky shift adds. Parry effects are the defender's own, then each piece's, in
     # the order *gear* holds them.
     def self.defense(gear : Enumerable(Item), size : Size, *, ac : Fixed,
                      dr : Fixed = Fixed::ZERO, dodges : Array(Chance) = [] of Chance,
@@ -316,17 +309,20 @@ module Roguelike
                      effects : Array(ParryEffect) = [] of ParryEffect,
                      deflects : Array(Chance) = [] of Chance) : Defense
       effects = effects.dup
+      shift = 0
       gear.each do |item|
-        ac += Bridge.ac item, size
-        dodges += [item.kind.dodge]
-        parries += [item.kind.parry]
-        effects.concat item.kind.parry_effects
-        deflects += [item.kind.deflect]
+        ac += item.ac size
+        dr += item.dr
+        dodges += [item.dodge]
+        parries += [item.parry]
+        effects.concat item.parry_effects
+        deflects += [item.deflect]
+        shift += item.lucky_shift
       end
 
       Defense.new ac: ac, dr: dr, dodge: Chance.stack(dodges),
         parry: Chance.stack(parries), parry_effects: effects,
-        deflect: Chance.stack(deflects)
+        deflect: Chance.stack(deflects), lucky_shift: shift
     end
 
     # The chance that *offense* lands on *defense*, lucky hits included.
@@ -393,31 +389,36 @@ module Roguelike
       goblin.outfit [Item.new(ItemKind::LeatherArmor, size: Size::Small)]
     end.defense
 
-    # Today's item numbers carried onto `Offense` and `Defense`, until
-    # items have stats of their own.
+    # The d20 bonuses that are left carried onto `Offense`, until the
+    # character's own numbers move to the new scale.
     #
-    # An item's aim is its to-hit, one point to 1.0. A piece of armor's
-    # rating is its AC, one point to 1.0. A weapon's dice become a span with
-    # the same mean. A bonus that used to add to the d20 adds `STEP` of
-    # increased accuracy for each point.
+    # A bonus that used to add to the d20 adds `STEP` of increased accuracy
+    # for each point. A damage bonus adds to both ends of a span. Dice
+    # become a span with the same mean.
     module Bridge
       # What one point of a d20 bonus is worth as increased accuracy.
       # Flanking was 2 points and is 25%.
       STEP = 1_250
 
-      # What *item* adds to accuracy. Nothing for no item.
-      def self.to_hit(item : Item?) : Fixed
-        item ? Fixed.whole(item.aim) : Fixed::ZERO
-      end
-
-      # What *item* adds to the AC of a wearer of size *size*.
-      def self.ac(item : Item, size : Size) : Fixed
-        Fixed.whole item.armor(size)
-      end
-
       # *points* of d20 bonus as increased accuracy.
       def self.increased(points : Int32) : Ratio
         Ratio.new STEP * points
+      end
+
+      # *span* with *points* of damage bonus added to both ends.
+      #
+      # A low end that would fall below zero is held at zero, and the high
+      # end moves to keep the mean. A mean at or below zero is a span of
+      # nothing.
+      def self.shifted(span : Span, points : Int32) : Span
+        flat = Fixed.whole points
+        low = span.low + flat
+        return Span.new(low, span.high + flat, span.spread) if low >= Fixed::ZERO
+
+        mean = span.mean + flat
+        return Span.new(Fixed::ZERO, Fixed::ZERO, span.spread) if mean <= Fixed::ZERO
+
+        Span.new Fixed::ZERO, mean * 2, span.spread
       end
 
       # A span with the mean of *dice*, `LEAST` included.

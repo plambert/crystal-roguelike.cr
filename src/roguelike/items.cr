@@ -26,40 +26,27 @@ module Roguelike
       {Blessing::Blessed, 10},
     }
 
-    # How often each enchantment comes up on an item nobody has touched.
-    #
-    # The minus was halved along with the curse above. Between them they take
-    # the share of enchantable items carrying a minus from 11.8 out of 100 to
-    # 6.1.
-    ENCHANTMENTS = {
-      {-1, 3},
-      {0, 81},
-      {1, 12},
-      {2, 3},
-      {3, 1},
+    # How often each quality step comes up on a stack nobody has touched.
+    STEP_WEIGHTS = {
+      {-10_000, 2},
+      {-5_000, 8},
+      {0, 76},
+      {5_000, 12},
+      {10_000, 2},
     }
 
-    # The same, on a cursed item.
-    #
-    # A curse leans the other way. A cursed sword is usually worse than a
-    # plain one.
-    CURSED_ENCHANTMENTS = {
-      {-3, 5},
-      {-2, 20},
-      {-1, 45},
-      {0, 30},
+    # The same, on a cursed stack. A curse takes the lower half.
+    CURSED_STEPS = {
+      {-10_000, 15},
+      {-5_000, 45},
+      {0, 40},
     }
 
-    # The same, on a blessed item.
-    #
-    # A blessing leans a plus the way a curse leans a minus, and harder. 85
-    # out of 100 blessed weapons carry a plus, for a mean of +1.37 against
-    # +0.18 on one nobody has touched.
-    BLESSED_ENCHANTMENTS = {
-      {0, 15},
-      {1, 45},
-      {2, 28},
-      {3, 12},
+    # The same, on a blessed stack. A blessing takes the upper half.
+    BLESSED_STEPS = {
+      {0, 40},
+      {5_000, 45},
+      {10_000, 15},
     }
 
     # How many of a stacking kind turn up at once.
@@ -99,6 +86,7 @@ module Roguelike
       ItemKind::PaddedJacket => 14,
       ItemKind::LeatherArmor => 18,
       ItemKind::ChainMail    => 6,
+      ItemKind::PlateArmor   => 3,
       ItemKind::Gloves       => 16,
       ItemKind::Boots        => 16,
       ItemKind::Shield       => 12,
@@ -129,56 +117,56 @@ module Roguelike
 
     # One item of *kind*, with its variants rolled on *rng*.
     #
-    # The blessing is rolled first. The enchantment then rolls on the table
-    # that blessing leans toward, so a cursed sword is usually worse than a
+    # The blessing is rolled first. The level and the quality then roll
+    # the way that blessing leans, so a cursed sword is usually worse than a
     # plain one.
     #
     # *conditions* is the table the condition rolls on. `Loot` passes a
     # different one, because what a monster is carrying is more battered than
     # what is lying about the floor.
     #
-    # *depth* is the floor it turns up on. A deeper floor raises a plus as
-    # often as `Loot.raise` says, and `Loot.ceiling` caps it. `nil` raises
-    # nothing and caps nothing.
+    # *depth* is the floor the item's level rolls from. `nil` rolls level 1.
     #
     # *size* is who a piece of armor is cut for. It rolls nothing, and
     # anything that is not armor ignores it.
     def self.make(rng : Rng, kind : ItemKind, conditions = CONDITIONS,
                   depth : Int32? = nil, size : Size = Size::Medium) : Item
       blessing = pick rng, BLESSINGS
-      condition = kind.enchantable? ? pick(rng, conditions) : Condition::Plain
-      enchantment = kind.enchantable? ? pick(rng, enchantments_for(blessing)) : 0
-      enchantment = deepen rng, enchantment, blessing, depth if depth && kind.enchantable?
+      condition = kind.sized? ? pick(rng, conditions) : Condition::Plain
+      level, quality = made rng, kind, blessing, depth
       count = STACKS[kind]?.try { |range| rng.rand range } || 1
 
-      Item.new kind, enchantment, condition, count, blessing: blessing, size: size
+      Item.new kind, condition, count, blessing: blessing, size: size,
+        level: level, quality: quality
     end
 
-    # *enchantment* as it turns up on the floor at *depth*, rolled on *rng*.
+    # The level and the quality of one item of *kind* with *blessing*,
+    # rolled on *rng* for the floor at *depth*. Nothing rolls for a kind
+    # that is not sized.
     #
-    # A plus of zero or better on an item that is not cursed goes up by one
-    # as often as `Loot.raise` says, and again on each step, until a roll
-    # fails or it reaches `Loot.ceiling`. A curse keeps its minus. The
-    # ceiling caps a plus from the table as well.
-    def self.deepen(rng : Rng, enchantment : Int32, blessing : Blessing,
-                    depth : Int32) : Int32
-      ceiling = Loot.ceiling depth
-      chance = Loot.raise depth
-      unless blessing.cursed? || enchantment < 0 || chance <= 0
-        while enchantment < ceiling && rng.rand(100) < chance
-          enchantment += 1
-        end
-      end
+    # A kind that stacks has no level and picks a quality step. Anything
+    # else rolls its level as `Loot.level` says and its quality from two
+    # draws, so it is centered. A curse takes the lower half of the quality
+    # range and a blessing the upper half.
+    def self.made(rng : Rng, kind : ItemKind, blessing : Blessing,
+                  depth : Int32?) : {Int32, Ratio}
+      return {1, Ratio::ZERO} unless kind.sized?
+      return {1, Ratio.new(pick(rng, steps_for(blessing)))} if kind.stacks?
 
-      Math.min enchantment, ceiling
+      level = depth ? Loot.level(rng, depth, blessing) : 1
+      drawn = rng.below(Ratio::SCALE + 1) + rng.below(Ratio::SCALE + 1) - Ratio::SCALE
+      drawn = -drawn.abs if blessing.cursed?
+      drawn = drawn.abs if blessing.blessed?
+
+      {level, Ratio.new(drawn)}
     end
 
-    # Which enchantment table *blessing* rolls on.
-    def self.enchantments_for(blessing : Blessing)
+    # Which quality step table a stack with *blessing* rolls on.
+    def self.steps_for(blessing : Blessing)
       case blessing
-      in .cursed?   then CURSED_ENCHANTMENTS
-      in .uncursed? then ENCHANTMENTS
-      in .blessed?  then BLESSED_ENCHANTMENTS
+      in .cursed?   then CURSED_STEPS
+      in .uncursed? then STEP_WEIGHTS
+      in .blessed?  then BLESSED_STEPS
       end
     end
 
@@ -244,7 +232,7 @@ module Roguelike
     # One item of any kind, rolled on *rng*.
     #
     # *depth* is the floor it lies on. `Loot` says what waits for a deeper
-    # one and how high a plus goes. `nil` holds nothing back.
+    # one and how deep its level rolls. `nil` holds nothing back.
     def self.random(rng : Rng, depth : Int32? = nil) : Item
       return make rng, pick(rng, WEIGHTS) unless depth
 

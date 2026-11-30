@@ -301,7 +301,7 @@ Spectator.describe "when a run is written to the store" do
     it "keeps what the character was carrying" do
       store = Playing.store
       kept = playing store
-      kept.game.player.inventory.add Item.new(Kind::LongSword, enchantment: 1)
+      kept.game.player.inventory.add Item.new(Kind::LongSword, quality: Roguelike::Ratio.new(1000))
       kept.game.wield 'a'
       kept.play.keep
 

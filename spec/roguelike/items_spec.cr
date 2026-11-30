@@ -20,7 +20,7 @@ Spectator.describe Roguelike::Items do
 
       1_000.times do
         item = described_class.make rng, Kind::HealingPotion
-        expect(item.enchantment).to eq 0
+        expect(item.quality).to eq Roguelike::Ratio::ZERO
         expect(item.condition).to eq Condition::Plain
       end
     end
@@ -84,48 +84,30 @@ Spectator.describe Roguelike::Items do
       counts = Hash(Condition, Int32).new 0
       10_000.times do
         item = described_class.random rng
-        counts[item.condition] += 1 if item.kind.enchantable?
+        counts[item.condition] += 1 if item.kind.sized?
       end
 
       expect(counts[Condition::Plain]).to be > counts[Condition::Damaged]
       expect(counts[Condition::Plain]).to be > counts[Condition::Masterwork]
     end
 
-    # Two tables between them decide this: the blessing, and the enchantment
-    # that blessing leans toward. Both were halved together.
-    it "gives fewer than one enchantable item in twelve a minus" do
+    it "centers the quality of what does not stack" do
       rng = stream
-      enchantable = 0
-      minus = 0
+      found = Array.new(20_000) { described_class.make(rng, Kind::LongSword).quality.value }
+      uncursed = found.select { |value| value.abs < 5_000 }
 
-      20_000.times do
-        item = described_class.random rng
-        next unless item.kind.enchantable?
-
-        enchantable += 1
-        minus += 1 if item.enchantment < 0
-      end
-
-      expect(minus).to be < enchantable // 12
+      expect(found.min).to be >= -10_000
+      expect(found.max).to be <= 10_000
+      expect(uncursed.size).to be > found.size // 2
     end
 
-    it "rolls nothing more often than any plus" do
+    it "gives a stack one of the quality steps, most often the middle one" do
       rng = stream
-      plain = 0
-      enchanted = 0
+      counts = Hash(Int32, Int32).new 0
+      10_000.times { counts[described_class.make(rng, Kind::Arrow).quality.value] += 1 }
 
-      10_000.times do
-        item = described_class.random rng
-        next unless item.kind.enchantable?
-
-        if item.enchantment.zero?
-          plain += 1
-        else
-          enchanted += 1
-        end
-      end
-
-      expect(plain).to be > enchanted
+      expect(counts.keys.all? { |value| Roguelike::Item::STEPS.includes? value }).to be_true
+      expect(counts[0]).to be > counts.values.sum // 2
     end
   end
 
@@ -169,91 +151,57 @@ Spectator.describe Roguelike::Items do
     end
 
     # A cursed sword is usually worse than a plain one.
-    it "leans a cursed item's plus the other way" do
-      rng = stream
-      totals = Hash(Roguelike::Blessing, Array(Int32)).new { |table, key| table[key] = [] of Int32 }
-
-      20_000.times do
-        item = described_class.make rng, Kind::LongSword
-        totals[item.blessing] << item.enchantment
-      end
-
-      cursed = totals[Roguelike::Blessing::Cursed]
-      blessed = totals[Roguelike::Blessing::Blessed]
-      plain = totals[Roguelike::Blessing::Uncursed]
-
-      expect(cursed.sum / cursed.size.to_f).to be < 0
-      expect(blessed.sum / blessed.size.to_f).to be > 0.5
-      expect(plain.sum / plain.size.to_f).to be > cursed.sum / cursed.size.to_f
-      expect(plain.sum / plain.size.to_f).to be < blessed.sum / blessed.size.to_f
-    end
-
-    it "never gives a cursed item a plus above nothing" do
+    it "takes a cursed item's quality from the lower half and a blessed one's from the upper" do
       rng = stream
 
       5_000.times do
         item = described_class.make rng, Kind::LongSword
-        next unless item.cursed?
-
-        expect(item.enchantment).to be <= 0
+        expect(item.quality.value).to be <= 0 if item.cursed?
+        expect(item.quality.value).to be >= 0 if item.blessed?
       end
     end
   end
 
-  describe "the plus by depth" do
-    # The pluses on *count* long swords made for the floor at *depth*.
-    def pluses(depth : Int32?, count = 20_000) : Array(Int32)
+  describe "the level by depth" do
+    # The levels of *count* long swords made for the floor at *depth*.
+    def levels(depth : Int32?, count = 20_000) : Array(Int32)
       rng = stream
-      Array.new(count) { described_class.make(rng, Kind::LongSword, depth: depth).enchantment }
+      Array.new(count) { described_class.make(rng, Kind::LongSword, depth: depth).level }
     end
 
-    it "keeps under the ceiling on every floor" do
+    it "falls within a floor above and two below" do
       (1..11).each do |depth|
-        expect(pluses(depth, 5_000).max).to be <= Roguelike::Loot.ceiling(depth), "floor #{depth}"
+        found = levels depth, 5_000
+        expect(found.min).to be >= Math.max(depth - 1, 1), "floor #{depth}"
+        expect(found.max).to be <= depth + 2, "floor #{depth}"
       end
     end
 
-    it "rolls nothing more on a floor that raises nothing" do
-      expect(Roguelike::Loot.raise(1)).to eq 0
+    it "is most often the floor's own depth" do
+      found = levels 5
 
-      shallow = stream
-      plain = stream
-      200.times do
-        made = described_class.make shallow, Kind::LongSword, depth: 1
-        capped = described_class.make plain, Kind::LongSword
-        expect(made.enchantment).to eq Math.min(capped.enchantment, Roguelike::Loot.ceiling(1))
-      end
-      expect(shallow.rand(1_000_000)).to eq plain.rand(1_000_000)
+      expect(found.count(5)).to be > found.size // 2
     end
 
-    it "is higher on average the deeper the floor" do
-      means = {3, 6, 9}.map { |depth| (found = pluses depth).sum / found.size.to_f }
-
-      expect(means[1]).to be > means[0]
-      expect(means[2]).to be > means[1]
+    it "is level 1 with no depth" do
+      expect(levels(nil, 200).uniq).to eq [1]
     end
 
-    it "turns up +4 on floor 8 and +5 only on floor 10 and below" do
-      expect(pluses(8)).to contain 4
-      expect(pluses(9).max).to eq 4
-      expect(pluses(10, 100_000)).to contain 5
-    end
-
-    it "keeps +5 to fewer than one item in five hundred" do
-      found = pluses 10, 100_000
-
-      expect(found.count(5)).to be < found.size // 500
-    end
-
-    it "never raises a curse" do
+    it "never puts a curse above the floor" do
       rng = stream
 
       20_000.times do
-        item = described_class.make rng, Kind::LongSword, depth: 10
+        item = described_class.make rng, Kind::LongSword, depth: 6
         next unless item.cursed?
 
-        expect(item.enchantment).to be <= 0
+        expect(item.level).to be <= 6
       end
+    end
+
+    it "gives a stack no level" do
+      rng = stream
+
+      200.times { expect(described_class.make(rng, Kind::Arrow, depth: 8).level).to eq 1 }
     end
   end
 

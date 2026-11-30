@@ -205,15 +205,16 @@ Spectator.describe Roguelike::Events::Writer do
     alias ItemKind = Roguelike::ItemKind
 
     it "says what the character has made out of their own things" do
-      sword = Roguelike::Item.new ItemKind::ShortSword, enchantment: 1,
+      sword = Roguelike::Item.new ItemKind::ShortSword, quality: Roguelike::Ratio.new(1000),
         blessing: Roguelike::Blessing::Cursed
       facts = JSON.parse ItemFacts.of(sword, Roguelike::Lore.new).to_json
 
       expect(facts["kind"]).to eq("short_sword")
-      expect(facts["enchantment"]).to eq(1)
+      expect(facts["level"]).to eq(1)
+      expect(facts["quality"]).to eq(1000)
       expect(facts["blessing"]).to eq("cursed")
       expect(facts["known"]["kind"]).to eq(true)
-      expect(facts["known"]["enchantment"]).to eq(true)
+      expect(facts["known"]["stats"]).to eq(true)
       expect(facts["known"]["blessing"]).to eq(false)
     end
 

@@ -34,9 +34,9 @@ def arrive(seed : UInt64, depth : Int32, kit) : Roguelike::Game
 
   player = game.player
   player.gain Roguelike::Advancement.threshold(kit.level)
-  player.heal 1000
+  player.heal Roguelike::Fixed.whole(1000)
   kit.gear.each do |piece|
-    item = piece.item
+    item = piece.item kit.depth
     letter = player.inventory.add item
     slot = Roguelike::Slot.for item
     player.equipment.put slot, letter if slot && letter

@@ -21,7 +21,7 @@ Spectator.describe Roguelike::Ui::Tooltip do
       Roguelike::Player.new(floor.id, *Roguelike::Game.entrance(floor)),
       lore: Roguelike::Lore.roll(Roguelike::Rng.new Playing::SEED)
 
-    game.player.inventory.add Item.new(Kind::LongSword, enchantment: 1,
+    game.player.inventory.add Item.new(Kind::LongSword, quality: Roguelike::Ratio.new(1000),
       condition: Condition::Masterwork)
     game.player.inventory.add Item.new(Kind::HealingPotion)
 
@@ -110,9 +110,9 @@ Spectator.describe Roguelike::Ui::Tooltip do
       point_at run, run.play.character.slot_row(Slot::Melee)
 
       expect(run.play.tooltip.written).to eq [
-        "a masterwork +1 long sword", "\u2694 weapon in hand", "unknown",
-        "damage 1d8+2", "swing slow (120)", "thrown 8 squares",
-        "2.61 dps against AC 7.7", "weight 40",
+        "a masterwork long sword", "\u2694 weapon in hand", "unknown",
+        "to hit +1.1", "damage 2.8–7.3", "swing slow (120)", "thrown 8 squares",
+        "1.89 dps against AC 8.5",
       ]
     end
 
@@ -133,7 +133,7 @@ Spectator.describe Roguelike::Ui::Tooltip do
 
       point_at run, run.play.character.slot_row(Slot::Melee)
 
-      expect(run.text).to contain "a masterwork +1 long sword"
+      expect(run.text).to contain "a masterwork long sword"
     end
 
     it "says nothing about an empty slot" do
@@ -206,9 +206,9 @@ Spectator.describe Roguelike::Ui::Tooltip do
 
       expect(run.play.tooltip.showing?).to be_true
       expect(run.play.tooltip.written).to eq [
-        "a masterwork +1 long sword", "\u2694 weapon in hand", "unknown",
-        "damage 1d8+2", "swing slow (120)", "thrown 8 squares",
-        "2.61 dps against AC 7.7", "weight 40",
+        "a masterwork long sword", "\u2694 weapon in hand", "unknown",
+        "to hit +1.1", "damage 2.8–7.3", "swing slow (120)", "thrown 8 squares",
+        "1.89 dps against AC 8.5",
       ]
     end
 
@@ -241,7 +241,7 @@ Spectator.describe Roguelike::Ui::Tooltip do
 
       run.press "i"
 
-      expect(run.text).to contain "damage 1d8+2"
+      expect(run.text).to contain "damage 2.8–7.3"
     end
 
     it "moves with the pointer across the rows" do
@@ -354,8 +354,8 @@ Spectator.describe Roguelike::Ui::Tooltip do
       point_at run, rows_of(run.nearby.here).last
 
       expect(run.play.tooltip.written).to eq [
-        "a long sword", "unknown", "damage 1d8", "swing slow (120)",
-        "thrown 8 squares", "1.68 dps against AC 7.7", "weight 40",
+        "a long sword", "unknown", "to hit +1.0", "damage 2.5–6.5", "swing slow (120)",
+        "thrown 8 squares", "1.68 dps against AC 8.5", "weight 40",
       ]
     end
 
