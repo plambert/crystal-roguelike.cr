@@ -412,8 +412,15 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   and boots help you dodge.
 * Some blows crit and do half as much damage again, yours and every creature's. A dagger crits
   most often. A mace ignores part of the armor that soaks blows.
-* The damage rate in a weapon's description is worked out against a goblin warrior in leather
-  armor when you are fighting nothing, and it reads "against AC 8.5".
+* The damage rate in a weapon's description is worked out against a typical creature of the
+  floor you are on when you are fighting nothing, and it reads "against a typical foe here".
+* A weapon's description has a line for each of its numbers: to hit, damage, crit, crit
+  multiplier, how much of DR it ignores, parry, and lucky. A named bonus shows on the line of the
+  number it changes, as "crit +4.2% (keen +3.2%)", and so does a known blessing. It also gives
+  what the weapon does in a turn on its own, as "3.8 dps", above the rate against a creature.
+* A shield's description says what a parry with it does, as "a parry has a 10% chance to stun".
+* A description or a menu's item box no longer cuts off lines that do not fit. A long line wraps
+  onto the next row, and a box shows up to fourteen lines.
 
 ### Fixed
 

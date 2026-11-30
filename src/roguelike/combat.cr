@@ -383,11 +383,36 @@ module Roguelike
       FixedPoint.divide lost + floor * (high - turn) * 2, (high - low) * 2
     end
 
-    # The defense a damage rate is worked out against when there is no
-    # creature to read one from. A goblin warrior in small leather armor.
-    REFERENCE = Monster.new(Kind::GoblinSkirmisher, 0, 0, "reference").tap do |goblin|
-      goblin.outfit [Item.new(ItemKind::LeatherArmor, size: Size::Small)]
-    end.defense
+    # The defense a damage rate is worked out against on floor *depth* when
+    # there is no creature to read one from.
+    #
+    # A made-up creature with the median AC, DR, dodge, parry and deflect of
+    # the kinds whose depths include that floor. It wears nothing. A floor
+    # no kind lives on reads every kind.
+    def self.reference(depth : Int32) : Defense
+      @@references[depth] ||= begin
+        kinds = Kind.values.map(&.facts).select(&.depths.includes?(depth))
+        kinds = Kind.values.map(&.facts) if kinds.empty?
+
+        Defense.new ac: Fixed.new(median(kinds.map &.ac.value)),
+          dr: Fixed.new(median(kinds.map &.dr.value)),
+          dodge: Chance.new(median(kinds.map &.dodge.value)),
+          parry: Chance.new(median(kinds.map &.parry.value)),
+          deflect: Chance.new(median(kinds.map &.deflect.value))
+      end
+    end
+
+    @@references = {} of Int32 => Defense
+
+    # The middle of *values*, or the mean of the two middle ones, rounded
+    # half up.
+    private def self.median(values : Array(Int32)) : Int32
+      sorted = values.sort
+      half = sorted.size // 2
+      return sorted[half] if sorted.size.odd?
+
+      FixedPoint.divide(sorted[half - 1].to_i64 + sorted[half], 2_i64).to_i32
+    end
 
     # The d20 bonuses that are left carried onto `Offense`, until the
     # character's own numbers move to the new scale.

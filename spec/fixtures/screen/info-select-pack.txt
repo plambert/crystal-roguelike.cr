@@ -1,26 +1,26 @@
  —              D1 Lv 1 █
  HP        12/12        █  #########
- XP        0/20         █ #....|.....
- food                6h █ #..........
- water 20/20         7h █ #..........
- ▼ Scores               █ #....@......
- AC   Gold         Turn █ #..........
- 2    0               0 █ #..........
- St Dx Cn In Sl         █ #...|.....(
- 10 10 10 10 10         █  ########+
- Walk 100%     1.57 dps █
- ▶ Equipment          2 █
- ▼ Pack                 █
- a✓ ) short swd         ╭─────────────────────────╮
- b✓ [ leather           │ a short sword           │
- c✓ ( torch             │ ✓ uncursed              │
- d✓ ( 3 iron spike      │ to hit +1.0             │
- e✓ ! minor heal potion │ damage 2.0–5.0          │
- ▼ Here                 │ swing normal (100)      │
-   staircase up         │ thrown 9 squares        │─────────────────────────────
- ▼ Seen                 │ 1.57 dps against AC 8.5 │ a short sword, leather
-   a torch              │ weight 30               │
- ▼ Look                 ╰─────────────────────────╯d a potion of minor healing.
+ XP        0/20         ╭─────────────────────────────────────╮
+ food                6h │ a short sword                       │
+ water 20/20         7h │ ✓ uncursed                          │
+ ▼ Scores               │ to hit +1.0                         │
+ AC   Gold         Turn │ damage 2.0–5.0                      │
+ 2    0               0 │ crit +1.5%                          │
+ St Dx Cn In Sl         │ swing normal (100)                  │
+ 10 10 10 10 10         │ thrown 9 squares                    │
+ Walk 100%     1.93 dps │ 3.5 dps                             │
+ ▶ Equipment          2 │ 1.93 dps against a typical foe here │
+ ▼ Pack                 │ weight 30                           │
+ a✓ ) short swd         ╰─────────────────────────────────────╯
+ b✓ [ leather           █
+ c✓ ( torch             █
+ d✓ ( 3 iron spike      █
+ e✓ ! minor heal potion █
+ ▼ Here                 █
+   staircase up         █───────────────────────────────────────────────────────
+ ▼ Seen                 █ You are in a dungeon with a short sword, leather
+   a torch              │ armor and a lit torch.
+ ▼ Look                 │ You carry three spikes and a potion of minor healing.
  Point at the map, or   │ Press ? for the keys.
 
 ................................................................................

@@ -18,7 +18,7 @@ module Roguelike::Ui
   # would flicker as the two took turns.
   class Tooltip < Widgets::Popover
     # How many lines it holds. Nothing written about one item is longer.
-    MOST_LINES = 8
+    MOST_LINES = 14
 
     # The most cells the box takes across, border and all.
     #
@@ -31,8 +31,9 @@ module Roguelike::Ui
     # target with less room than this beside it gets one that overlaps.
     LEAST_WIDTH = 16
 
-    # The rows the lines are drawn on.
-    getter rows : Array(Line)
+    # The rows the lines are drawn on. A line wider than the box wraps at a
+    # word onto the rows under it.
+    getter rows : Array(Widgets::Label)
 
     # The row it is hanging off, or `nil` while it is down.
     getter target : Widgets::Widget? = nil
@@ -59,7 +60,11 @@ module Roguelike::Ui
       # Sized to its own text rather than to the box. The box is what is
       # sized to the rows: a `Grow` row would give the box nothing to grow
       # to and every box would come out at its floor.
-      @rows = Array.new(MOST_LINES) { Line.new Layout::Sizing.fit }
+      @rows = Array.new(MOST_LINES) do
+        row = Widgets::Label.new
+        row.width = Layout::Sizing.fit
+        row
+      end
 
       super element: Layout::AttachPoint::RightTop,
         parent: Layout::AttachPoint::LeftTop,
@@ -120,11 +125,9 @@ module Roguelike::Ui
 
       @rows.each_with_index do |row, index|
         text = lines[index]?
-        row.clear
+        row.text = text || ""
         row.hidden = text.nil?
-        next unless text
-
-        row.put 0, text, index.zero? ? Style::DEFAULT.bold : Palette.plain
+        row.style = index.zero? ? Style::DEFAULT.bold : Palette.plain
       end
 
       open app

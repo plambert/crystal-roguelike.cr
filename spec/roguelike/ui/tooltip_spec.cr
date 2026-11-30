@@ -111,8 +111,8 @@ Spectator.describe Roguelike::Ui::Tooltip do
 
       expect(run.play.tooltip.written).to eq [
         "a masterwork long sword", "\u2694 weapon in hand", "unknown",
-        "to hit +1.1", "damage 2.8–7.3", "swing slow (120)", "thrown 8 squares",
-        "1.89 dps against AC 8.5",
+        "to hit +1.1", "damage 2.8–7.3", "crit +1.0%", "swing slow (120)", "thrown 8 squares",
+        "4.2 dps", "2.33 dps against a typical foe here", "weight 40",
       ]
     end
 
@@ -207,8 +207,8 @@ Spectator.describe Roguelike::Ui::Tooltip do
       expect(run.play.tooltip.showing?).to be_true
       expect(run.play.tooltip.written).to eq [
         "a masterwork long sword", "\u2694 weapon in hand", "unknown",
-        "to hit +1.1", "damage 2.8–7.3", "swing slow (120)", "thrown 8 squares",
-        "1.89 dps against AC 8.5",
+        "to hit +1.1", "damage 2.8–7.3", "crit +1.0%", "swing slow (120)", "thrown 8 squares",
+        "4.2 dps", "2.33 dps against a typical foe here", "weight 40",
       ]
     end
 
@@ -354,8 +354,9 @@ Spectator.describe Roguelike::Ui::Tooltip do
       point_at run, rows_of(run.nearby.here).last
 
       expect(run.play.tooltip.written).to eq [
-        "a long sword", "unknown", "to hit +1.0", "damage 2.5–6.5", "swing slow (120)",
-        "thrown 8 squares", "1.68 dps against AC 8.5", "weight 40",
+        "a long sword", "unknown", "to hit +1.0", "damage 2.5–6.5", "crit +1.0%",
+        "swing slow (120)", "thrown 8 squares", "3.8 dps", "2.06 dps against a typical foe here",
+        "weight 40",
       ]
     end
 

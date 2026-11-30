@@ -8,7 +8,7 @@
  3    0                           2 █ #..........
  St Dx Cn In Sl                     █ #...|.....(
  10 10 10 10 10                     █  ########+
- Walk 100%                 2.03 dps █
+ Walk 100%                 2.49 dps █
  ▼ Equipment                        █
  wpn  long swd                      █
  rng  —                             █

@@ -8,14 +8,14 @@
 │ unknown               │ │   %      food bag 0/40   │
 │ to hit +1.5           │ ╰──────────────────────────╯
 │ damage 1.0–4.0        │
+│ crit +4.0%            │
 │ swing quick (75)      │
 │ thrown 10 squares     │
-│ 1.55 dps against AC … │
+│ 3.3 dps               │
+│ 1.89 dps against a    │
+│ typical foe here      │
 │ weight 10             │
 ╰───────────────────────╯
- ▼ Seen                 │
-   nothing              │
- ▼ Look                 │
  Point at the map, or   │
  press x.               │───────────────────────────────────────────────────────
                         │ a - a dagger
