@@ -76,8 +76,14 @@ def arrival(seed : UInt64, game : Game) : String
   end
 end
 
+# Only every this many checkpoints is compared. A fingerprint costs more
+# than the actions between two checkpoints.
+CHECK_EVERY = 20
+
 ARGV.each do |path|
   read = Replay::Reading.read path, fingerprints: false
+  checks = 0
+  read.records.reject! { |record| record.is_a?(Replay::Check) && !((checks += 1) % CHECK_EVERY).zero? }
   cursor = Replay::PlaybackCursor.new read, Replay::Verifier.rebuild(read.header)
   seed = read.header.seed
   deepest = 0
