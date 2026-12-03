@@ -314,6 +314,42 @@ module Roguelike
       table[Math.min(depth, table.size) - 1]
     end
 
+    # The share of its weight an affix has at its minimum item level, one
+    # level above it, and from two levels above it on, out of ten.
+    RAMP = {4, 7, 10}
+
+    # Each weaker affix and the stronger one that does the same thing.
+    STRONGER = {
+      AffixKind::Keen     => AffixKind::Razor,
+      AffixKind::Piercing => AffixKind::Sundering,
+      AffixKind::Eel      => AffixKind::Wind,
+      AffixKind::Tempered => AffixKind::Adamant,
+    }
+
+    # *affix*'s weight on an item of *kind* at item level *level*.
+    #
+    # It ramps up by `RAMP` from its minimum item level. A weaker affix
+    # drops to half its weight once its stronger one fits the item and is
+    # at full weight.
+    def self.weight(affix : AffixKind, kind : ItemKind, level : Int32) : Int32
+      found = ramped affix, level
+      stronger = STRONGER[affix]?
+      return found unless stronger && stronger.facts.fits.fits?(kind)
+      return found if ramped(stronger, level) < stronger.facts.weight
+
+      found // 2
+    end
+
+    # *affix*'s weight at *level* by `RAMP` alone. Nothing below its
+    # minimum item level.
+    private def self.ramped(affix : AffixKind, level : Int32) : Int32
+      facts = affix.facts
+      above = level - facts.from
+      return 0 if above < 0
+
+      facts.weight * RAMP[Math.min(above, RAMP.size - 1)] // RAMP.last
+    end
+
     # The affixes of *form* an item of *kind* at item level *level* may
     # roll, by weight. *bane* picks the banes in place of the bonuses.
     def self.pool(kind : ItemKind, level : Int32, form : AffixForm,
@@ -323,7 +359,7 @@ module Roguelike
         next unless facts.form == form && facts.bane == bane
         next unless facts.from <= level && facts.fits.fits?(kind)
 
-        {affix, facts.weight}
+        {affix, weight(affix, kind, level)}
       end
     end
 

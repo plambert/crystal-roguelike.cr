@@ -69,6 +69,36 @@ Spectator.describe Roguelike::Affixes do
       expect(deep).to contain AffixKind::Razor
     end
 
+    it "ramps an affix's weight up over the three levels from its minimum item level" do
+      weights = (5..8).map { |level| described_class.weight AffixKind::Wind, Kind::Boots, level }
+
+      expect(weights).to eq [4, 7, 10, 10]
+      expect(described_class.weight AffixKind::Wind, Kind::Boots, 4).to eq 0
+    end
+
+    it "gives the pool the ramped weights" do
+      pool = described_class.pool(Kind::Dagger, 7, AffixForm::Prefix).to_h
+
+      expect(pool[AffixKind::Razor]).to eq 7
+      expect(pool[AffixKind::Keen]).to eq 10
+    end
+
+    it "halves a weaker affix once its stronger one is at full weight" do
+      {
+        {AffixKind::Keen, Kind::Dagger, 8},
+        {AffixKind::Piercing, Kind::LongSword, 9},
+        {AffixKind::Eel, Kind::Boots, 7},
+        {AffixKind::Tempered, Kind::ChainMail, 10},
+      }.each do |(affix, kind, level)|
+        expect(described_class.weight affix, kind, level - 1).to eq 10
+        expect(described_class.weight affix, kind, level).to eq 5
+      end
+    end
+
+    it "keeps a weaker affix whole where its stronger one does not fit" do
+      expect(described_class.weight AffixKind::Tempered, Kind::Shield, 10).to eq 10
+    end
+
     it "lets leather armor roll the eel and chain mail not" do
       expect(described_class.pool(Kind::LeatherArmor, 1, AffixForm::Suffix).map(&.[0]))
         .to contain AffixKind::Eel

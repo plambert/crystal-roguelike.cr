@@ -472,6 +472,9 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * A plain bow multiplies its arrow's damage by 1.1, and a plain sling its stone's by 1.3, so a
   shot does most of what a blow does.
 * Orcs keep the full damage of their swords for now, so a group of them is a hard fight.
+* A named bonus is rare on the shallowest item level it can appear on and grows common over
+  the next two. Once "razor", "of sundering", "of the wind" or "adamant" is common, its weaker
+  form, "keen", "of piercing", "of the eel" or "tempered", turns up half as often.
 * A rat, a goblin warrior and an imp dodge some blows. A skeleton parries some blows and turns a
   little of every blow that lands. An iron golem shrugs off part of every blow, a wand bolt
   included.
