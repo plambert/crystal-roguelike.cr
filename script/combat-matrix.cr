@@ -29,9 +29,9 @@
 # side the mean damage per attack it had under the d20, crits and DR
 # included, so the turns to kill match. An accuracy
 # goes no lower than what brings the kind and its weapon to
-# `Combat::LEAST_ACCURACY`. A kind held there lands more often than under
-# the d20, so `solve` also prints the damage factor, in basis points, that
-# brings its mean damage per attack back down. `plan` prints
+# `Combat::LEAST_ACCURACY`. An enemy held there causes damage more often than
+# under the d20, so `solve` also prints the damage multiplier, in basis
+# points, that brings its mean damage per attack back down. `plan` prints
 # how the example kinds in the plan would land against the par character.
 #
 # `range` prints the d20 figures of the build before the revamp for each
@@ -200,7 +200,7 @@ def side(land : Float64, each : Float64, per_turn : Float64, health : Float64) :
   "%5.1f%% %5.2f %5.2f %6.1f" % {land * 100, each, per_turn, turns}
 end
 
-# What *kind*'s own accuracy, AC and damage factor would be, solved against the par
+# What *kind*'s own accuracy, AC and damage multiplier would be, fitted against the par
 # character on its first floor.
 def solve(kind : Kind) : {Fixed, Fixed, Ratio}
   floor = first_floor kind
@@ -228,7 +228,7 @@ def solve(kind : Kind) : {Fixed, Fixed, Ratio}
     Combat.mean_damage(sharper, guard).value / 100.0
   end
 
-  damage = kind.facts.damage
+  damage = Ratio::ONE
   if accuracy == least
     sharper = attack.copy_with(accuracy: Combat.accuracy(gear_hit + Fixed.new(accuracy), increased))
     span = sharper.damage
@@ -335,12 +335,12 @@ when "par"
   end
   exit
 when "solve"
-  puts "kind             fl  acc now  acc new |  AC now   AC new | dmg now dmg new | member"
+  puts "kind             fl  acc now  acc new |  AC now   AC new | dmg new | member"
   kinds.each do |kind|
     accuracy, ac, damage = solve kind
-    puts "%-16s %2d %8s %8s | %7s %8s | %7d %7d | %s" % {kind.label, first_floor(kind),
-                                                         kind.facts.accuracy, accuracy, kind.facts.ac,
-                                                         ac, kind.facts.damage.value, damage.value, kind}
+    puts "%-16s %2d %8s %8s | %7s %8s | %7d | %s" % {kind.label, first_floor(kind),
+                                                     kind.facts.accuracy, accuracy, kind.facts.ac,
+                                                     ac, damage.value, kind}
   end
   exit
 when "plan"
