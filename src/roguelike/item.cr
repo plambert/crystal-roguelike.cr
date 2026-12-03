@@ -435,6 +435,10 @@ module Roguelike
     # How much of the rise in `PAR` a base line follows.
     BASE_SHARE = 1_000
 
+    # How much of the rise in `PAR` a damage range and a launcher's draw
+    # follow.
+    DAMAGE_SHARE = 10_000
+
     # How far quality moves a line at either end of its range.
     QUALITY_SWING = 2_000
 
@@ -459,11 +463,11 @@ module Roguelike
 
     # *line* sized by level, quality and condition.
     #
-    # `line × (1 + (PAR − 1) × BASE_SHARE) × (1 + QUALITY_SWING × quality) ×
-    # condition`, rounded once.
-    def scaled(line : Fixed) : Fixed
+    # `line × (1 + (PAR − 1) × share) × (1 + QUALITY_SWING × quality) ×
+    # condition`, rounded once. *share* is `BASE_SHARE` unless named.
+    def scaled(line : Fixed, share : Int32 = BASE_SHARE) : Fixed
       scale = Ratio::SCALE.to_i64
-      growth = scale + FixedPoint.divide((Item.par(@level) - scale) * BASE_SHARE, scale)
+      growth = scale + FixedPoint.divide((Item.par(@level) - scale) * share, scale)
       made = scale + FixedPoint.divide_signed(@quality.value.to_i64 * QUALITY_SWING, scale)
       worth = line.clamp_positive.value.to_i64 * growth * made * @condition.factor.value
 
@@ -487,7 +491,8 @@ module Roguelike
       return unless found
 
       change = Ratio.new Math.max(Ratio::SCALE + affixed(AffixStat::Damage), 0)
-      Span.new scaled(found.low) * change, scaled(found.high) * change, found.spread
+      Span.new scaled(found.low, DAMAGE_SHARE) * change, scaled(found.high, DAMAGE_SHARE) * change,
+        found.spread
     end
 
     # What one blow with this costs, in energy, when it is swung. Its
@@ -515,28 +520,10 @@ module Roguelike
       stacked AffixStat::Penetration, @kind.penetration
     end
 
-    # The damage the old `+N` gave the median character, by item level. A
-    # level deeper than the last entry reads the last entry. Only the
-    # character's attacks add it, since a monster's gear never carried it.
-    #
-    # It stands in for magic bonuses until the rebalance. Stage 11 removes
-    # it.
-    STOPGAP = [0, 1, 2, 2, 2, 3, 3, 3, 3, 3]
-
-    # The flat damage `STOPGAP` adds to a weapon or a ranged weapon of this
-    # level. Nothing for anything else, and nothing for a stack, which has
-    # no level.
-    def stopgap : Fixed
-      found = @kind.item_class
-      return Fixed::ZERO unless found.melee? || found.ranged_weapon?
-
-      Fixed.whole STOPGAP[(@level - 1).clamp(0, STOPGAP.size - 1)]
-    end
-
     # What a ranged weapon multiplies its ammunition's span by. Zero for
     # anything else.
     def draw : Ratio
-      scaled @kind.facts.draw
+      Ratio.new scaled(Fixed.new(@kind.facts.draw.value), DAMAGE_SHARE).value
     end
 
     # The kind's old dice. A blow at a door rolls them.

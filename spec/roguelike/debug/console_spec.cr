@@ -118,7 +118,7 @@ Spectator.describe Roguelike::Debug::Console do
     end
 
     it "names the letter it went under" do
-      expect(last "spawn bow").to eq "a - a bow (+1.0, ×1.0)"
+      expect(last "spawn bow").to eq "a - a bow (+1.0, ×1.1)"
     end
 
     it "says why it made nothing" do

@@ -122,15 +122,19 @@ Spectator.describe Roguelike::Combat do
       expect(bare.damage).to eq Species::Orc.facts.attack
     end
 
-    it "scales a monster's blow by its kind's damage factor" do
-      facts = Species::Bear.facts
-      factor = facts.damage
-      own = facts.attack
+    it "hits for a monster's own attack with nothing taken off" do
       bear = Monster.new Species::Bear, 0, 0, "band"
 
-      expect(factor).to be < Ratio::ONE
-      expect(bear.offense.damage).to eq Roguelike::Span.new(own.low * factor, own.high * factor, own.spread)
+      expect(bear.offense.damage).to eq Species::Bear.facts.attack
       expect(bear.roll).to eq bear.offense.damage.to_s
+    end
+
+    it "shoots a monster's arrows at its bow's full draw" do
+      archer = Monster.new Roguelike::Kind::OrcArcher, 0, 0, "band"
+      bow = Item.new Kind::Bow, level: 4
+      arrow = Item.new Kind::Arrow
+
+      expect(archer.shot(bow, arrow).damage).to eq Combat.shot(bow, arrow)
     end
 
     it "adds worn armor to a monster's AC and stacks its dodge" do

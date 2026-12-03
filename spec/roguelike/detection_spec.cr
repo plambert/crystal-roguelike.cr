@@ -61,15 +61,19 @@ Spectator.describe "noticing the character" do
   #
   # *ambient* is the light the floor has of its own: nothing makes a dark
   # corridor. *torch* gives the character a lit one. *stealth* is theirs.
+  # *hardy* gives the creature 100 hit points, so that a fight lasts.
   def corridor(species : Species = Species::Goblin,
                away : Int32 = 12,
                ambient : Int32 = 0,
                torch : Bool = false,
-               stealth : Int32 = Roguelike::Attributes::AVERAGE) : {Game, Monster}
+               stealth : Int32 = Roguelike::Attributes::AVERAGE,
+               hardy : Bool = false) : {Game, Monster}
     floor = Floor.parse "corridor", CORRIDOR
     floor.ambient = ambient
 
-    creature = Monster.new species, HERE[0] + away, HERE[1], "band-one"
+    health = Roguelike::Fixed.whole(100) if hardy
+    creature = Monster.new species.default, HERE[0] + away, HERE[1], "band-one",
+      max_hit_points: health
     floor.place creature
 
     player = Playing.dressed Player.new(floor.id, *HERE,
@@ -236,7 +240,7 @@ Spectator.describe "noticing the character" do
     # It cannot see who hit it. It knows which side the blow came from, so it
     # swings back at the dark.
     it "swings back at a character it cannot see" do
-      game, creature = corridor away: 1
+      game, creature = corridor away: 1, hardy: true
 
       before = game.player.hit_points
       30.times do

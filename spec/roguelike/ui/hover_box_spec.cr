@@ -185,7 +185,7 @@ Spectator.describe "the hover box" do
       run.render
 
       expect(up? run).to be_true
-      expect(written run).to eq ["Here", "a bow (+1.0, ×1.0)", "12 arrows (1.0–6.0)"]
+      expect(written run).to eq ["Here", "a bow (+1.0, ×1.1)", "12 arrows (1.0–6.0)"]
     end
 
     it "names each item as the character has made it out, as the panel does" do
@@ -209,7 +209,7 @@ Spectator.describe "the hover box" do
       run.tick Play::HOVER_DWELL
       run.render
       expect(up? run).to be_true
-      expect(written(run)[1]).to eq "a bow (+1.0, ×1.0)"
+      expect(written(run)[1]).to eq "a bow (+1.0, ×1.1)"
     end
 
     it "draws nothing while the pointer sweeps across the map" do

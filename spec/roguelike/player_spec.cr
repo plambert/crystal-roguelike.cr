@@ -102,11 +102,33 @@ Spectator.describe Roguelike::Player do
         expect(armed([sword]).melee_span).to eq sword.span
       end
 
-      it "adds the weapon's stopgap to both ends of the span" do
+      it "adds no flat damage for the weapon's level" do
         sword = Item.new Kind::LongSword, level: 6
-        span = armed([sword]).melee_span
 
-        expect(span.low).to eq (sword.span.try(&.low) || Roguelike::Fixed::ZERO) + Roguelike::Fixed.whole(3)
+        expect(armed([sword]).melee_span).to eq sword.span
+      end
+
+      it "adds 3% for each character level after the first" do
+        player = Roguelike::Player.new "proving-ground", 6, 5, level: 5
+        letter = player.inventory.add Item.new(Kind::LongSword)
+        player.equipment.put Slot::Melee, letter if letter
+        span = player.melee_span
+
+        expect(span.low).to eq Roguelike::Fixed.new(280)
+        expect(span.high).to eq Roguelike::Fixed.new(728)
+      end
+
+      it "adds 3% for each character level after the first to a shot and a throw" do
+        first = Roguelike::Player.new "proving-ground", 6, 5
+        fifth = Roguelike::Player.new "proving-ground", 6, 5, level: 5
+        bow = Item.new Kind::Bow
+        arrow = Item.new Kind::Arrow
+        dagger = Item.new Kind::Dagger
+        change = Roguelike::Ratio.new 11_200
+
+        expect(first.shot_damage(bow, arrow)).to eq Roguelike::Combat.shot(bow, arrow)
+        expect(fifth.shot_damage(bow, arrow).high).to eq Roguelike::Combat.shot(bow, arrow).high * change
+        expect(fifth.throw_damage(dagger).high).to eq first.throw_damage(dagger).high * change
       end
 
       it "adds the strength modifier to both ends of the span" do

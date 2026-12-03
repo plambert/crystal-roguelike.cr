@@ -144,8 +144,8 @@ Spectator.describe Roguelike::Item do
   end
 
   describe "sizing" do
-    # The plan's long sword, at quality 0, on levels 1, 5 and 10.
-    it "grows a base line by a tenth of par" do
+    # A long sword at quality 0, on levels 1, 5 and 10.
+    it "grows to-hit by a tenth of the rise in par" do
       first = described_class.new Kind::LongSword
       fifth = described_class.new Kind::LongSword, level: 5
       tenth = described_class.new Kind::LongSword, level: 10
@@ -153,9 +153,21 @@ Spectator.describe Roguelike::Item do
       expect(first.to_hit.to_s).to eq "1.0"
       expect(fifth.to_hit.to_s).to eq "1.1"
       expect(tenth.to_hit.to_s).to eq "1.2"
+    end
+
+    it "grows a damage range by all of the rise in par" do
+      first = described_class.new Kind::LongSword
+      fifth = described_class.new Kind::LongSword, level: 5
+      tenth = described_class.new Kind::LongSword, level: 10
+
       expect(first.span.to_s).to eq "2.5–6.5"
-      expect(fifth.span.to_s).to eq "2.7–6.9"
-      expect(tenth.span.to_s).to eq "2.9–7.5"
+      expect(fifth.span.to_s).to eq "4.0–10.4"
+      expect(tenth.span.to_s).to eq "6.5–16.9"
+    end
+
+    it "grows AC and DR by a tenth of the rise in par" do
+      expect(described_class.new(Kind::PlateArmor, level: 10).dr).to eq Roguelike::Fixed.new(174)
+      expect(described_class.new(Kind::ChainMail, level: 10).ac).to eq Roguelike::Fixed.new(522)
     end
 
     it "reads the last par entry past the last level" do
@@ -191,16 +203,19 @@ Spectator.describe Roguelike::Item do
     end
   end
 
-  describe "#stopgap" do
-    it "grows with level on a weapon and a ranged weapon" do
-      expect(described_class.new(Kind::Dagger).stopgap).to eq Roguelike::Fixed::ZERO
-      expect(described_class.new(Kind::Dagger, level: 3).stopgap).to eq Roguelike::Fixed.whole(2)
-      expect(described_class.new(Kind::Bow, level: 12).stopgap).to eq Roguelike::Fixed.whole(3)
+  describe "#draw" do
+    it "starts at its kind's draw on level 1" do
+      expect(described_class.new(Kind::Bow).draw).to eq Roguelike::Ratio.new(11_000)
+      expect(described_class.new(Kind::Sling).draw).to eq Roguelike::Ratio.new(13_000)
     end
 
-    it "is nothing on armor and on a stack" do
-      expect(described_class.new(Kind::ChainMail, level: 8).stopgap).to eq Roguelike::Fixed::ZERO
-      expect(described_class.new(Kind::Arrow, count: 5).stopgap).to eq Roguelike::Fixed::ZERO
+    it "grows by all of the rise in par" do
+      expect(described_class.new(Kind::Bow, level: 10).draw).to eq Roguelike::Ratio.new(28_600)
+      expect(described_class.new(Kind::Sling, level: 5).draw).to eq Roguelike::Ratio.new(20_800)
+    end
+
+    it "is nothing on a thing that shoots nothing" do
+      expect(described_class.new(Kind::LongSword, level: 8).draw).to eq Roguelike::Ratio::ZERO
     end
   end
 

@@ -52,14 +52,12 @@ def arrival(seed : UInt64, game : Game) : String
         held = weapon if weapon && Player.swung?(weapon)
         attack_figures json, player.offense, player.swing(held)
       end
-      json.field "stopgap", weapon.try(&.stopgap.value) || 0
       ranged = player.ranged_weapon
       ammunition = player.quivered
       if ranged && ammunition
         json.field "ranged" do
           attack_figures json, player.shot(ranged, ammunition), ranged.kind.swing
         end
-        json.field "ranged_stopgap", ranged.stopgap.value
       end
       defense = player.defense
       json.field "defense" do

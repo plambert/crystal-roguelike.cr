@@ -691,10 +691,10 @@ module Roguelike
         weight: 50, swing: 125, crit: Chance.new(100), blessed: WEAPON_BLESSED),
 
       ItemKind::Sling => ItemFacts.new("sling", "slings",
-        ItemClass::RangedWeapon, to_hit: Fixed.new(50), draw: Ratio::ONE, weight: 5,
+        ItemClass::RangedWeapon, to_hit: Fixed.new(50), draw: Ratio.new(13_000), weight: 5,
         range: 12, crit: Chance.new(100), blessed: WEAPON_BLESSED),
       ItemKind::Bow => ItemFacts.new("bow", "bows",
-        ItemClass::RangedWeapon, to_hit: Fixed.whole(1), draw: Ratio::ONE, weight: 30,
+        ItemClass::RangedWeapon, to_hit: Fixed.whole(1), draw: Ratio.new(11_000), weight: 30,
         range: 16, swing: 120, crit: Chance.new(200), blessed: WEAPON_BLESSED),
       ItemKind::Stone => ItemFacts.new("stone", "stones", ItemClass::Ammunition,
         damage: Dice.new(1, 4), span: Span.whole(1, 4, Spread::Even),

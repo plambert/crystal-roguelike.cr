@@ -143,12 +143,12 @@ module Roguelike
     # What a shot of *ammunition* from *weapon* hits for.
     #
     # The ammunition's span, which already carries its own quality and its
-    # condition, times the weapon's draw, plus *bonus* on both ends.
-    # Strength adds nothing. The bow throws the arrow, not the arm.
-    def self.shot(weapon : Item, ammunition : Item, bonus : Fixed = Fixed::ZERO) : Span
+    # condition, times the weapon's draw. Strength adds nothing. The bow
+    # throws the arrow, not the arm.
+    def self.shot(weapon : Item, ammunition : Item) : Span
       span = ammunition.span || Span.new(Fixed::ZERO, Fixed::ZERO)
       draw = weapon.draw
-      Span.new span.low * draw + bonus, span.high * draw + bonus, span.spread
+      Span.new span.low * draw, span.high * draw, span.spread
     end
 
     # The least accuracy the hit curve reads.
@@ -246,6 +246,10 @@ module Roguelike
 
     # What each level after the first adds to the character's AC.
     LEVEL_AC = Fixed.new 60
+
+    # The percentage damage bonus each level after the first adds to the
+    # character's melee attacks, shots and throws.
+    LEVEL_DAMAGE = 300
 
     # Increased accuracy for each point of dexterity over `Attributes::AVERAGE`.
     # It is negative below.

@@ -110,7 +110,7 @@ Spectator.describe "how an attack is told" do
     end
 
     it "ends a launcher's with its to-hit and draw" do
-      expect(lore.name Item.new(Kind::Bow), numbers: true).to eq "a bow (+1.0, ×1.0)"
+      expect(lore.name Item.new(Kind::Bow), numbers: true).to eq "a bow (+1.0, ×1.1)"
     end
 
     it "has no numbers while the item is unidentified" do

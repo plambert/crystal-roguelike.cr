@@ -426,9 +426,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   and do three times the damage.
 * Weapons and armor no longer carry a plus. Each piece has an item level from the floor it turns
   up on, and a quality that says how good this one is. Both size its numbers: to hit, damage, AC
-  and DR. A deeper piece is a little better, about a sixth better by floor 10, and quality moves
-  a piece up to a fifth either way. Dodge, parry, deflect and crit stay the same on every piece
-  of a kind.
+  and DR. A deeper weapon does much more damage, and a level 10 weapon, bow or sling does 2.6
+  times the damage of a level 1 one. To hit, AC and DR grow little, about a sixth by level 10.
+  Quality moves a piece up to a fifth either way. Dodge, parry, deflect and crit stay the same on
+  every piece of a kind.
 * Arrows, stones, darts and rocks come crude, rough, plain, fine or superb in place of a plus,
   and their name says which. An orc archer's arrows are sometimes fine.
 * A cursed piece is from no deeper than the floor and is worse than most. A blessed one is better
@@ -458,16 +459,19 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   the same damage on average, but a blow can take a fraction of a hit point. Messages show the
   damage rounded to a whole number, and a hit that rounds to 0 is a graze, as in "You graze the
   orc."
-* Every kind of creature has fixed fighting numbers of its own, the same on every floor. Each
-  kind fights the median character on its first floor about as it did before. Your accuracy
-  grows with your level, and so does your armor, so a kind you meet again deeper down lands less
-  and falls faster. Creatures fight each other more slowly than before.
-* Your weapon, bow or sling adds a flat bonus to your damage that grows with its item level, from
-  nothing at level 1 to 3 from level 6. It stands in for the plus your weapon used to carry. With
-  it, each kind takes as many of your attacks to kill as before on its first floor, and hurts you
-  as much each attack. A deep creature that could not touch you lands a little more often than
-  before, still rarely, and its blows are lighter to match, so it takes as long to kill you as
-  before.
+* Every kind of creature has fixed fighting numbers of its own, the same on every floor. Your
+  accuracy grows with your level, and so does your armor, so an enemy you meet again deeper down
+  hurts you less often and falls faster. Creatures fight each other more slowly than before.
+* Enemies below the first floor are retuned. On the shallowest floor where it lives, each one
+  takes a planned number of turns to kill and costs you a planned share of your hit points, by
+  what sort of enemy it is: quick fodder, skirmishers, shooters, tough bruisers, the two golems,
+  and the orc warlord. Deep enemies hit you far more often than before, and many hit harder.
+  Three floors deeper, the same enemy dies in about two thirds as many turns.
+* The enemies of the first floor fight as before.
+* You do 3% more damage for each level after the first, with blows, shots and throws.
+* A plain bow multiplies its arrow's damage by 1.1, and a plain sling its stone's by 1.3, so a
+  shot does most of what a blow does.
+* Orcs keep the full damage of their swords for now, so a group of them is a hard fight.
 * A rat, a goblin warrior and an imp dodge some blows. A skeleton parries some blows and turns a
   little of every blow that lands. An iron golem shrugs off part of every blow, a wand bolt
   included.

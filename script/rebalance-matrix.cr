@@ -47,15 +47,12 @@ include Roguelike
 
 # The trial constants.
 module Tuning
-  # Whether the stage 6 stand-ins are in place: `Item::STOPGAP`, each kind's
-  # damage factor, and the iron golem's DR of 3.0.
-  class_property? stand_ins = true
-
-  # How much of the rise in `PAR` a base line follows, in basis points.
+  # How much of the rise in `PAR` a base number follows, in basis points.
   class_property base_share = Item::BASE_SHARE
 
-  # The share a weapon's span and a launcher's draw follow instead, if set.
-  class_property span_share : Int32? = nil
+  # How much of the rise in `PAR` a damage range and a launcher damage
+  # multiplier follow, in basis points.
+  class_property span_share = Item::DAMAGE_SHARE
 
   # The par table.
   class_property par : Array(Int32) = Item::PAR.dup
@@ -64,12 +61,9 @@ module Tuning
   class_property level_accuracy : Fixed = Combat::LEVEL_ACCURACY
   class_property level_ac : Fixed = Combat::LEVEL_AC
 
-  # The character's increased damage for each level after the first, in
-  # basis points.
-  class_property level_damage = 0
-
-  # Whether the level damage term applies to shots as well as blows.
-  class_property? level_damage_shots = false
+  # The character's percentage damage bonus for each level after the
+  # first, in basis points.
+  class_property level_damage = Combat::LEVEL_DAMAGE
 
   # Each launcher's draw at level 1, in basis points, that replaces its
   # kind's.
@@ -103,7 +97,7 @@ module Roguelike
       table[(level - 1).clamp(0, table.size - 1)]
     end
 
-    def scaled(line : Fixed) : Fixed
+    def scaled(line : Fixed, share : Int32 = BASE_SHARE) : Fixed
       sized line, Tuning.base_share
     end
 
@@ -122,23 +116,14 @@ module Roguelike
       found = @kind.facts.span
       return unless found
 
-      share = Tuning.span_share || Tuning.base_share
+      share = Tuning.span_share
       change = Ratio.new Math.max(Ratio::SCALE + affixed(AffixStat::Damage), 0)
       Span.new sized(found.low, share) * change, sized(found.high, share) * change, found.spread
     end
 
     def draw : Ratio
       base = Tuning.draws[@kind]? || @kind.facts.draw.value
-      Ratio.new sized(Fixed.new(base), Tuning.span_share || Tuning.base_share).value
-    end
-
-    def stopgap : Fixed
-      return Fixed::ZERO unless Tuning.stand_ins?
-
-      found = @kind.item_class
-      return Fixed::ZERO unless found.melee? || found.ranged_weapon?
-
-      Fixed.whole STOPGAP[(@level - 1).clamp(0, STOPGAP.size - 1)]
+      Ratio.new sized(Fixed.new(base), Tuning.span_share).value
     end
   end
 
@@ -151,28 +136,33 @@ module Roguelike
       Combat::BASE_AC + Tuning.level_ac * (@level - 1)
     end
 
-    def shot_damage(weapon : Item, ammunition : Item) : Span
-      found = previous_def
-      return found unless Tuning.level_damage_shots?
-
+    def leveled(span : Span) : Span
       change = Ratio.new Ratio::SCALE + Tuning.level_damage * (@level - 1)
-      Span.new found.low * change, found.high * change, found.spread
+      Span.new span.low * change, span.high * change, span.spread
+    end
+  end
+
+  class Monster
+    # Its blow times the override's damage multiplier.
+    private def blow(weapon : Item?) : Span
+      multiplied previous_def
     end
 
-    def melee_span(held : Item? = wielded) : Span
+    # Its shot times the override's damage multiplier.
+    def shot(weapon : Item, ammunition : Item) : Offense
       found = previous_def
-      change = Ratio.new Ratio::SCALE + Tuning.level_damage * (@level - 1)
-      Span.new found.low * change, found.high * change, found.spread
+      found.copy_with damage: multiplied(found.damage)
+    end
+
+    private def multiplied(span : Span) : Span
+      factor = Tuning.kinds[kind]?.try(&.damage) || Ratio::ONE
+      Span.new span.low * factor, span.high * factor, span.spread
     end
   end
 
   enum Kind
     def facts : KindFacts
       found = Kinds::FACTS[self]
-      unless Tuning.stand_ins?
-        found = found.copy_with(damage: Ratio::ONE)
-        found = found.copy_with(dr: Fixed.whole(6)) if iron_golem?
-      end
       override = Tuning.kinds[self]?
       return found unless override
 
@@ -183,8 +173,7 @@ module Roguelike
         dodge: override.dodge || found.dodge,
         parry: override.parry || found.parry,
         attack: override.attack || found.attack,
-        health: override.health || found.health,
-        damage: override.damage || found.damage)
+        health: override.health || found.health)
     end
   end
 end
@@ -539,7 +528,6 @@ plan_only = false
 
 parser = OptionParser.new do |options|
   options.banner = "usage: rebalance-matrix ARRIVALS MODE [options]"
-  options.on("--bare", "Remove the stage 6 stand-ins") { Tuning.stand_ins = false }
   options.on("--plan", "Use the plan's kind values, and show only those kinds") do
     Tuning.kinds.merge! PLAN
     plan_only = true
@@ -552,9 +540,6 @@ parser = OptionParser.new do |options|
   end
   options.on("--level-accuracy N", "Accuracy per level, display units") do |value|
     Tuning.level_accuracy = Fixed.new (value.to_f * 100).round.to_i
-  end
-  options.on("--level-damage-shots", "Apply the level damage term to shots too") do
-    Tuning.level_damage_shots = true
   end
   options.on("--draw KIND=N", "A launcher's draw at level 1, basis points") do |value|
     name, number = value.split('=')

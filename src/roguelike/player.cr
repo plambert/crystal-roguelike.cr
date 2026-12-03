@@ -313,15 +313,20 @@ module Roguelike
     # What the character hits for in melee.
     #
     # The wielded weapon's span, or `UNARMED` as a span for bare hands, with
-    # the strength modifier, what a bear's heart adds and the weapon's
-    # `Item#stopgap` on both ends.
+    # the strength modifier and what a bear's heart adds on both ends, then
+    # `#leveled`.
     #
     # *held* is the wielded weapon unless another is named.
     def melee_span(held : Item? = wielded) : Span
       weapon = held.try { |item| item if Player.swung?(item) }
-      span = Combat::Bridge.shifted(weapon.try(&.span) || Combat::Bridge.span(UNARMED), damage_bonus)
-      bonus = weapon.try(&.stopgap) || Fixed::ZERO
-      Span.new span.low + bonus, span.high + bonus, span.spread
+      leveled Combat::Bridge.shifted(weapon.try(&.span) || Combat::Bridge.span(UNARMED), damage_bonus)
+    end
+
+    # *span* with the percentage damage bonus of the character's level,
+    # `Combat::LEVEL_DAMAGE` for each level after the first.
+    def leveled(span : Span) : Span
+      change = Ratio.new Ratio::SCALE + Combat::LEVEL_DAMAGE * (@level - 1)
+      Span.new span.low * change, span.high * change, span.spread
     end
 
     # The strength modifier, less hunger, plus what a bear's heart adds.
@@ -340,10 +345,10 @@ module Roguelike
         fed_aim + (weapon.to_hit + ammunition.to_hit).rounded
     end
 
-    # What a shot of *ammunition* from *weapon* hits for, with the weapon's
-    # `Item#stopgap`. See `Combat.shot`.
+    # What a shot of *ammunition* from *weapon* hits for, `Combat.shot` then
+    # `#leveled`.
     def shot_damage(weapon : Item, ammunition : Item) : Span
-      Combat.shot weapon, ammunition, weapon.stopgap
+      leveled Combat.shot(weapon, ammunition)
     end
 
     # What the character adds to a throw of *item*, in d20 points.
@@ -354,13 +359,13 @@ module Roguelike
 
     # What *item* hits for when it is thrown.
     #
-    # Its span, with the strength modifier on both ends. An arm sends this
-    # one. A thing with no span hits for its dice, which is
-    # `Combat::LEAST` for anything not made to hit.
+    # Its span, with the strength modifier on both ends, then `#leveled`.
+    # An arm sends this one. A thing with no span hits for its dice, which
+    # is `Combat::LEAST` for anything not made to hit.
     def throw_damage(item : Item) : Span
       span = item.span || Combat::Bridge.span(item.damage)
-      Combat::Bridge.shifted span, worn_attributes.modifier(Attributes::Which::Strength) -
-                                   @sustenance.damage_penalty
+      leveled Combat::Bridge.shifted(span, worn_attributes.modifier(Attributes::Which::Strength) -
+                                           @sustenance.damage_penalty)
     end
 
     # What the character adds to a bolt from a wand.

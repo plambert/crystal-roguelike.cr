@@ -727,7 +727,7 @@ Spectator.describe "drinking, reading and zapping" do
 
     it "kills a creature it takes to zero" do
       game = carrying [Item.new(Kind::StrikingWand, charges: 40)]
-      game.floor.place goblin({6, 1})
+      game.floor.place goblin({6, 1}, hit_points: hp(3))
 
       40.times { game.zap 'a', EAST }
 

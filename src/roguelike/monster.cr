@@ -502,17 +502,9 @@ module Roguelike
     end
 
     # What one blow hits for with *weapon* in its hand, or with its own
-    # attack when *weapon* is `nil`, after its kind's damage factor.
+    # attack when *weapon* is `nil`.
     private def blow(weapon : Item?) : Span
-      scaled weapon ? armed(weapon) : kind.attack
-    end
-
-    # *span* times its kind's damage factor.
-    private def scaled(span : Span) : Span
-      factor = kind.facts.damage
-      return span if factor == Ratio::ONE
-
-      Span.new span.low * factor, span.high * factor, span.spread
+      weapon ? armed(weapon) : kind.attack
     end
 
     # What its blow hits for, as the events file writes it. A weapon's span,
@@ -542,8 +534,7 @@ module Roguelike
 
     # One shot from *weapon* with *ammunition*.
     def shot(weapon : Item, ammunition : Item) : Offense
-      attack [weapon, ammunition], increased(false), scaled(Combat.shot(weapon, ammunition)),
-        Reach::Missile
+      attack [weapon, ammunition], increased(false), Combat.shot(weapon, ammunition), Reach::Missile
     end
 
     # An attack with the to-hit and lucky line of each of *items* on top of

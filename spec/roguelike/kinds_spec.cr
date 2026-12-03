@@ -117,7 +117,38 @@ Spectator.describe Roguelike::Kind do
       expect(Kind::Imp.facts.dodge.value).to eq 3_000
       expect(Kind::Skeleton.facts.parry.value).to eq 800
       expect(Kind::Skeleton.dr).to eq Roguelike::Fixed.whole(1)
-      expect(Kind::IronGolem.dr.value).to be > 0
+      expect(Kind::IronGolem.dr).to eq Roguelike::Fixed.whole(4)
+    end
+
+    # The enemies whose shallowest floor is 1 keep the numbers they had
+    # before the stage 11 fit.
+    it "keeps the numbers of the enemies on floor 1" do
+      fixed = Roguelike::Fixed
+      span = Roguelike::Span
+      even = Roguelike::Spread::Even
+      centered = Roguelike::Spread::Centered
+      {
+        Kind::WhiteSlime       => {fixed.new(440), fixed.new(960), 0, span.whole(3, 9, centered), span.new(fixed.new(50), fixed.whole(3), even), nil},
+        Kind::BlueSlime        => {fixed.new(440), fixed.new(960), 0, span.whole(6, 16, centered), span.new(fixed.new(50), fixed.whole(3), even), nil},
+        Kind::GoblinScout      => {fixed.new(1210), fixed.new(980), 0, span.whole(4, 10, centered), span.new(fixed.new(50), fixed.whole(3), even), Roguelike::ItemKind::Dagger},
+        Kind::Rat              => {fixed.new(810), fixed.new(880), 1_000, span.whole(1, 6, centered), span.whole(1, 1, even), nil},
+        Kind::GoblinSkirmisher => {fixed.new(750), fixed.new(610), 1_500, span.whole(3, 9, centered), span.whole(1, 4, even), Roguelike::ItemKind::Dagger},
+      }.each do |kind, (accuracy, ac, dodge, health, attack, weapon)|
+        facts = kind.facts
+        expect(kind.depths.begin).to eq 1
+        expect(facts.accuracy).to eq accuracy
+        expect(facts.ac).to eq ac
+        expect(facts.dodge.value).to eq dodge
+        expect(facts.health).to eq health
+        expect(facts.attack).to eq attack
+        expect(facts.weapon).to eq weapon
+      end
+    end
+
+    it "lists every enemy whose shallowest floor is 1" do
+      expect(Kind.values.select(&.depths.begin.== 1).sort_by!(&.to_s)).to eq [
+        Kind::BlueSlime, Kind::GoblinScout, Kind::GoblinSkirmisher, Kind::Rat, Kind::WhiteSlime,
+      ]
     end
 
     it "sends out alone only the kinds that live alone" do
@@ -134,7 +165,8 @@ Spectator.describe Roguelike::Kind do
         end
       end
 
-      expect(scout.defense.ac).to be < fighter.defense.ac
+      worn = ->(goblin : Roguelike::Monster) { goblin.defense.ac - goblin.kind.ac }
+      expect(worn.call(scout)).to be < worn.call(fighter)
     end
 
     it "lets only the shaman mend and cast" do
