@@ -121,7 +121,8 @@ Spectator.describe Roguelike::Kind do
     end
 
     # The enemies whose shallowest floor is 1 keep the numbers they had
-    # before the stage 11 fit.
+    # before the stage 11 fit. The goblin scout's accuracy falls so that its
+    # stronger sling kills a level 1 character no faster than before.
     it "keeps the numbers of the enemies on floor 1" do
       fixed = Roguelike::Fixed
       span = Roguelike::Span
@@ -130,7 +131,7 @@ Spectator.describe Roguelike::Kind do
       {
         Kind::WhiteSlime       => {fixed.new(440), fixed.new(960), 0, span.whole(3, 9, centered), span.new(fixed.new(50), fixed.whole(3), even), nil},
         Kind::BlueSlime        => {fixed.new(440), fixed.new(960), 0, span.whole(6, 16, centered), span.new(fixed.new(50), fixed.whole(3), even), nil},
-        Kind::GoblinScout      => {fixed.new(1210), fixed.new(980), 0, span.whole(4, 10, centered), span.new(fixed.new(50), fixed.whole(3), even), Roguelike::ItemKind::Dagger},
+        Kind::GoblinScout      => {fixed.new(640), fixed.new(980), 0, span.whole(4, 10, centered), span.new(fixed.new(50), fixed.whole(3), even), Roguelike::ItemKind::Dagger},
         Kind::Rat              => {fixed.new(810), fixed.new(880), 1_000, span.whole(1, 6, centered), span.whole(1, 1, even), nil},
         Kind::GoblinSkirmisher => {fixed.new(750), fixed.new(610), 1_500, span.whole(3, 9, centered), span.whole(1, 4, even), Roguelike::ItemKind::Dagger},
       }.each do |kind, (accuracy, ac, dodge, health, attack, weapon)|

@@ -467,7 +467,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   what sort of enemy it is: quick fodder, skirmishers, shooters, tough bruisers, the two golems,
   and the orc warlord. Deep enemies hit you far more often than before, and many hit harder.
   Three floors deeper, the same enemy dies in about two thirds as many turns.
-* The enemies of the first floor fight as before.
+* The enemies of the first floor fight as before. The goblin scout aims worse, so that its
+  stronger sling wears you down no faster than it did.
 * You do 3% more damage for each level after the first, with blows, shots and throws.
 * A plain bow multiplies its arrow's damage by 1.1, and a plain sling its stone's by 1.3, so a
   shot does most of what a blow does.

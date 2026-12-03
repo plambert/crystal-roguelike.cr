@@ -906,7 +906,7 @@ module Roguelike
       Kind::GoblinScout => KindFacts.new(Species::Goblin, 'g', "goblin scout",
         "goblin scouts", "a wiry goblin with a sling and a dagger, alone and quick on its feet",
         health: Span.whole(4, 10, Spread::Centered),
-        attack: Span.new(Fixed.new(50), Fixed.whole(3), Spread::Even), accuracy: Fixed.new(1210), ac: Fixed.new(980),
+        attack: Span.new(Fixed.new(50), Fixed.whole(3), Spread::Even), accuracy: Fixed.new(640), ac: Fixed.new(980),
         notice: 10, darkvision: false, paths: true, experience: 5,
         size: Size::Small, persistence: 8, speed: 110,
         weapon: ItemKind::Dagger, light: 40, alone: true, opens_doors: true,
