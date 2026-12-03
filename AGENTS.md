@@ -9,6 +9,14 @@ Planned, Unplanned, Considered and Completed. Read it for what an item means, bu
 it has its own keeper. When a Planned item is finished, say so in your report and leave the move
 to Completed to them.
 
+## Words
+
+`GLOSSARY.md` lists the phrase this project uses for each concept, and the words it does not use.
+Follow it in documents, reports, commit messages, comments and messages to other agents. Use the
+ordinary English word for a thing. An enemy is an "enemy", and a range of target values is a
+"target range". Do not coin a term. If a concept has no entry, use the plain phrase and say so in
+your report, so that the glossary can gain the entry.
+
 ## Finishing a piece of work
 
 A change is finished when `crystal tool format --check`, `ameba`, `script/spec-parallel` and
