@@ -11,7 +11,7 @@
  10 zombie          you missed  hit  4902 lk 100        it missed  hit  4419 lk 100
  11 imp             you missed  hit  4762 lk 100        it missed  hit  6834 lk 100
  12 gelatinous cube  you missed  hit  7519 lk 100        it missed  hit  8053 lk 100
- 13 stone golem     you hit     hit  3003 lk 100   121  it hit     hit  6450 lk 100   900
+ 13 stone golem     you hit     hit  3003 lk 100   121  it hit     hit  6450 lk 100   557
  14 white slime     you missed  hit  5102 lk 100        it missed  hit  3757 lk 100
  15 goblin fighter  you missed  hit  9009 lk 100        it hit     hit  3289 lk 100   441
  16 orc             you missed  hit  3922 lk 100        it missed  hit  2683 lk 100
@@ -25,7 +25,7 @@
  24 zombie          you hit     hit  4902 lk 100   103  it missed  hit  4419 lk 100
  25 imp             you hit     hit  4762 lk 100   146  it hit     hit  6834 lk 100   596
  26 gelatinous cube  you missed  hit  7519 lk 100        it hit     hit  8053 lk 100   795
- 27 stone golem     you missed  hit  3003 lk 100        it hit     hit  6450 lk 100  1637
+ 27 stone golem     you missed  hit  3003 lk 100        it hit     hit  6450 lk 100  1015
  28 white slime     you hit     hit  5102 lk 100   155  it missed  hit  3757 lk 100
  29 goblin fighter  you missed  hit  9009 lk 100        it missed  hit  3289 lk 100
  30 orc             you missed  hit  3922 lk 100        it missed  hit  2683 lk 100
@@ -39,7 +39,7 @@
  38 zombie          you missed  hit  4902 lk 100        it hit     hit  4419 lk 100   821
  39 imp             you hit     hit  4762 lk 100   128  it hit     hit  6834 lk 100   269
  40 gelatinous cube  you missed  hit  7519 lk 100        it hit     hit  8053 lk 100  1159
- 41 stone golem     you missed  hit  3003 lk 100        it hit     hit  6450 lk 100  1476
+ 41 stone golem     you missed  hit  3003 lk 100        it hit     hit  6450 lk 100   915
  42 white slime     you missed  hit  5102 lk 100        it missed  hit  3757 lk 100
  43 goblin fighter  you dodged  hit  9009 lk 100        it missed  hit  3289 lk 100
  44 orc             you hit     hit  3922 lk 100   195  it missed  hit  2683 lk 100
@@ -81,7 +81,7 @@
  80 zombie          you missed  hit  5140 lk 100        it hit     hit  4419 lk 100   392
  81 imp             you missed  hit  5000 lk 100        it hit     hit  6834 lk 100   720
  82 gelatinous cube  you missed  hit  7692 lk 100        it hit     hit  8053 lk 100  1460
- 83 stone golem     you missed  hit  3207 lk 100        it hit     hit  6450 lk 100  1502
+ 83 stone golem     you missed  hit  3207 lk 100        it hit     hit  6450 lk 100   930
  84 white slime     you hit     hit  5340 lk 100   344  it missed  hit  3757 lk 100
  85 goblin fighter  you hit     hit  9091 lk 100   325  it missed  hit  3289 lk 100
  86 orc             you hit     hit  4151 lk 100   653  it missed  hit  2683 lk 100
@@ -95,6 +95,6 @@
  94 zombie          you hit     hit  5140 lk 100   391  it hit     hit  4419 lk 100   739
  95 imp             you missed  hit  5000 lk 100        it hit     hit  6834 lk 100   194
  96 gelatinous cube  you hit     hit  7692 lk 100   313  it hit     hit  8053 lk 100   875
- 97 stone golem     you hit     hit  3207 lk 100   294  it hit     hit  6450 lk 100  1598
+ 97 stone golem     you hit     hit  3207 lk 100   294  it hit     hit  6450 lk 100   990
  98 white slime     you missed  hit  5340 lk 100        it missed  hit  3757 lk 100
  99 goblin fighter  you hit     hit  9091 lk 100   288  it missed  hit  3289 lk 100

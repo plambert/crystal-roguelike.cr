@@ -395,7 +395,7 @@ enum Role
     in .skirmisher? then {2.5, 4.5, 0.20}
     in .shooter?    then {3.0, 5.0, 0.20}
     in .bruiser?    then {4.0, 7.0, 0.30}
-    in .elite?      then {8.0, 14.0, 0.45}
+    in .elite?      then {8.0, 14.0, 0.275}
     in .boss?       then {25.0, 40.0, 0.80}
     end
   end
