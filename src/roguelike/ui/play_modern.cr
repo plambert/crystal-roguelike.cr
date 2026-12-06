@@ -242,7 +242,9 @@ module Roguelike::Ui
       metadata.reject! { |entry| unavailable_after_end?(entry.id) } if @game.over?
 
       pages = CommandCategory.values.map do |category|
-        rows = metadata.select { |entry| entry.category == category }.map do |entry|
+        listed = metadata.select { |entry| entry.category == category }
+        listed.concat metadata.select(&.extra_categories.includes?(category))
+        rows = listed.map do |entry|
           choice = ModernChoice.new(ModernChoiceKind::Command, command: entry.id,
             item_id: selected_item_id, slot: selected_slot)
           value_entry choice, "#{entry.label} — #{entry.description}"

@@ -71,12 +71,16 @@ module Roguelike::Ui
   end
 
   # Key-free information for one command.
+  #
+  # *category* is the command's own category. A menu also lists the command
+  # under each of *extra_categories*, after that category's own commands.
   record CommandMetadata,
     id : Command,
     label : String,
     category : CommandCategory,
     description : String,
-    order : Int32
+    order : Int32,
+    extra_categories : Array(CommandCategory) = [] of CommandCategory
 
   # A semantic target. Item identities are model IDs, never inventory letters.
   #
@@ -173,7 +177,7 @@ module Roguelike::Ui
       CommandMetadata.new(Command::Apply, "Apply", CommandCategory::Items,
         "Use a carried light, fixture, or spike.", 17),
       CommandMetadata.new(Command::Throw, "Throw", CommandCategory::Items,
-        "Choose a carried item and aim it.", 18),
+        "Choose a carried item and aim it.", 18, [CommandCategory::Combat]),
       CommandMetadata.new(Command::FoodBag, "Food bag", CommandCategory::Items,
         "Eat, drop or sort food, or eat a corpse here when starving.", 19),
       CommandMetadata.new(Command::OpenDoor, "Open door", CommandCategory::Environment,

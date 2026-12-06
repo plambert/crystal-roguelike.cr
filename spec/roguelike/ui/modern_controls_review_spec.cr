@@ -435,4 +435,72 @@ Spectator.describe "modern controls reviewed interaction flows" do
     expect(run.menu.title).to eq "Action catalog"
     expect(run.turn).to eq 0
   end
+
+  def combat_page(run : Playing::Run, key : String) : Array(String)
+    run.press key
+    page = run.menu.pages.find { |found| found[0] == "Combat" } || raise "No Combat category"
+    page[1].map(&.text.split(" — ", 2).first)
+  end
+
+  def turn_to_page(run : Playing::Run, name : String) : Nil
+    run.menu.pages.size.times do
+      break if run.menu.page_name == name
+      run.press "d"
+    end
+    expect(run.menu.page_name).to eq name
+  end
+
+  def archer_with_darts : Playing::Run
+    run = run_with [Item.new(Kind::Bow), Item.new(Kind::Arrow, count: 5), Item.new(Kind::Dart, count: 4)],
+      ["#######", "#.....#", "#.....#", "#.....#", "#######"]
+    run.game.player.inventory.each do |letter, item|
+      slot = Roguelike::Slot.for(item)
+      run.game.player.equipment.put slot, letter if slot && !item.kind.dart?
+    end
+    run.game.floor.place Roguelike::Monster.new(Roguelike::Species::Goblin, 5, 2, "review-test",
+      hit_points: hp(200))
+    run.game.enroll
+    run.play.refresh
+    run.render
+    run
+  end
+
+  it "lists Throw on the Combat page after the two Fire rows in the catalog" do
+    run = run_with
+
+    expect(combat_page(run, "r")).to eq ["Fire", "Fire at nearest enemy", "Throw"]
+  end
+
+  it "offers Throw on the Combat page with an enemy in sight and a dart carried" do
+    run = archer_with_darts
+
+    expect(combat_page(run, "f")).to eq ["Fire", "Fire at nearest enemy", "Throw"]
+    items = run.menu.pages.find { |page| page[0] == "Items" } || raise "No Items category"
+    expect(items[1].map(&.text.split(" — ", 2).first)).to contain "Throw"
+  end
+
+  it "keeps the empty Combat page for a character with nothing to throw" do
+    run = run_with
+
+    expect(combat_page(run, "f")).to eq ["No actions in this category"]
+  end
+
+  it "throws the same way from the Combat page as from the Items page" do
+    runs = {"Items", "Combat"}.map do |name|
+      run = archer_with_darts
+      run.press "f"
+      turn_to_page run, name
+      index = run.menu.entries.index(&.text.starts_with?("Throw — "))
+      wanted = index || raise "No Throw on #{name}"
+      (wanted - (run.menu.selected_index || 0)).times { run.press "s" }
+      run.press "f"
+      {run, run.menu.title, run.menu.entries.map(&.text)}
+    end
+
+    expect(runs[1][1]).to eq runs[0][1]
+    expect(runs[1][2]).to eq runs[0][2]
+    runs.each(&.[0].press("f", "f"))
+    expect(runs[0][0].turn).to be > 0
+    expect(runs[1][0].game.fingerprint).to eq runs[0][0].game.fingerprint
+  end
 end

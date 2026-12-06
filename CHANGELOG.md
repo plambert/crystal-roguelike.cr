@@ -331,6 +331,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Changed
 
+* With the modern controls, Throw is on the Combat page of the action menus as well as the Items
+  page, after Fire and Fire at nearest enemy.
 * A named bonus on a cursed item can roll anywhere in its range, as it does on a plain item. It
   used to roll only in the lower half.
 * Weapons and armor you use but have not identified count as an average piece for the floor you
