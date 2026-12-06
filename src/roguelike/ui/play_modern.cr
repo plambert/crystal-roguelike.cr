@@ -169,6 +169,76 @@ module Roguelike::Ui
       fire_at_nearest
     end
 
+    # `t` throws something. It opens the item list the menu's Throw opens,
+    # and the chosen item is aimed. Pressed while aiming, it puts the cursor
+    # away.
+    def modern_throw : Nil
+      return if @viewer || @pending || @examiner.cursoring?
+      return abort_aiming if shooting?
+
+      begin_modern_command Command::Throw
+    end
+
+    # `T` throws what was last thrown at the nearest enemy in sight, with no
+    # aiming step. With nothing remembered, or none of it left, it opens the
+    # item list first. With no enemy to throw at it says so and spends no
+    # turn. Pressed while aiming, it puts the cursor away.
+    def modern_throw_at_nearest : Nil
+      return if @viewer || @pending || @examiner.cursoring?
+      return abort_aiming if shooting?
+
+      status = Commands.status Command::ThrowNearest, command_context
+      if status.available?
+        start_throw_at_nearest status
+      else
+        say status.reason || "There is nothing to throw at."
+      end
+    end
+
+    private def start_throw_at_nearest(status : CommandStatus) : Nil
+      if letter = remembered_throw
+        throw_at_nearest letter
+      else
+        begin_modern_targeted Command::ThrowNearest, status, nil, nil
+      end
+    end
+
+    # The letter of a carried item that matches the last throw, or `nil`.
+    #
+    # An item that is not wielded or worn comes first.
+    private def remembered_throw : Char?
+      memory = @last_thrown
+      return unless memory
+
+      found = [] of Char
+      @game.player.inventory.each do |letter, item|
+        found << letter if memory.matches?(item)
+      end
+      found.find { |letter| @game.slot_of(letter).nil? } || found.first?
+    end
+
+    # Throws one of what is under *letter* at the nearest enemy the throw
+    # reaches, with no aiming step.
+    private def throw_at_nearest(letter : Char) : Nil
+      item = @game.player.inventory[letter]
+      return unless item
+
+      here = @game.player.at
+      reach = item.kind.reach
+      wanted = targets(only_reachable: true).find do |spot|
+        Math.max((spot[0] - here[0]).abs, (spot[1] - here[1]).abs) <= reach
+      end
+      unless wanted
+        say "No enemy in sight is close enough to throw at."
+        refresh
+        return
+      end
+
+      stop_aiming if @aiming
+      throw_item letter, wanted
+      refresh
+    end
+
     def modern_stair_up : Nil
       return if @pending || @aiming || @examiner.cursoring?
 
@@ -242,9 +312,7 @@ module Roguelike::Ui
       metadata.reject! { |entry| unavailable_after_end?(entry.id) } if @game.over?
 
       pages = CommandCategory.values.map do |category|
-        listed = metadata.select { |entry| entry.category == category }
-        listed.concat metadata.select(&.extra_categories.includes?(category))
-        rows = listed.map do |entry|
+        rows = Commands.page(metadata, category).map do |entry|
           choice = ModernChoice.new(ModernChoiceKind::Command, command: entry.id,
             item_id: selected_item_id, slot: selected_slot)
           value_entry choice, "#{entry.label} — #{entry.description}"
@@ -275,7 +343,7 @@ module Roguelike::Ui
       in .walk?, .explore?, .travel?, .visit?, .ascend?, .descend?, .wait?, .drink_water?, .rest?,
          .equip?, .remove?, .pick_up?, .drop?, .drink?, .read?, .zap?, .apply?,
          .throw?, .open_door?, .close_door?, .spike_door?, .break_door?, .fire?,
-         .fire_nearest?, .fill_skin?, .drink_fountain?, .food_bag?
+         .fire_nearest?, .fill_skin?, .drink_fountain?, .food_bag?, .throw_nearest?
         true
       in .inventory?, .examine?, .pan_map?, .recenter?, .history?, .focus_next?,
          .focus_previous?, .focus_map?, .focus_info?, .focus_log?, .options?,
@@ -373,6 +441,12 @@ module Roguelike::Ui
         else
           show_empty_target command, status.reason || "There is nothing to fire at."
         end
+      in .throw_nearest?
+        if status.available?
+          start_throw_at_nearest status
+        else
+          show_empty_target command, status.reason || "There is nothing to throw at."
+        end
       in .visit?
         if status.available?
           visit
@@ -422,7 +496,7 @@ module Roguelike::Ui
       case command
       in .pick_up?, .equip?, .remove?, .drop?, .drink?, .read?, .zap?, .apply?,
          .throw?, .open_door?, .close_door?, .spike_door?, .break_door?,
-         .fire?, .fire_nearest?, .visit?, .ascend?, .descend?
+         .fire?, .fire_nearest?, .visit?, .ascend?, .descend?, .throw_nearest?
         true
       in .walk?, .travel?, .examine?, .pan_map?, .wait?, .drink_water?, .rest?, .explore?,
          .inventory?, .focus_next?, .focus_previous?, .focus_map?, .focus_info?,
@@ -602,7 +676,7 @@ module Roguelike::Ui
         scroll_map_to spot[0], spot[1]
       in .explore?, .travel?, .visit?, .ascend?, .descend?, .wait?, .drink_water?, .rest?,
          .equip?, .remove?, .inventory?, .pick_up?, .drop?, .drink?, .read?,
-         .zap?, .apply?, .throw?, .spike_door?, .fire?, .fire_nearest?,
+         .zap?, .apply?, .throw?, .spike_door?, .fire?, .fire_nearest?, .throw_nearest?,
          .examine?, .recenter?, .history?, .focus_next?, .focus_previous?,
          .focus_map?, .focus_info?, .focus_log?, .options?, .theme?,
          .toggle_mouse?, .hover_box?, .item_search?, .help?, .whats_new?, .save_quit?, .replay_toggle?,
@@ -632,6 +706,8 @@ module Roguelike::Ui
       in .read?    then commit_modern_read item_id
       in .zap?     then commit_modern_zap item_id
       in .throw?   then commit_modern_throw item_id
+      in .throw_nearest?
+        letter_for(item_id).try { |letter| throw_at_nearest letter }
       in .apply?, .spike_door?
         apply_modern_target item_id, coordinate
       in .open_door?
@@ -785,6 +861,7 @@ module Roguelike::Ui
       in .break_door?     then say "There is no known stuck door to break."
       in .fire?           then fire
       in .fire_nearest?   then fire_at_nearest
+      in .throw_nearest?  then modern_throw_at_nearest
       in .examine?        then toggle_examine
       in .pan_map?        then show_modern_directions command
       in .recenter?       then recenter

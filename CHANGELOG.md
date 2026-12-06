@@ -10,6 +10,9 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Added
 
+* With the modern controls, `t` throws something, and `T` throws the item you last threw at the
+  nearest enemy with no aiming. If you have none of it left, `T` asks what to throw first. The
+  action menus offer Throw at nearest enemy too.
 * Pickup rules. A "Pickup rules" row on the options screen opens an ordered list of rules that
   say what you pick up as you walk. Each rule names a sort of item, or anything, and may ask
   whether you put it down, know it is cursed or blessed, have identified it, carry a pile it

@@ -41,7 +41,7 @@ actually been run rather than reasoned about.
 | Armor class | Higher is better. It is what is worn plus the dexterity modifier, floored at zero |
 | Control schemes | Traditional is the headless default. Interactive startup offers a first-run choice; Options switches schemes live |
 | Modern movement | `WASD` plus `Q`, `E`, `Z`, `X`; `.` waits. `Shift+Space` waits only with kitty keyboard support |
-| Modern actions | `r` opens the full catalog, `f` opens available or contextual actions, `g` picks up, and `F2` opens the catalog in either scheme |
+| Modern actions | `r` opens the full catalog, `f` opens available or contextual actions, `g` picks up, `t` throws, `T` throws the last thrown item at the nearest enemy, and `F2` opens the catalog in either scheme |
 | Modern menus | Rows are selectable and letterless. Escape restores the parent after canceling a pre-use scroll follow-up |
 | Modern confirmations | Named choices use safe defaults. Escape cancels; completed actions return to the map unless a model follow-up remains |
 | Modern inventory | List perceived group quantities, retain the page and item on reopen, and show only known details |
@@ -8005,6 +8005,22 @@ share of slots at each plus after floors 1 to N:
 
 At floor 10 the commonest sets of five are now one +4 and four +3 (18%), and two +4 and three
 +3 (16%). About one run in nine that picks up everything finds a +5 piece of armor.
+
+## Throwing under the modern controls
+
+* `CommandMetadata#extra_listings` lists a command in a category other than its own.
+  A `CommandListing` names the category and the command it follows there.
+  `Commands.page` builds one menu page from it.
+* Throw is listed under Combat after Fire at nearest enemy.
+  `Command::ThrowNearest` ("Throw at nearest enemy") follows it.
+* `t` opens the same item list as the menu's Throw, and the chosen item is aimed.
+* `T` throws the last thrown item at the nearest enemy, with no cursor.
+  The nearest enemy is the one `F` would pick, within the item's reach.
+* Every throw sets `Play@last_thrown`, an `Equipment::Remembered`.
+  It matches a stack as the quiver's memory does, so it outlasts a stack that runs out.
+  With no match in the pack, `T` opens the item list, and the chosen item is thrown at once.
+* The memory lives in `Play` and is cleared when the run changes.
+  It is not saved. A replay records the `Action::Throw` as before.
 
 ## Asked for, not yet built
 
