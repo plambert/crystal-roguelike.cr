@@ -472,6 +472,9 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Fixed
 
+* The "Identify what?" menu says when a weapon or a piece of armor has its stats left to learn,
+  as in "(stats unknown)" or "(blessing and stats unknown)". Before, it said "(blessing unknown)"
+  even for a blessed dagger.
 * `F` fires at the nearest monster in the modern control scheme, as it does in the traditional
   one.
 * A scroll of identify you have not yet named is read when nothing you carry has anything left to

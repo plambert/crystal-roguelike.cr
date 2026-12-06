@@ -3160,11 +3160,18 @@ module Roguelike::Ui
     end
 
     # What a row of the identify menu says is left to learn.
+    #
+    # The note names the item type as "kind", then the blessing, then the
+    # rolled stats of a weapon or a piece of armor as "stats", as in
+    # "kind, blessing and stats unknown".
     def self.unlearned(left : Game::Unlearned) : String
-      return "kind and blessing unknown" if left.kind? && left.blessing?
-      return "kind unknown" if left.kind?
+      words = [] of String
+      words << "kind" if left.kind?
+      words << "blessing" if left.blessing?
+      words << "stats" if left.stats?
 
-      "blessing unknown"
+      listed = words.size < 2 ? words.join : "#{words[...-1].join ", "} and #{words.last}"
+      "#{listed} unknown"
     end
 
     # Asks which carried item the scroll under *letter* mends.

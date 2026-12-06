@@ -6,6 +6,7 @@ Spectator.describe "quaffing, reading and zapping" do
   alias Kind = Roguelike::ItemKind
   alias Monster = Roguelike::Monster
   alias Species = Roguelike::Species
+  alias Unlearned = Roguelike::Game::Unlearned
 
   # One lit hall with the character at the west end.
   HALL = [
@@ -197,6 +198,35 @@ Spectator.describe "quaffing, reading and zapping" do
       texts = run.menu.entries.map &.text
       expect(texts[0]).to end_with "(kind and blessing unknown)"
       expect(texts[1]).to end_with "(blessing unknown)"
+    end
+
+    it "says on each row whether the rolled stats are left to learn" do
+      run = carrying [Item.new(Kind::IdentifyScroll),
+                      Item.new(Kind::Dagger, blessing_known: true, uses_to_know: 5),
+                      Item.new(Kind::Mace, uses_to_know: 5)]
+
+      run.press "r", "a"
+
+      expect(offered run).to eq ['b', 'c']
+      texts = run.menu.entries.map &.text
+      expect(texts[0]).to end_with "(stats unknown)"
+      expect(texts[1]).to end_with "(blessing and stats unknown)"
+    end
+
+    it "names what is left to learn in the order kind, blessing, stats" do
+      notes = {
+        Unlearned::Kind                                          => "kind unknown",
+        Unlearned::Blessing                                      => "blessing unknown",
+        Unlearned::Stats                                         => "stats unknown",
+        Unlearned::Kind | Unlearned::Blessing                    => "kind and blessing unknown",
+        Unlearned::Kind | Unlearned::Stats                       => "kind and stats unknown",
+        Unlearned::Blessing | Unlearned::Stats                   => "blessing and stats unknown",
+        Unlearned::Kind | Unlearned::Blessing | Unlearned::Stats => "kind, blessing and stats unknown",
+      }
+
+      notes.each do |left, note|
+        expect(Roguelike::Ui::Play.unlearned left).to eq note
+      end
     end
 
     it "keeps a scroll of identify when its menu is put away" do
