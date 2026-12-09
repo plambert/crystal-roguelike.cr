@@ -185,12 +185,78 @@ and remembers which seems more effective, guessing from the character's obvious 
 other mechanics that the game does not have yet, so they can be built in part first, and the rest
 added as those mechanics arrive. New enemies are held until the combat revamp lands.
 
+A gargantuan mimic is a different type of multi-square enemy from the segmented enemies in the item
+below. Segmented enemies are always in some sort of line with head, body and tail segments. A
+gargantuan mimic has no differentiated parts, and can move them all independently. So travel over a
+long distance is no faster than normal, but a surrounding room can collapse one ring inward with
+every turn, leaving some pieces on the outer ring. This is a hacky example of what that means.
+
+```text
+% - wall
+* - mimic
+@ - character
+
+First turn: "Oh look, a normal room!"
+
+%%%%% %%%%%
+%%%%% %%%%%
+%%%%% %%%%%
+%%       %%
+%%*******%%
+%%*     *%%
+%%*  $  *%%
+%%*     *%%
+%%*** ***%%
+%%%%% %%%%%
+%%%%%@%%%%%
+%%%%% %%%%%
+
+A few turns later: "Let's grab this convenient treasure!"
+
+%%%%% %%%%%
+%%%%% %%%%%
+%%%%% %%%%%
+%%       %%
+%%*******%%
+%%*     *%%
+%%*  @  *%%
+%%*     *%%
+%%*** ***%%
+%%%%% %%%%%
+%%%%% %%%%%
+%%%%% %%%%%
+
+Next turn: "Uh oh! The walls are all a mimic!"
+
+The &'s are the *'s that didn't move, so would still look like % to the character, if it could
+see them.
+
+%%%%% %%%%%
+%%%%% %%%%%
+%%%%% %%%%%
+%%       %%
+%%&&   &&%%
+%% ***** %%
+%% * @ * %%
+%% ***** %%
+%%&    &&%%
+%%%%% %%%%%
+%%%%% %%%%%
+%%%%% %%%%%
+```
+
+The character sees every segment as % until it moves. Then that individual segment is known to be
+part of the mimic, and becomes the * (or whatever character is chosen, like M?). Now the mimic can
+attack from the segments that are adjacent to the character, and on its next chance to move, the
+ones to the east and west approach to be able to attack as well. The character has time to move
+though. Such a mimic should move at probably less than half the speed of a normal character.
+
 ### Long enemies made of segments
 
 Giant serpents, nagas, worms and similar enemies take 2, 3, 4 or more squares and have a head, a
 tail and body segments. Each segment can have a different AC and DR and so forth. They move with
-each segment following the last. The mimics item above has a gargantuan mimic that also takes many
-squares, and this stays a separate item.
+each segment following the last. A gargantuan mimic, in the mimics item above, is a different type
+of multi-square enemy, and this stays a separate item.
 
 Need to figure out how to handle reversing direction in a tight space, maybe allow the head and
 tail to move to the middle of the body (i.e. a 5 segment snake in a long hallway might start TBBBH
