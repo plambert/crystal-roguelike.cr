@@ -74,13 +74,13 @@ anything a player cannot see: dependency versions, build and packaging mechanics
 refactors. Name a key only when the key is the news. No file names or code identifiers. A release
 with nothing visible gets one sentence saying it is a maintenance release.
 
-The news does not spoil what a player is meant to discover. Say that there are new enemies, and do
-not name or describe them. The same holds for new item types and for what waits on the deeper
-floors. An enemy or an item that players already know may be named. `CHANGELOG.md` is the full
-record and may name everything.
+The news does not spoil what a player is meant to discover, and a new player has discovered
+nothing. Name no enemy and no item type, new or old. Say that there are new enemies, or that an
+early fight is easier, and leave what they are to the game. The same holds for what waits on the
+deeper floors. `CHANGELOG.md` is the full record and may name everything.
 
-Good: "Goblin scouts are rarer on the first floor and their stones hurt less, so the first fight
-is one you can win."
+Good: "The first floor has fewer enemies that attack from a distance, and they hurt less, so the
+first fight is one you can win."
 
 Bad: "Goblin scout spawn weight on floor 1 is reduced from 30 to 10 via a per-floor spawn weight
 in Species, and stone damage is 1d4+1."
