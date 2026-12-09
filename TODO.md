@@ -150,6 +150,11 @@ time a player sees "heavy dagger" they can see what the heavy modifier means on 
 no numbers, but it shows the order of crude through superb, for example. The `?` item above covers
 the keys that a help screen shows.
 
+### Item detail panes use color for buffs and debuffs
+
+The item detail panes use colors to highlight buffs and debuffs. Text in the default theme keeps a
+contrast of at least 4.5:1.
+
 ## Considered
 
 ### Sorting the pack
