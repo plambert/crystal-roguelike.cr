@@ -339,6 +339,11 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Changed
 
+* When one command writes more messages than the message pane shows, the game waits for you to
+  read them. The line under the map says "Press space to view log", and Space pages the messages.
+  Until the last one shows, a key or a click that would act does nothing, and the "newer" label
+  under the messages flashes. The keys that scroll the messages, Tab, Escape, help, the options,
+  the message history and leaving still work.
 * A corpse stays fresh for 600 turns, twice as long as the meat cut from it, and rots to a
   putrid mass at 1,200. It used to turn stale at 150 and rot at 300. Meat cut from a corpse is
   as far through its fresh time as the corpse was, so a corpse halfway to stale gives meat

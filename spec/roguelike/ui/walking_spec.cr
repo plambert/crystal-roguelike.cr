@@ -200,10 +200,11 @@ Spectator.describe "a run drawn a step at a time" do
       expect(run.pager.back).to be > 0
     end
 
-    it "gives the keyboard back once the walk is over" do
+    it "gives the keyboard back once the walk is over and its lines are read" do
       run = littered
       run.press "G", "l"
       run.run_timers
+      10.times { run.press "Space" if run.play.log_held? }
 
       before = run.at
       run.press "h"

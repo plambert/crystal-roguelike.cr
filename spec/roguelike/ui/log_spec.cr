@@ -152,9 +152,9 @@ Spectator.describe "the message log" do
       expect(run.rows[23]).to contain "Something else happened."
     end
 
-    # Nothing blocks. A key that moves the character moves them while the
-    # lines wait under the badge.
-    it "lets the next key through" do
+    # A key that moves the character does nothing while lines wait under
+    # the badge. It moves them once the lines are read.
+    it "holds the next key until the lines are read" do
       run = Playing.open
       run.clear_monsters
       start = run.at
@@ -164,8 +164,13 @@ Spectator.describe "the message log" do
 
       run.press "l"
 
-      expect(run.at).to eq({start[0] + 1, start[1]})
+      expect(run.at).to eq start
       expect(run.pager.newer).to be > 0
+
+      10.times { run.press "Space" if run.play.log_held? }
+      run.press "l"
+
+      expect(run.at).to eq({start[0] + 1, start[1]})
     end
 
     # The case that asked for this: one scroll says a dozen things, and the

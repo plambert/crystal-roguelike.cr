@@ -120,6 +120,14 @@ module TermBuf::Widgets
     # line at once.
     property on_badge : Proc(Nil)? = nil
 
+    # What runs when a batch of lines parks the window. A person scrolling
+    # never runs it.
+    property on_park : Proc(Nil)? = nil
+
+    # What runs after the window is scrolled, sent to the newest line, or
+    # resized.
+    property on_move : Proc(Nil)? = nil
+
     # How many wrapped lines each source line became, oldest first.
     @rows_per_line = [] of Int32
 
@@ -138,6 +146,7 @@ module TermBuf::Widgets
 
       if columns == @columns
         @back = @back.clamp 0, max_scroll[1]
+        @on_move.try &.call
         return
       end
 
@@ -145,6 +154,7 @@ module TermBuf::Widgets
       @columns = columns
       rewrap
       place top
+      @on_move.try &.call
     end
 
     # Shows *source*, oldest first. *arrived* is how many lines were added
@@ -195,6 +205,7 @@ module TermBuf::Widgets
     def to_newest : Nil
       @back = 0
       @sampled = nil
+      @on_move.try &.call
     end
 
     # How many source lines end below the window, which a person has to
@@ -271,6 +282,7 @@ module TermBuf::Widgets
     def scroll_by(dx : Int32, dy : Int32) : Nil
       @sampled = nil
       @back = (@back - dy).clamp 0, max_scroll[1]
+      @on_move.try &.call
     end
 
     # The keyboard never lands here. The owner binds the keys that scroll it.
@@ -381,6 +393,7 @@ module TermBuf::Widgets
       return unless @lines.size - first > @rows
 
       @back = (@lines.size - @rows - first).clamp 0, max_scroll[1]
+      @on_park.try &.call if @back > 0
     end
 
     # Puts *top*, a source line and one of its wrapped rows, at the top of

@@ -394,9 +394,10 @@ module Roguelike
     # map pane drops the drawings it keeps while it is idle.
     #
     # A left click moves the focus to the panel it lands in, whatever in the
-    # panel answers it.
-    private def noticed(event : TermBuf::Event) : Nil
-      return if event.is_a?(TermBuf::Events::Timer) && event.nonce == @wavering
+    # panel answers it. Answers whether the tree sees *event*, which
+    # `Play#delivered` decides.
+    private def noticed(event : TermBuf::Event) : Bool
+      return true if event.is_a?(TermBuf::Events::Timer) && event.nonce == @wavering
 
       @play.map.forget_frames
       @play.delivered event

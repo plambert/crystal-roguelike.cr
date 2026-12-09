@@ -841,7 +841,7 @@ module Roguelike::Ui
       @menu.pointer_style = Palette.pointer_mark
       @menu.disabled_style = Palette.dimmed
       @pager.fresh_style = Palette.message_new
-      @pager.badge_style = Palette.newer_badge
+      @pager.badge_style = resting_badge
       @screen.banner.try &.style=(Palette.strong)
       redraw
     end
@@ -3524,7 +3524,6 @@ module Roguelike::Ui
       arrive_on_floor unless @map.floor.same? @game.floor
       come_home if @home && @home_turn != @game.turn
       @screen.rule.label = Play.floor_name(@game.floor)
-      @screen.rule.aside = @doing
       @map.clear_marks
       @map.clear_highlights
       drop_stale_hover
@@ -3557,6 +3556,7 @@ module Roguelike::Ui
       show_aim
       show_noise
       refresh_log
+      restate_rule
       land
 
       show_ending
@@ -4339,10 +4339,19 @@ module Roguelike::Ui
     #
     # A key takes the hover box down, whatever the key goes on to do. A
     # button pressed on the mouse moves the focus.
-    def delivered(event : TermBuf::Event) : Nil
+    #
+    # Answers whether the widgets see *event*. A key, a click or a paste is
+    # held back while the log holds lines to read. See `#holds?`.
+    def delivered(event : TermBuf::Event) : Bool
+      if holds? event
+        flash_badge
+        return false
+      end
+
       mark_command event
       drop_hover if event.is_a?(TermBuf::Events::Key)
       focus_under event
+      true
     end
 
     # Answers the layout to a screen of *columns* by *rows*.
@@ -5208,6 +5217,8 @@ module Roguelike::Ui
     # Hooks the pager once `@pager` is set.
     private def watch_the_log : Nil
       @pager.on_badge = -> { scroll_log_to_end }
+      @pager.on_park = -> { start_log_hold }
+      @pager.on_move = -> { restate_rule }
       log_panel.on_resize = -> { keep_in_view }
 
       before = @ring.on_change
@@ -5315,6 +5326,171 @@ module Roguelike::Ui
 
       @command_start = mark[0]
       @command_mark = nil
+    end
+
+    # ------------------------------------------------------ the log hold
+
+    # What the rule under the map says while the log holds lines to read.
+    LOG_HOLD_STATUS = "Press space to view log"
+
+    # How long each change of the badge's style lasts when it flashes.
+    FLASH_SPAN = 120.milliseconds
+
+    # The styles a flash of the badge steps through: swapped, resting,
+    # swapped, resting.
+    FLASH_STEPS = 4
+
+    # The keys that work while the log holds lines to read, whatever the
+    # controls. They scroll and page the log, move the focus, and put up the
+    # help, the message history and the debug console. `M` turns the mouse
+    # on and off.
+    LOG_HOLD_KEYS = {
+      "Space", "PageUp", "PageDown", "Shift+Up", "Shift+Down", "Home", "End",
+      "Tab", "Shift+Tab", "Escape", "F1", "?", "M",
+      HistoryPane::TOGGLE, ConsolePane::TOGGLE,
+    }
+
+    # The keys that also work with the classic controls. `Q` asks whether to
+    # leave and `O` opens the options. The modern controls walk on `Q`.
+    LOG_HOLD_CLASSIC_KEYS = {"Q", "O"}
+
+    # Whether the last command wrote more lines than the log pane shows, and
+    # the person has not yet seen the last of them.
+    @log_hold : Bool = false
+
+    # Whether the badge stays in its flash style until the hold ends. With
+    # motion off, a held key does this in place of a flash.
+    @badge_emphasized : Bool = false
+
+    # The steps of the flash not yet drawn.
+    @flash_left : Int32 = 0
+
+    @flash_timer : Widgets::RecurringTimer = Widgets::RecurringTimer.new
+
+    # Whether the log holds lines to read and holds commands back until they
+    # are read.
+    #
+    # The hold waits while anything else has the keyboard: a question, a
+    # menu, a command waiting for a direction, the aiming cursor, or a box
+    # such as the help screen. A run that is over and a recorded run never
+    # hold.
+    def log_held? : Bool
+      return false unless log_unread?
+      return false if @viewer || @game.over?
+      return false if @pending || @aiming || modal?
+
+      app = @app
+      return false unless app
+
+      app.focus.scopes.count { |scope| !scope.root.same?(@interrupt) && !scope.root.same?(@hurry) } == 1
+    end
+
+    # Whether lines a command wrote are still below the log's window. The
+    # hold ends once the window reaches the last of them.
+    private def log_unread? : Bool
+      return false unless @log_hold
+      return true if @pager.newer > 0
+
+      end_log_hold
+      false
+    end
+
+    # Starts the hold when a batch of lines parks the log's window. The
+    # pager parks only a window that was at the end, so a log the person
+    # scrolled back by hand never starts one. A recorded run never holds,
+    # and nor does the log the run opens with.
+    private def start_log_hold : Nil
+      return if @viewer || @app.nil?
+
+      @log_hold = true
+      restate_rule
+    end
+
+    # Ends the hold, and puts the badge back in its resting style.
+    private def end_log_hold : Nil
+      @log_hold = false
+      @badge_emphasized = false
+      @flash_timer.cancel
+      @flash_left = 0
+      @pager.badge_style = Palette.newer_badge
+    end
+
+    # Sets the rule under the map. The hold's status replaces any other.
+    private def restate_rule : Nil
+      @screen.rule.aside = log_held? ? LOG_HOLD_STATUS : @doing
+    end
+
+    # Whether *event* is held back by the hold.
+    #
+    # A key is held unless it is one of `LOG_HOLD_KEYS`, `Enter` with the
+    # log focused, or, with the modern controls and the log focused, a
+    # movement key that scrolls the log. A paste is held. A button pressed
+    # on the mouse is held unless it is the wheel or lands in the log pane.
+    # The pointer moving and a button coming up go through, since neither
+    # starts a command. A resize, a timer and anything else go through.
+    private def holds?(event : TermBuf::Event) : Bool
+      case event
+      when TermBuf::Events::Key
+        log_held? && !log_hold_key?(Widgets::Keymap::Alias.normalise(event.key))
+      when TermBuf::Events::Paste
+        log_held?
+      when TermBuf::Events::Mouse
+        return false if !event.action.press? || event.button.wheel?
+
+        log_held? && !@ring.under(event.x, event.y).try(&.log?)
+      else
+        false
+      end
+    end
+
+    # Whether *key* works during the hold.
+    private def log_hold_key?(key : TermBuf::Key) : Bool
+      return true if LOG_HOLD_KEYS.any? { |name| TermBuf::Key.parse_one(name) == key }
+      return true if !modern_controls? && LOG_HOLD_CLASSIC_KEYS.any? { |name| TermBuf::Key.parse_one(name) == key }
+      return false unless @ring.current.log?
+      return true if key == TermBuf::Key.parse_one("Enter")
+      return false unless modern_controls?
+
+      Controls.moves(control_scheme).any? do |name, direction|
+        (direction.north? || direction.south?) && TermBuf::Key.parse_one(name) == key
+      end
+    end
+
+    # Flashes the badge, so a person sees why the key did nothing.
+    #
+    # With motion on, the badge swaps its colors and back twice. With motion
+    # off, or no clock, it takes the swapped colors and keeps them until the
+    # hold ends.
+    private def flash_badge : Nil
+      app = @app
+      unless Motion.on? && app
+        @badge_emphasized = true
+        @pager.badge_style = Palette.newer_badge_flash
+        return
+      end
+
+      @flash_left = FLASH_STEPS
+      flash_step
+    end
+
+    # Draws the next style of the flash and arms the one after it.
+    private def flash_step : Nil
+      if @flash_left <= 0 || !@log_hold
+        @pager.badge_style = resting_badge
+        return
+      end
+
+      @flash_left -= 1
+      @pager.badge_style = @flash_left.odd? ? Palette.newer_badge_flash : resting_badge
+      return if @flash_timer.after(@app, FLASH_SPAN) { flash_step }
+
+      @badge_emphasized = true
+      @pager.badge_style = Palette.newer_badge_flash
+    end
+
+    # The badge's style between flashes.
+    private def resting_badge : TermBuf::Style
+      @badge_emphasized ? Palette.newer_badge_flash : Palette.newer_badge
     end
 
     # Sizes the log to a screen *columns* wide, on the screen `#fit` was

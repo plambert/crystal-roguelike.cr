@@ -274,6 +274,7 @@ Spectator.describe "the messages of the current turn" do
     it "lets a command's lines fall back as before after a turn that says nothing" do
       run = stocked [turning(Kind::Berries, 10), turning(Kind::Bread, 100), turning(Kind::Apple, 50)]
       eat_turning run
+      10.times { run.press "Space" if run.play.log_held? }
       written = run.game.log.written
       run.press "."
 
@@ -284,6 +285,7 @@ Spectator.describe "the messages of the current turn" do
     it "draws a refusal and the turn before it as before" do
       run = stocked [turning(Kind::Berries, 10), turning(Kind::Bread, 100), turning(Kind::Apple, 50)]
       eat_turning run
+      10.times { run.press "Space" if run.play.log_held? }
       turn = run.turn
       run.press "f"
 
