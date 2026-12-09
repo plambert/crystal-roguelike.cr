@@ -282,17 +282,130 @@ Spectator.describe "the messages of the current turn" do
       expect(run.pager.fresh).to eq run.game.log.current
     end
 
-    it "draws a refusal and the turn before it as before" do
+    # Whether *line* is drawn in the ordinary color wherever the pane shows
+    # it.
+    def dim(run : Playing::Run, line : String) : Bool
+      [0, -10_000, 20_000].each do |rows|
+        run.play.pager.scroll_by 0, rows
+        run.render
+        next unless run.rows.any? &.includes?(line)
+        return false if drawn(run, line) == Palette.message_new
+      end
+      true
+    end
+
+    # Presses *keys* and answers the lines they wrote.
+    def lines_of(run : Playing::Run, *keys : String) : Array(String)
+      before = run.game.log.written
+      run.press *keys
+      run.log.last(run.game.log.written - before)
+    end
+
+    it "draws a refusal bright alone, without the turn before it" do
       run = stocked [turning(Kind::Berries, 10), turning(Kind::Bread, 100), turning(Kind::Apple, 50)]
-      eat_turning run
+      eaten = eat_turning run
       10.times { run.press "Space" if run.play.log_held? }
       turn = run.turn
       run.press "f"
 
       expect(run.turn).to eq turn
       expect(run.said).to eq "You have nothing readied to shoot with."
-      expect(run.pager.fresh).to eq run.game.log.current
+      expect(run.pager.fresh).to eq 1
       expect(all_bright run, [run.said]).to be_true
+      expect(dim run, eaten.last).to be_true
+    end
+
+    it "draws a refusal said twice in a row bright" do
+      run = stocked [] of Item
+      run.press "f"
+      run.press "."
+      run.press "f"
+
+      expect(run.said).to eq "You have nothing readied to shoot with. (x 2)"
+      expect(run.pager.fresh).to eq 1
+      expect(all_bright run, [run.said]).to be_true
+    end
+
+    it "draws an interface line bright alone" do
+      run = stocked [turning(Kind::Berries, 10), Item.new(Kind::Ration, blessing_known: true)]
+      eaten = eat_turning run
+      run.press "o"
+
+      expect(run.said).to eq "There is nothing to open beside you."
+      expect(run.pager.fresh).to eq 1
+      expect(dim run, eaten.last).to be_true
+    end
+
+    it "keeps a question and its cancel as one command" do
+      run = stocked [turning(Kind::Berries, 10), Item.new(Kind::Ration, blessing_known: true)]
+      eaten = eat_turning run
+      run.press "G", "Escape"
+
+      expect(run.said).to eq "Run which way? Press a direction, or Escape."
+      expect(run.pager.fresh).to eq 1
+      expect(dim run, eaten.last).to be_true
+    end
+
+    it "leaves the highlight alone for a key the log hold swallows" do
+      run = stocked [turning(Kind::Berries, 10), turning(Kind::Bread, 100), turning(Kind::Apple, 50)]
+      lines = eat_turning run
+
+      expect(run.play.log_held?).to be_true
+      run.press "f"
+
+      expect(run.play.log_held?).to be_true
+      expect(run.pager.fresh).to eq lines.size
+      10.times { run.press "Space" if run.play.log_held? }
+      expect(run.pager.fresh).to eq lines.size
+      expect(all_bright run, lines).to be_true
+    end
+
+    describe "a refused pick-up and then a meal" do
+      # The refusal wraps in the pane, so it is found by how it starts.
+      REFUSAL_START = "There is not enough room"
+
+      # A hungry character, played with the modern controls, one step west
+      # of a wolf corpse. The food bag is too full for the wolf's meat.
+      def beside_corpse : Playing::Run
+        floor = Playing.daylight Roguelike::Floor.parse("hall", HALL)
+        player = Roguelike::Player.new floor.id, 1, 1
+        player.sustenance.hunger = 2000
+        player.food_bag.add Item.new(Kind::FreshMeat, count: Roguelike::FoodBag::LIMIT // 4, blessing_known: true)
+        game = Roguelike::Game.new Roguelike::World.new(Playing::SEED, {floor.id => floor}), player
+        game.floor.drop 2, 1, Roguelike::Game.remains_of(Roguelike::Kind::Wolf).first
+        game.enroll
+        options = Roguelike::Options.new
+        options.control_scheme = Roguelike::Options::ControlScheme::Modern
+        Roguelike::Options.current = options
+        Playing.open game
+      end
+
+      it "draws the refusal bright alone after g" do
+        run = beside_corpse
+        walked = lines_of run, "d"
+        refused = lines_of run, "g"
+
+        expect(refused).to eq ["There is not enough room in your food bag for the meat from the wolf corpse."]
+        expect(run.turn).to eq 1
+        expect(run.pager.fresh).to eq 1
+        expect(all_bright run, [REFUSAL_START]).to be_true
+        walked.each { |line| expect(dim run, line).to be_true }
+      end
+
+      it "draws only the meal's lines bright after Ctrl+E" do
+        run = beside_corpse
+        run.press "d"
+        refused = lines_of run, "g"
+        eaten = lines_of run, "Ctrl+E"
+
+        expect(run.turn).to eq 2
+        expect(eaten).not_to be_empty
+        expect(run.pager.fresh).to eq eaten.size
+        expect(all_bright run, eaten).to be_true
+        expect(refused.first).to start_with REFUSAL_START
+        expect(run.rows.any? &.includes?(REFUSAL_START)).to be_true
+        expect(dim run, REFUSAL_START).to be_true
+      end
     end
   end
 end

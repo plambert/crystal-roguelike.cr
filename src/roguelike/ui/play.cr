@@ -5327,19 +5327,25 @@ module Roguelike::Ui
     # its log from a new start.
     @command_game : Game? = nil
 
+    # Whether a command has started in this run since it was loaded.
+    @commanded : Bool = false
+
     # How many of the newest lines to draw bright when the log has taken
     # *written* lines.
     #
     # That is every line the last command wrote, however many turns it
-    # took, and never fewer than the last turn's lines that
-    # `MessageLog#current` counts. A recorded run holds actions and not the
-    # keys that asked for them, so it marks only the last turn's lines.
+    # took. A command that spent no turn has its own lines too, so a
+    # refusal is drawn bright alone and the next command's lines replace
+    # it. A recorded run holds actions and not the keys that asked for
+    # them, so it marks the last turn's lines that `MessageLog#current`
+    # counts. So does a run before its first command.
     private def fresh_lines(written : Int32) : Int32
       behind = @game.log.written - written
       turn = Math.max @game.log.current - behind, 0
       return turn if @viewer
+      return Math.max(turn, written - @command_start) unless @commanded
 
-      Math.max turn, written - @command_start
+      Math.max written - @command_start, 0
     end
 
     # The log as it stands.
@@ -5364,6 +5370,7 @@ module Roguelike::Ui
       @command_game = @game
       @command_start = @game.log.written
       @command_mark = nil
+      @commanded = false
     end
 
     # Notes where the log stands when a key, a click or a paste arrives with
@@ -5380,13 +5387,19 @@ module Roguelike::Ui
     # Starts the last command's lines at the mark once the log has moved
     # past it. A key that changed nothing leaves the lines of the command
     # before it bright.
+    #
+    # A line said again adds no line. It puts a count on the newest line,
+    # and that line then belongs to the new command.
     private def start_command : Nil
       follow_log
       mark = @command_mark
-      return unless mark && mark != log_state
+      now = log_state
+      return unless mark && mark != now
 
-      @command_start = mark[0]
+      repeated = mark[0] == now[0] && mark[2] != now[2]
+      @command_start = repeated ? mark[0] - 1 : mark[0]
       @command_mark = nil
+      @commanded = true
     end
 
     # ------------------------------------------------------ the log hold
