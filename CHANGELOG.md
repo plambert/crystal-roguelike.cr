@@ -10,6 +10,12 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Added
 
+* The dungeon has a name, different each game, one of sixteen such as The Infamous Dungeon or The
+  Dungeon of Doom. A new game's log starts with a line that names the dungeon and the amulet you
+  came for, as in "After many adventures and travels, you arrive at the fabled Dungeon of Doom,
+  where you believe you can find The Dire Amulet of Direness. Will you survive and return in
+  triumph, or die like so many others before you?" On a terminal too small to show the whole
+  opening, the game waits for you to page through it with Space before you play.
 * The dungeon is ten floors deep, and the amulet chamber lies under floor 10. Below floor 5 the
   slimes, goblins, ants and shallow beasts give out one by one. Orcs grow commoner with depth.
   Werewolves and stone golems hold floors 6 to 10, and iron golems floors 8 to 10.
@@ -181,22 +187,22 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   screen a run ends with lists them too. The first is "cannibal", for the first meal of your own
   kind.
 * Weapons and armor can be magic. A magic piece carries a named bonus before its name, after it, or
-  both, as in "keen long sword of piercing" or "sturdy leather armor of the eel". There are
-  twenty of them, from more to hit, crit, damage and quicker blows to penetration, parry, a
-  stun on a parry, AC, DR, dodge, deflect and spikes that cut an attacker you parry. Magic is
-  rare on floor 1 and common by floor 10, where more pieces carry two bonuses, the bonuses are
-  larger, and stronger ones such as "razor", "of sundering" and "adamant" turn up. A named bonus
-  is rare on the shallowest item level it can appear on and grows common over the next two. Once
-  "razor", "of sundering", "of the wind" or "adamant" is common, its weaker form, "keen", "of
-  piercing", "of the eel" or "tempered", turns up half as often. A blessed
-  piece is magic more often and rolls toward the top of each range. What enemies carry is
-  magic as often as it would be one floor higher. Each bonus has its own line in the item's
-  description. When one piece has more than one source of dodge, parry, deflect or DR
-  penetration, they combine as the chance that at least one comes through.
-* Each named bonus on a cursed piece is a bane half the time:
-  "clumsy" to hit, "dull" damage, "leaden" blows, "thin" AC, or "of misfortune", which lets
-  attackers get lucky more often. A named bonus on a cursed piece rolls anywhere in its range. A
-  scroll of remove curse lifts the curse and leaves the bane.
+  both, as in "keen long sword of piercing" or "sturdy leather armor of the eel". There are twenty
+  of them, from more to hit, crit, damage and quicker blows to penetration, parry, a stun on a
+  parry, AC, DR, dodge, deflect and spikes that cut an attacker you parry. Magic is rare on floor 1
+  and common by floor 10, where more pieces carry two bonuses, the bonuses are larger, and stronger
+  ones such as "razor", "of sundering" and "adamant" turn up. A named bonus is rare on the
+  shallowest item level it can appear on and grows common over the next two. Once "razor", "of
+  sundering", "of the wind" or "adamant" is common, its weaker form, "keen", "of piercing", "of the
+  eel" or "tempered", turns up half as often. A blessed piece is magic more often and rolls toward
+  the top of each range. What enemies carry is magic as often as it would be one floor higher. Each
+  bonus has its own line in the item's description. When one piece has more than one source of
+  dodge, parry, deflect or DR penetration, they combine as the chance that at least one comes
+  through.
+* Each named bonus on a cursed piece is a bane half the time: "clumsy" to hit, "dull" damage,
+  "leaden" blows, "thin" AC, or "of misfortune", which lets attackers get lucky more often. A named
+  bonus on a cursed piece rolls anywhere in its range. A scroll of remove curse lifts the curse and
+  leaves the bane.
 * Weapons and armor you find are unidentified. Until you identify one, its name shows only the
   bonuses you can see on it, which are "heavy", "adamant", "spiked" and "leaden", and its
   description gives none of its numbers: no to hit, damage, AC, DR or damage per turn. A bonus you
@@ -244,14 +250,14 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   are the defaults. Sorted by class, a heading names each class, and the highlight steps over the
   headings. In the food bag the key picks one of its six sorts. Each list keeps its order until
   you quit.
-* A "Pickup rules" row on the options screen opens an ordered list of rules that
-  say what you pick up as you walk. Each rule names a sort of item, or anything, and may ask
-  whether you put it down, know it is cursed or blessed, have identified it, carry a pile it
-  stacks with, hold it in your quiver, whether it has spoiled, and whether it is a melee weapon
-  or armor better than the one you use. The first rule that matches an item says take or leave,
-  and a last row says what happens to everything else. `+` adds a rule, `-` removes one, `[` and
-  `]` move one up and down, and Enter edits one. The rules you start with pick up what the game
-  always picked up, and Reset puts them back.
+* A "Pickup rules" row on the options screen opens an ordered list of rules that say what you pick
+  up as you walk. Each rule names a sort of item, or anything, and may ask whether you put it down,
+  know it is cursed or blessed, have identified it, carry a pile it stacks with, hold it in your
+  quiver, whether it has spoiled, and whether it is a melee weapon or armor better than the one you
+  use. The first rule that matches an item says take or leave, and a last row says what happens to
+  everything else. `+` adds a rule, `-` removes one, `[` and `]` move one up and down, and Enter
+  edits one. The rules you start with pick up what the game always picked up, and Reset puts them
+  back.
   + A rule that asks whether a weapon or a piece of armor is better than yours counts one you
     have not identified as better, since it is worth a look.
   + Gold is a rule like any other, so a list without it leaves gold on the floor, and `X` then
@@ -377,6 +383,11 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Changed
 
+* The amulet has a different name each game, one of ten: The Mighty Amulet of MacGuffin, The Dire
+  Amulet of Direness, The One, True Amulet, The Amulet of Blatant Plot Device, The Amulet of
+  Unspecified Power, The Ancient Amulet of Antiquity, The Extremely Important Amulet, The Amulet
+  at the Bottom of the Dungeon, The Legendary Amulet of Legend, or The Amulet of Gosh, Whatever,
+  Sheesh. A saved game and a replay keep their names.
 * Combat runs on new rules. A blow can take a fraction of a hit point. Messages show the damage
   rounded to a whole number, and a hit that rounds to 0 is a graze, as in "You graze the orc."
 * Hit points are kept in hundredths, for you and for every creature. The screen still shows whole
