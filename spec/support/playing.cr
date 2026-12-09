@@ -297,7 +297,12 @@ module Playing
                 startup_controls : Bool = false,
                 control_options : Roguelike::Options? = nil,
                 options_root : Path? = nil,
-                kitty_keyboard : Bool = false) : Run
+                kitty_keyboard : Bool = false,
+                run_pace : Bool = false) : Run
+    # A run is drawn as fast as it goes unless *run_pace* says otherwise.
+    # Each call sets it, so a spec that turns it on does not leave it on.
+    Roguelike::Ui::RunPace.on = run_pace
+
     # A spec that builds its own run with `Game.new` has not numbered what is
     # in it. `Game.start`, `Game.dug` and a save read back all call `#enroll`,
     # and a hand-built floor has been through none of the three. `Ui::Play`

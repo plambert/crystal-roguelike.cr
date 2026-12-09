@@ -780,19 +780,34 @@ Spectator.describe "running" do
     end
   end
 
-  describe "Game::FURTHEST" do
-    # A walk in one direction reaches the edge of a floor on its own, so this
-    # is a guard rather than a rule anybody meets. The room is longer than
-    # the guard allows.
-    it "stops a walk that would otherwise go on" do
-      long = ["#" * (Game::FURTHEST + 6)]
-      long << "#<" + ("." * (Game::FURTHEST + 3)) + "#"
-      long << "#" * (Game::FURTHEST + 6)
+  describe "length" do
+    # A walk in one direction has no limit on how far it goes. A wall, a
+    # junction or a square it has stood on ends it.
+    it "runs a straight corridor longer than sixty squares end to end" do
+      long = ["#" * 106, "#<" + "." * 103 + "#", "#" * 106]
 
       went = walking(long).run EAST
 
-      expect(went.halt).to eq Halt::Spent
-      expect(went.steps).to eq Game::FURTHEST
+      expect(went.halt).to eq Halt::Blocked
+      expect(went.steps).to eq 103
+    end
+
+    # Twenty lengths of eighty squares, joined end to end by bends. It
+    # ends at 1,39, below the last length's west end.
+    it "follows a long winding corridor to its end" do
+      long = ["#" * 82]
+      20.times do |length|
+        long << "#" + "." * 80 + "#"
+        long << (length.even? ? "#" * 80 + ".#" : "#." + "#" * 80)
+      end
+      long[-1] = "#" * 82
+
+      game = walking long, at: {1, 1}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({1, 39})
+      expect(went.steps).to eq 20 * 80 + 19 - 1
     end
   end
 end

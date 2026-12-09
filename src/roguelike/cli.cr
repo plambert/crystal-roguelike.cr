@@ -28,6 +28,9 @@ module Roguelike
     flag motion : Bool = true, "--motion",
       "Animate the panels. --no-motion draws each change at once"
 
+    flag run_pace : Bool = true, "--run-pace",
+      "Draw a run at a pace a person can stop. --no-run-pace draws it as fast as it goes"
+
     flag generate : Bool = true, "--generate",
       "Dig a floor from the seed. --no-generate plays the floor that ships"
 
@@ -137,6 +140,7 @@ module Roguelike
       return if run_development_mode
 
       options = arranged_options
+      Ui::RunPace.on = run_pace
       tester_root = arranged_tester
       last_run = WhatsNew::LastRun.new(Submit.root)
       news = WhatsNew.since last_run.version

@@ -39,12 +39,14 @@ module Roguelike
     # The run ended. The character was killed, or took a staircase.
     Over
 
-    # The walk went `Game::FURTHEST` squares without any of the others. An
-    # explore or a travel answers it when it comes back to a square it has
-    # stood on with nothing learned since, because from there it would go
-    # round the same way for ever. A walk in one direction answers it when
-    # following a corridor round its bends brings it back to a square it has
-    # stood on.
+    # The walk came back to a square it had stood on. An explore or a travel
+    # answers it when it stands there again with nothing learned since,
+    # because from there it would go round the same way for ever, or when it
+    # has taken as many steps as the floor has squares. A walk in one
+    # direction answers it when following a corridor round its bends brings
+    # it back to a square it has stood on. That is what makes every such walk
+    # end, so it has no limit on its length. A rest answers it after
+    # `Game::LONGEST` turns.
     Spent
 
     # The route ran out. The character is standing on the square they picked.

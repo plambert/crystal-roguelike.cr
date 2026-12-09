@@ -157,6 +157,156 @@ Spectator.describe "a run drawn a step at a time" do
     end
   end
 
+  describe "pace" do
+    alias Play = Roguelike::Ui::Play
+    alias RunPace = Roguelike::Ui::RunPace
+
+    # A run on a hall longer than `HALL`, with the run's pace on and a
+    # clock that moves *cost* every time it is read. The clock is read when
+    # a step begins and again when it has been drawn, so each step takes
+    # *cost*.
+    def paced(cost : Time::Span) : Playing::Run
+      lines = ["#" * 40, "#<" + "." * 37 + "#", "#" * 40]
+      floor = Playing.daylight Roguelike::Floor.parse("hall", lines)
+      run = Playing.open Game.new(
+        Roguelike::World.new(Playing::SEED, {"hall" => floor}),
+        Roguelike::Player.new("hall", *Game.entrance(floor),
+          hit_points: hp(40))), 60, 20, clock: true, run_pace: true
+      run.clear_monsters
+
+      now = Time.instant
+      run.play.clock = -> { now += cost }
+      run
+    end
+
+    it "is off in the spec harness" do
+      run = walking
+
+      expect(RunPace.on?).to be_false
+      run.press "G", "l"
+
+      expect(run.armed_for Time::Span.zero).not_to be_empty
+    end
+
+    it "lets a long run go with no wait at all when it is off" do
+      lines = ["#" * 106, "#<" + "." * 103 + "#", "#" * 106]
+      floor = Playing.daylight Roguelike::Floor.parse("long", lines)
+      run = Playing.open Game.new(
+        Roguelike::World.new(Playing::SEED, {"long" => floor}),
+        Roguelike::Player.new("long", *Game.entrance(floor),
+          hit_points: hp(40))), 60, 20, clock: true
+      run.clear_monsters
+
+      run.press "G", "l"
+      waits = 0
+      while run.play.walking?
+        expect(run.armed_for Time::Span.zero).not_to be_empty
+        waits += 1
+        run.tick
+      end
+
+      expect(run.at).to eq({104, 1})
+      expect(waits).to eq 103
+    end
+
+    it "waits what is left of the pace after a quick step" do
+      run = paced 15.milliseconds
+
+      run.press "G", "l"
+
+      expect(run.armed_for Play::RUN_STRIDE - 15.milliseconds).not_to be_empty
+    end
+
+    it "waits the whole pace after a step that took no time" do
+      run = paced Time::Span.zero
+
+      run.press "G", "l"
+
+      expect(run.armed_for Play::RUN_STRIDE).not_to be_empty
+    end
+
+    it "adds no wait after a step slower than the pace" do
+      run = paced Play::RUN_STRIDE + 20.milliseconds
+
+      run.press "G", "l"
+
+      expect(run.armed_for Time::Span.zero).not_to be_empty
+    end
+
+    it "keeps the same wait on every step" do
+      run = paced 15.milliseconds
+
+      run.press "G", "l"
+      5.times do
+        expect(run.armed_for Play::RUN_STRIDE - 15.milliseconds).not_to be_empty
+        run.tick
+      end
+    end
+
+    it "is measured from the start of the step" do
+      started = Time.instant
+
+      expect(RunPace.wait 60.milliseconds, started, started + 25.milliseconds)
+        .to eq 35.milliseconds
+      expect(RunPace.wait 60.milliseconds, started, started + 90.milliseconds)
+        .to eq Time::Span.zero
+    end
+
+    it "does not touch the pause between the steps of a route" do
+      run = paced 15.milliseconds
+      spot = on_screen run, {10, 1}
+
+      run.click spot[0], spot[1]
+      run.click spot[0], spot[1]
+
+      expect(run.armed_for Play::STRIDE).not_to be_empty
+    end
+
+    it "takes the same turns with the pace on as with it off" do
+      paced_run = paced 15.milliseconds
+      paced_run.press "G", "l"
+      paced_run.run_timers
+
+      quick_run = paced 15.milliseconds
+      RunPace.on = false
+      quick_run.press "G", "l"
+      quick_run.run_timers
+
+      expect(paced_run.at).to eq({38, 1})
+      expect(quick_run.at).to eq paced_run.at
+      expect(quick_run.turn).to eq paced_run.turn
+    end
+
+    # The next step waits on a timer. A key withdraws it, so the character
+    # stands where they were when the key arrived.
+    it "takes no step after a key, however long the clock runs" do
+      run = paced 15.milliseconds
+
+      run.press "G", "l"
+      run.tick
+      here = run.at
+      run.press "j"
+
+      expect(run.armed).to be_empty
+      expect(run.run_timers).to eq 0
+      expect(run.at).to eq here
+    end
+
+    it "stops on a key with motion turned off" do
+      run = paced 15.milliseconds
+      Roguelike::Ui::Motion.on = false
+
+      run.press "G", "l"
+      expect(run.play.walking?).to be_true
+      run.tick
+      here = run.at
+      run.press "j"
+
+      expect(run.play.walking?).to be_false
+      expect(run.at).to eq here
+    end
+  end
+
   # The pane and the walk both push a focus scope. Only one of them may have
   # one up at a time, or the one underneath can never take its own away.
   describe "messages piling up during a walk" do

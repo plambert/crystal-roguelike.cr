@@ -1006,13 +1006,6 @@ module Roguelike
 
     # ------------------------------------------------------------- running
 
-    # How many squares one walk crosses before it stops on its own.
-    #
-    # A walk in one direction stops at a wall, a junction or a square it has
-    # already stood on well inside this. The number is here so that a bug
-    # elsewhere cannot leave a walk turning the crank forever.
-    FURTHEST = 60
-
     # A walk in progress, and how far it has got.
     #
     # `Game#stride` takes one step of one of these. `#run` and `#follow` build
@@ -1299,11 +1292,7 @@ module Roguelike
       return planned_heading walk if walk.planned?
 
       route = walk.route
-      unless route
-        walk.halt = Halt::Spent if walk.steps >= FURTHEST
-
-        return walk.over? ? nil : walk.direction
-      end
+      return walk.direction unless route
 
       if walk.steps + 1 >= route.size
         walk.halt = Halt::Arrived
@@ -2036,8 +2025,10 @@ module Roguelike
     # Settles where a walk in one direction goes after the step *direction*
     # that nothing else stopped.
     #
-    # A walk that comes back to a square it stood on stops there. A walk
-    # that meets a bend in a corridor turns and goes on. A walk that comes
+    # A walk that comes back to a square it stood on stops there. This is
+    # what makes every walk in one direction end. Each step that does not
+    # stop it lands on a square it has not stood on, and a floor has only so
+    # many. A walk that meets a bend in a corridor turns and goes on. A walk that comes
     # level with an opening or a door in a wall beside it stops there.
     #
     # *earlier* is what the character could see before the step, from the

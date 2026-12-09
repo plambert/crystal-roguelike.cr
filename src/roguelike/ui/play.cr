@@ -256,6 +256,20 @@ module Roguelike::Ui
     # and the squares crossed on the way are what a person is watching for.
     STRIDE = 45.milliseconds
 
+    # The least wall-clock time between two drawn steps of a run in one
+    # direction, while `RunPace.on?`. About sixteen steps a second.
+    #
+    # A run goes on until the person has a choice to make, so it can cross a
+    # long stretch of floor at once. This is slow enough for a person to see
+    # where the run has got to and press a key within a square or two of
+    # where they meant to stop. An explore, a travel and a walk to a picked
+    # square wait `STRIDE` after each step instead.
+    RUN_STRIDE = 60.milliseconds
+
+    # The monotonic clock a run's pace is measured on. A spec puts in one it
+    # moves by hand.
+    property clock : Proc(Time::Instant) = -> { Time.instant }
+
     # How long a walk waits after an explore step taken in place that wrote
     # nothing to the log.
     #
@@ -4475,6 +4489,7 @@ module Roguelike::Ui
         return unless walk
 
         wrote = @game.log.written
+        started = @clock.call if walk.straight? && RunPace.on?
         going = @game.stride walk
         @map.follow @game.player.x, @game.player.y
         follow_trail if walk.exploring?
@@ -4493,9 +4508,25 @@ module Roguelike::Ui
 
         app = @app
         if app
-          return if @walk_timer.after(app, held ? HOLD : STRIDE) { stride }
+          return if @walk_timer.after(app, pause(walk, held, started)) { stride }
         end
       end
+    end
+
+    # How long the character rests on the square *walk* just reached.
+    # *held* says whether an explore step in place waits `HOLD`.
+    #
+    # A run waits what is left of `RUN_STRIDE` since *started*, the moment
+    # its step began, and nothing when `RunPace.on?` is false. It still
+    # waits on a timer, so a key can stop it between any two steps. Motion
+    # being off changes none of this.
+    private def pause(walk : Game::Walk, held : Bool,
+                      started : Time::Instant?) : Time::Span
+      return HOLD if held
+      return STRIDE unless walk.straight?
+      return Time::Span.zero unless started
+
+      RunPace.wait RUN_STRIDE, started, @clock.call
     end
 
     # Sets `#doing` from the explore step *walk* just took. Answers whether

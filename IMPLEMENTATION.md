@@ -904,7 +904,9 @@ The phase that introduces the type monster bands will use in Phase 19.
     a side square of the square stepped onto is open. A diagonal walk leaving a straight wall has
     open floor on that side, so it never counts that wall.
   + A walk that comes back to a square it has stood on stops with `Halt::Spent`. Only a corridor
-    that goes round in a ring does this.
+    that goes round in a ring does this. It is also what makes every walk in one direction end:
+    each step that does not stop it lands on a square it has not stood on. A walk in one direction
+    has no limit on its length.
   + A walk from a room into a corridor with no door goes on down the corridor. There is no choice
     on the way in.
 
@@ -2777,7 +2779,23 @@ the last step, and which squares had something on them the character already kne
 `Game#stride` takes one step of one. `Game#run` and `Game#follow` build a walk and stride it until
 it stops, which is what a spec and the trial harness want and is what they always did. `Play`
 strides it on a timer instead, one step every `STRIDE`, which is about what holding a movement key
-down gives.
+down gives. A run in one direction is held to `RUN_STRIDE`, 60 ms, about sixteen steps a second, so
+a person can stop it within a square or two of where they meant to. The run's pace is measured on
+`Time.instant` from the moment each step begins. The next step waits only for what is left of
+`RUN_STRIDE` after the step was worked out and drawn, so a dev build and a release build show the
+same pace, and a build slower than the pace waits for nothing. `STRIDE` is a fixed wait armed after
+each step of an explore, a travel, a visit or a route, so their pace is `STRIDE` plus the time a
+step takes. Neither pause depends on the motion option.
+
+`Ui::RunPace` is the one switch for the run's pace. It is on by default. `--no-run-pace` turns it
+off, for a session nobody watches, such as one driven through a pty. `Playing.open` turns it off
+for every spec unless the spec passes `run_pace: true`, and `Play#clock` takes a clock the spec
+moves by hand, so no spec sleeps. With it off, a run reads no clock and waits on a timer of zero,
+which still lets a key in between two steps. A bot drives `Game` and never reaches `Ui::Play`.
+
+A key during a walk withdraws the timer for the next step, so no step is taken after the key is
+read. A timer and a key travel the same input channel, and a withdrawn timer delivers nothing even
+when it has already gone off. The step being taken when the key arrives is the last one.
 
 A walk carries everything one step needs to know about the step before it, so nothing about a walk
 is kept on the game and a walk abandoned part way leaves nothing behind.

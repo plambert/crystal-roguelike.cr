@@ -67,33 +67,33 @@ Spectator.describe "running from the keyboard" do
     it "cancels an interrupted step before starting one walk chain again" do
       run = walking clock: true
       run.press "G", "l"
-      stale = run.armed_for(Play::STRIDE).first
+      stale = run.armed_for(Time::Span.zero).first
 
       run.press "Escape"
-      expect(run.armed_for(Play::STRIDE)).to be_empty
+      expect(run.armed_for(Time::Span.zero)).to be_empty
 
       run.press "G", "l"
-      expect(run.armed_for(Play::STRIDE).size).to eq 1
+      expect(run.armed_for(Time::Span.zero).size).to eq 1
       at = run.at
       run.session.send TermBuf::Input::Events::Timer.new(stale)
       expect(run.at).to eq at
-      expect(run.armed_for(Play::STRIDE).size).to eq 1
+      expect(run.armed_for(Time::Span.zero).size).to eq 1
 
       run.tick
       expect(run.at).to eq({at[0] + 1, at[1]})
-      expect(run.armed_for(Play::STRIDE).size).to eq 1
+      expect(run.armed_for(Time::Span.zero).size).to eq 1
       run.press "Escape"
     end
 
     it "cancels a queued walk when the game is replaced" do
       run = walking clock: true
       run.press "G", "l"
-      stale = run.armed_for(Play::STRIDE).first
+      stale = run.armed_for(Time::Span.zero).first
       replacement = Roguelike::Game.start(Roguelike::Rng.new(31_u64))
 
       run.play.resume replacement
       expect(run.game.floor).to be replacement.floor
-      expect(run.armed_for(Play::STRIDE)).to be_empty
+      expect(run.armed_for(Time::Span.zero)).to be_empty
       at = run.at
       run.session.send TermBuf::Input::Events::Timer.new(stale)
       expect(run.at).to eq at
