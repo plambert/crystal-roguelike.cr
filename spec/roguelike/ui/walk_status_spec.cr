@@ -32,7 +32,7 @@ Spectator.describe "what the rule under the map says during a travel" do
   # Takes the walk under way to its end.
   def finish(run : Playing::Run) : Nil
     while run.play.walking?
-      run.tick(Play::STRIDE)
+      run.tick(Time::Span.zero)
     end
   end
 
