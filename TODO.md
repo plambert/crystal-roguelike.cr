@@ -125,6 +125,12 @@ stops being a separate multiplier, and the word in the name comes from the quali
 range reads "masterwork". The bottom reads "crude" or "damaged". The middle has no word. Each item
 has one property and one word, so the name never contradicts the numbers.
 
+### `?` always shows which keys are available
+
+The `?` key is always accepted, and it shows what keys are currently available. At the top level,
+which is the map, it also shows the bindings in the other modes, so it is a complete reference. In
+any other context it shows only the keys available in that context.
+
 ## Considered
 
 ### Sorting the pack
