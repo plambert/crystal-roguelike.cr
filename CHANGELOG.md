@@ -10,6 +10,9 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Added
 
+* A walk to the stairs or to a square you picked says where it is going under the map, as `X`
+  does: "Walking to stairs down", "Walking to stairs up" or "Walking to chosen location". It
+  goes away when the walk ends.
 * With the modern controls, `t` throws something, and `T` throws the item you last threw at the
   nearest enemy with no aiming. If you have none of it left, `T` asks what to throw first. The
   action menus offer Throw at nearest enemy too.

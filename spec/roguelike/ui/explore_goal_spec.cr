@@ -354,16 +354,18 @@ Spectator.describe "what the rule under the map says during explore" do
       expect(rule_text run).to eq "Floor 1"
     end
 
-    it "says nothing for a travel" do
+    it "says a travel's own status and nothing of explore's" do
       run = exploring
       spot = run.map.screen_of(20, 2) || raise "not on the screen"
       run.click spot[0], spot[1]
       run.click spot[0], spot[1]
 
-      until run.at == {20, 2}
-        expect(run.play.doing).to be_nil
+      while run.play.walking?
+        expect(run.play.doing).to eq "Walking to chosen location"
         stride run
       end
+      expect(run.at).to eq({20, 2})
+      expect(run.play.doing).to be_nil
     end
   end
 

@@ -267,8 +267,8 @@ module Roguelike::Ui
     # for the rest of the run, which goes at `STRIDE`.
     HOLD = 250.milliseconds
 
-    # What an explore walk is doing, for the rule under the map. `nil` when
-    # no explore is walking.
+    # What an explore or a travel is doing, for the rule under the map.
+    # `nil` when neither is walking.
     getter doing : String? = nil
 
     # The step in place that last waited `HOLD`, while the walk is still
@@ -4455,6 +4455,7 @@ module Roguelike::Ui
       @walk = walk
       @errand = errand
       @interrupt.grab @app
+      @doing = walking_to walk
 
       # The pane piles the walk's messages up and holds once it is over. A page
       # held part way through would take the keyboard from the walk, and two
@@ -4575,6 +4576,25 @@ module Roguelike::Ui
       in .passage?  then "Following the passage"
       in .frontier? then "Exploring unknown areas"
       in .unread?   then "Going to look at #{named}" if named
+      end
+    end
+
+    # What the rule under the map says during a travel *walk*. `nil` for
+    # every other walk, and for a visit.
+    private def walking_to(walk : Game::Walk) : String?
+      goal = walk.goal
+      return if goal.nil? || walk.visiting?
+
+      Play.walking_to @game.knowledge[goal].try(&.terrain)
+    end
+
+    # What the rule under the map says during a travel to a square the
+    # character remembers as *terrain*.
+    def self.walking_to(terrain : Terrain?) : String
+      case terrain
+      when Terrain::StairsDown then "Walking to stairs down"
+      when Terrain::StairsUp   then "Walking to stairs up"
+      else                          "Walking to chosen location"
       end
     end
 
