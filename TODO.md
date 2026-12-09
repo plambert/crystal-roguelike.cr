@@ -79,6 +79,17 @@ Very smart creatures gather healing and haste potions and drink them in fights. 
 kobolds are very smart. They do not need to identify the potions, because they already know what
 they are.
 
+### Explore chooses its next goal by distance and importance
+
+Explore takes the character halfway across the floor for a piece of fresh meat that the character
+knows is already rotten. It also takes the character halfway across the floor for a stone or an
+iron spike, when it should keep exploring nearby. The character should be smarter than that. The
+order of priority is local pickups first, then local exploration, then anything remote. A
+simulation may be worth running to find an algorithm that meets guidelines written for the player.
+Two examples are "explores relatively efficiently" and "only goes long distances for important
+items, like food known to still be good when food is low or the character is hungry". This is not
+to be started yet.
+
 ## Considered
 
 ### Sorting the pack
