@@ -147,8 +147,8 @@ have it.
 Every help screen also has an option to open the manual. The manual is a reference to everything
 in the game, without spoilers. It has a glossary that explains what each term means, so the first
 time a player sees "heavy dagger" they can see what the heavy modifier means on a weapon. It gives
-no numbers, but it shows the order of crude through superb, for example. The help screens are the
-ones in the item above, where `?` shows the keys for the current context.
+no numbers, but it shows the order of crude through superb, for example. The `?` item above covers
+the keys that a help screen shows.
 
 ## Considered
 
