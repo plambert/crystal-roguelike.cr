@@ -263,6 +263,21 @@ tail to move to the middle of the body (i.e. a 5 segment snake in a long hallway
 where T is tail, H is head, B is body. Then when reversing direction go TBBBH -> BTBHB -> BTHBB ->
 BHTBB -> HBBTB -> HBBBT). New enemies are held until the combat revamp lands.
 
+### Large enemies with a head and a body
+
+A third type of multi-square enemy would be perhaps a giant lizard, a centaur or a dragon. At the
+smallest multi-square size it has a head segment and a body segment, and each has unique attacks.
+Attacking a centaur's flanks might be a horrible idea, since the head has ranged attacks that can
+be used with the kick attack behind it. A centaur does not get larger than that. A dragon might
+have another size that is a 4x4 body square with a single head. It cannot squeeze into a
+single-square passageway. It gets wing and claw attacks from the body, and the head can move at
+will to any edge, which makes its bite and breath nearly impossible to avoid. A passage that is 2
+squares wide would perhaps prevent this and leave only the occasional breath weapon. There might
+be more types, as they are thought of.
+
+This is a different type from the segmented enemies and from the gargantuan mimic, in the items
+above. New enemies are held until the combat revamp lands.
+
 ## Considered
 
 ### Sorting the pack
