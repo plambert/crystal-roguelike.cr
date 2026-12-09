@@ -182,12 +182,12 @@ Spectator.describe "pointing at a square" do
       expect(run.map.camera).to eq camera
     end
 
-    it "says so when the character has never seen one" do
+    it "says so when the floor has none" do
       run = walking BLIND
 
       run.press ">"
 
-      expect(run.said).to eq "There is no staircase down here."
+      expect(run.said).to eq "There is no staircase down from this floor."
       expect(run.map.highlights).to be_empty
     end
 
@@ -264,7 +264,7 @@ Spectator.describe "pointing at a square" do
       expect(run.at).to eq({1, 1})
       expect(run.turn).to eq 0
       expect(run.map.highlights).to be_empty
-      expect(run.said).to eq "There is no staircase down here."
+      expect(run.said).to eq "You have not yet found the staircase down."
     end
   end
 

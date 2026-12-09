@@ -339,6 +339,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Changed
 
+* Pressing `>` or `<` before you have seen the staircase that way now says "You have not yet
+  found the staircase down." or "You have not yet found the staircase up." On a floor with no
+  staircase that way, such as the amulet chamber, it says "There is no staircase down from this
+  floor." The command menu gives the same reasons.
 * A corpse stays fresh for 600 turns, twice as long as the meat cut from it, and rots to a
   putrid mass at 1,200. It used to turn stale at 150 and rot at 300. Meat cut from a corpse is
   as far through its fresh time as the corpse was, so a corpse halfway to stale gives meat

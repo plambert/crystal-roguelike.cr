@@ -2053,7 +2053,7 @@ module Roguelike::Ui
     # A character standing anywhere else is shown the one they remember.
     def descend : Nil
       unless @game.standing_on.stairs_down?
-        point_out Terrain::StairsDown, "down"
+        point_out Terrain::StairsDown
         return
       end
 
@@ -2076,7 +2076,7 @@ module Roguelike::Ui
     # after asking.
     def ascend : Nil
       unless @game.standing_on.stairs_up?
-        point_out Terrain::StairsUp, "up"
+        point_out Terrain::StairsUp
         return
       end
 
@@ -2096,11 +2096,21 @@ module Roguelike::Ui
       end
     end
 
+    # What the game says when the character neither stands on nor remembers
+    # a *terrain* staircase on *floor*. A floor with no such staircase, such
+    # as the amulet chamber with no way down, says so.
+    def self.stairs_unknown(floor : Floor, terrain : Terrain) : String
+      way = terrain.stairs_up? ? "up" : "down"
+      return "There is no staircase #{way} from this floor." unless floor.find terrain
+
+      "You have not yet found the staircase #{way}."
+    end
+
     # Previews or follows the route to the remembered staircase.
-    private def point_out(terrain : Terrain, way : String) : Nil
+    private def point_out(terrain : Terrain) : Nil
       spot = @game.remembered_stairs terrain
       unless spot
-        say "There is no staircase #{way} here."
+        say Play.stairs_unknown(@game.floor, terrain)
         return
       end
 

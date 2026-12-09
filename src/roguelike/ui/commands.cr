@@ -705,8 +705,8 @@ module Roguelike::Ui
       in .explore?     then "There is nothing known to explore."
       in .visit?       then "There is nothing more to walk to."
       in .travel?      then "Choose a known square to travel to."
-      in .ascend?      then "There are no known stairs leading up."
-      in .descend?     then "There are no known stairs leading down."
+      in .ascend?      then Play.stairs_unknown(query.game.floor, Terrain::StairsUp)
+      in .descend?     then Play.stairs_unknown(query.game.floor, Terrain::StairsDown)
       in .wait?        then "You cannot wait while viewing a recording."
       in .drink_water? then "You cannot drink while viewing a recording."
       in .walk?        then "The run has ended."
