@@ -18,10 +18,10 @@
  b✓ [ leather           █
  c✓ ( torch             █
  d✓ ( 3 iron spike      │───────────────────────────────────────────────────────
- e✓ ! minor heal potion │ You are in a dungeon with a short sword, leather
- ▼ Here                 │ armor and a lit torch.
-   staircase up         │ You carry three spikes and a potion of minor healing.
- ▼ Seen                 │ Press ? for the keys.
+ e✓ ! minor heal potion │ You have come to this dungeon for The Dire Amulet of │
+ ▼ Here                 │ Direness.                                            │
+   staircase up         │ You carry three spikes and a potion of minor healing.█
+ ▼ Seen                 │ Press ? for the keys.                                █
 
 ................................................................................
 ................................................................................

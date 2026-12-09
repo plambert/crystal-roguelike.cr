@@ -125,7 +125,11 @@ Spectator.describe Roguelike::Ui::LogPanel do
   describe "the scrollbar" do
     it "is blank while everything fits" do
       run = Playing.open
+      run.game.log.clear
+      2.times { |number| run.game.log.add "Something number #{number} happened." }
+      run.play.refresh
       run.pager.to_newest
+      run.render
 
       expect(run.pager.lines.size).to be <= run.pager.rows
       (20..23).each { |row| expect(run.row(row)[79]?).to be_nil }

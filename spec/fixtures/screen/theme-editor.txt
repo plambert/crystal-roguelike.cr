@@ -10,7 +10,7 @@
   │ contrast                       │ │
   │ Paper        dark ink, for a li│ │
 ──│                                │ │──
- Y│ Share                          │ │
- s│ Copy theme   to the clipboard  │ │
- Y╰──────────────────────────────────╯f
- minor healing. Press ? for the keys.
+ Y│ Share                          │ │ │
+ D│ Copy theme   to the clipboard  │ │ │
+ Y╰──────────────────────────────────╯f█
+ minor healing. Press ? for the keys.  █

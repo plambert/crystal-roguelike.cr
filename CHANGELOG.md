@@ -10,6 +10,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Added
 
+* A new game's log says what you have come to the dungeon for: "You have come to this dungeon
+  for The Dire Amulet of Direness." The line shows at the start on an 80 by 24 screen.
 * A walk to the stairs or to a square you picked says where it is going under the map, as `X`
   does: "Walking to stairs down", "Walking to stairs up" or "Walking to chosen location". A walk
   started from the right-click menu names its errand, such as "Going to open door" or "Going to
@@ -341,6 +343,11 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Changed
 
+* The amulet has a different name each game, one of ten: The Mighty Amulet of MacGuffin, The Dire
+  Amulet of Direness, The One, True Amulet, The Fabled Amulet of Plot Device, The Amulet of
+  Unspecified Power, The Ancient Amulet of Antiquity, The Extremely Important Amulet, The Amulet
+  at the Bottom of the Dungeon, The Legendary Amulet of Legend, or The Amulet of Gosh, Whatever,
+  Sheesh. One game keeps its name through saves and replays.
 * When one command writes more messages than the message pane shows, the game waits for you to
   read them. The line under the map says "Press space to view log", and Space pages the messages.
   Until the last one shows, a key or a click that would act does nothing, and the "newer" label

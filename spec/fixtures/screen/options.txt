@@ -10,7 +10,7 @@
   │ Pickup rules Enter to edit     █ │
   │                                █ │
 ──│ Tester                         █ │──
- Y│ Name         anonymous         █ │
- s│ The name that labels your        │
- Y╰──────────────────────────────────╯f
- minor healing. Press ? for the keys.
+ Y│ Name         anonymous         █ │ │
+ D│ The name that labels your        │ │
+ Y╰──────────────────────────────────╯f█
+ minor healing. Press ? for the keys.  █

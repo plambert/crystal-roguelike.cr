@@ -109,7 +109,7 @@ module Roguelike::Ui
     # damaged spear is "spear". The default makes everything out.
     def self.short(lore : Lore, item : Item,
                    regard : Regard = Regard::Everything) : String
-      return item.kind.label if item.kind.proper?
+      return lore.proper_name(item.kind) if item.kind.proper?
 
       words = [] of String
       words << item.count.to_s if item.count > 1

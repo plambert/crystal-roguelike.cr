@@ -15,11 +15,11 @@
  ▶ Equipment          2 │
  ▶ Pack               5 │
  ▼ Here                 │
-   staircase up         │
- ▼ Seen                 │
-   a torch              │───────────────────────────────────────────────────────
- ▼ Look                 │ You are in a dungeon with a short sword, leather
- Point at the map, or   │ armor and a lit torch.
+   staircase up         │───────────────────────────────────────────────────────
+ ▼ Seen                 │ You are in a dungeon with a short sword, leather
+   a torch              │ armor and a lit torch.
+ ▼ Look                 │ You have come to this dungeon for The Dire Amulet of
+ Point at the map, or   │ Direness.
  press x.               │ You carry three spikes and a potion of minor healing.
                         │ Press ? for the keys.
 
@@ -40,9 +40,9 @@
 ................................................................................
 ................................................................................
 ................................................................................
-................................................................................
-................................................................................
 .........................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+.........................TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+.........................TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 .........................TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 .........................TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 .........................TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT

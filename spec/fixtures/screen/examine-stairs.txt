@@ -18,7 +18,7 @@
    staircase up         │
  ▼ Seen                 │
    a torch              │───────────────────────────────────────────────────────
- ▼ Look                 │ You are in a dungeon with a short sword, leather
- 6, 5                   │ armor and a lit torch.
- staircase up           │ You carry three spikes and a potion of minor healing.
- a staircase leading up │ Press ? for the keys.
+ ▼ Look                 │ You have come to this dungeon for The Dire Amulet of │
+ 6, 5                   │ Direness.                                            │
+ staircase up           │ You carry three spikes and a potion of minor healing.█
+ a staircase leading up │ Press ? for the keys.                                █

@@ -18,10 +18,10 @@
  qvr  —                 │
  bod✓ leather           │
  hd   —                 │───────────────────────────────────────────────────────
- hnd  —                 │ You are in a dungeon with a short sword, leather
- ft   —                 │ armor and a lit torch.
- shd  —                 │ You carry three spikes and a potion of minor healing.
- ▼ Pack                 │ Press ? for the keys.
+ hnd  —                 │ You have come to this dungeon for The Dire Amulet of │
+ ft   —                 │ Direness.                                            │
+ shd  —                 │ You carry three spikes and a potion of minor healing.█
+ ▼ Pack                 │ Press ? for the keys.                                █
 
 ................................................................................
 ................................................................................

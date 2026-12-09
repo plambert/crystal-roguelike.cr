@@ -411,6 +411,7 @@ module Roguelike
                    @blows : Int32 = 0,
                    @uses : Int32 = 0,
                    @wanders : Int32 = 0)
+      @lore.amulet = Lore.amulet @world.seed
     end
 
     # Finds the creature the character was fighting again after a load.
@@ -421,6 +422,7 @@ module Roguelike
     # somewhere else while the save was cold, and the fight is over either
     # way.
     def after_initialize : Nil
+      @lore.amulet = Lore.amulet @world.seed
       spot = @fought_at
       @fought = spot ? floor.monster(spot[0], spot[1]) : nil
       enroll
@@ -639,13 +641,18 @@ module Roguelike
       game.equip rng
       game.enroll
       game.stock rng
-      # Two lines rather than one. The log pane is four rows of about eighty
-      # columns, and one sentence saying all of this wraps onto two of them.
+      # Three lines rather than one. The log pane is four rows of about
+      # fifty-five columns at 80 by 24, and one sentence saying all of this
+      # wraps onto more of them. The pane shows the newest rows when the
+      # lines need more than it has.
       #
       # They go to the log rather than through `#say`. Nothing has happened
       # yet. The first line names what the character is holding, which the
-      # pack already lists, and the second is about the keyboard.
+      # pack already lists, so it is the line a small screen scrolls past.
+      # The second names the amulet the run is for, and the third is about
+      # the keyboard.
       game.log.add "You are in a dungeon with a short sword, leather armor and a lit torch."
+      game.log.add "You have come to this dungeon for #{lore.amulet}."
       game.log.add "You carry three spikes and a potion of minor healing. Press ? for the keys."
       game
     end
@@ -5648,7 +5655,7 @@ module Roguelike
       return unless item.kind.amulet?
 
       @outcome = Outcome::Won
-      say "The Mighty Amulet of MacGuffin is yours. The dungeon has nothing left to keep you.",
+      say "#{@lore.amulet} is yours. The dungeon has nothing left to keep you.",
         Event::Over.new(@outcome)
     end
 

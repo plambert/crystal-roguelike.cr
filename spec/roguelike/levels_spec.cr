@@ -299,19 +299,29 @@ Spectator.describe "floors of the dungeon" do
       expect(game.outcome).to eq Outcome::Won
     end
 
-    it "is named without an article on the floor, in the hand and in the pack" do
-      game = down Game.dug(Rng.new SEED), World::DEEPEST
-      name = "The Mighty Amulet of MacGuffin"
+    it "has one name everywhere in a run, without an article" do
+      name = Roguelike::Lore.amulet SEED
+      game = Game.dug Rng.new(SEED)
+      expect(game.log.lines[1]).to eq "You have come to this dungeon for #{name}."
+      game = down game, World::DEEPEST
+
       game.floor.each_pile do |column, row, pile|
         game.player.move_to({column, row}) if pile.any? &.kind.amulet?
       end
+      amulet = game.here.first
 
-      expect(game.name game.here.first).to eq name
+      expect(game.name amulet).to eq name
+      expect(Roguelike::Ui::Naming.listed(game.lore, amulet)).to eq name
+      expect(Roguelike::Ui::Naming.short(game.lore, amulet)).to eq name
+      expect(Roguelike::Ui::Detail.about(game, amulet).first).to eq name
 
-      game.pick_up game.here.first
-      expect(game.log.last?).to eq "The Mighty Amulet of MacGuffin is yours. The dungeon has nothing left to keep you."
+      game.pick_up amulet
+      expect(game.log.last?).to eq "#{name} is yours. The dungeon has nothing left to keep you."
       letter, _ = game.player.inventory.entries.find! &.[1].kind.amulet?
       expect(game.name_under letter).to eq name
+      expect(Roguelike::Ui::Placards.ending(game).first)
+        .to eq "You took #{name} from the bottom of the dungeon."
+      expect(Roguelike::Ui::Placards.ending(game).join('\n')).to contain name
     end
 
     it "lies in the chamber plain and uncursed" do
