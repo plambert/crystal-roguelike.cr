@@ -185,6 +185,18 @@ and remembers which seems more effective, guessing from the character's obvious 
 other mechanics that the game does not have yet, so they can be built in part first, and the rest
 added as those mechanics arrive. New enemies are held until the combat revamp lands.
 
+### Long enemies made of segments
+
+Giant serpents, nagas, worms and similar enemies take 2, 3, 4 or more squares and have a head, a
+tail and body segments. Each segment can have a different AC and DR and so forth. They move with
+each segment following the last. The mimics item above has a gargantuan mimic that also takes many
+squares, and this stays a separate item.
+
+Need to figure out how to handle reversing direction in a tight space, maybe allow the head and
+tail to move to the middle of the body (i.e. a 5 segment snake in a long hallway might start TBBBH
+where T is tail, H is head, B is body. Then when reversing direction go TBBBH -> BTBHB -> BTHBB ->
+BHTBB -> HBBTB -> HBBBT). New enemies are held until the combat revamp lands.
+
 ## Considered
 
 ### Sorting the pack
