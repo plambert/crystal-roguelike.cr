@@ -598,6 +598,32 @@ Spectator.describe "the context menu on the map" do
       expect(run.at).to eq({6, 1})
     end
 
+    it "says it is going to open the door while it walks" do
+      run = room CORRIDOR, clock: true
+
+      started run, "Open", {7, 1}
+
+      expect(run.play.doing).to eq "Going to open door"
+      run.run_timers
+      expect(run.play.doing).to be_nil
+    end
+
+    it "names the item it is going to pick up" do
+      run = room clock: true
+
+      started run, "Pick up", {8, 2}
+
+      expect(run.play.doing).to eq "Going to pick up a dagger"
+    end
+
+    it "says the stairs for a walk to descend" do
+      run = room clock: true, start: {8, 1}
+
+      started run, "Descend", {2, 3}
+
+      expect(run.play.doing).to eq "Walking to stairs down"
+    end
+
     it "is dropped by a key pressed on the way" do
       run = room CORRIDOR, clock: true
 

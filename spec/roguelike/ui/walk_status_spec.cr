@@ -4,6 +4,7 @@ Spectator.describe "what the rule under the map says during a travel" do
   alias Game = Roguelike::Game
   alias Play = Roguelike::Ui::Play
   alias Terrain = Roguelike::Terrain
+  alias Verb = Roguelike::Ui::ContextVerb
 
   # A lit hall with the way up at the west end and the way down at the east.
   HALL = [
@@ -46,6 +47,20 @@ Spectator.describe "what the rule under the map says during a travel" do
     expect(Play.walking_to Terrain::StairsUp).to eq "Walking to stairs up"
     expect(Play.walking_to Terrain::StoneFloor).to eq "Walking to chosen location"
     expect(Play.walking_to nil).to eq "Walking to chosen location"
+  end
+
+  it "names each errand by its menu row" do
+    expect(Play.going_to Verb::Open).to eq "Going to open door"
+    expect(Play.going_to Verb::Close).to eq "Going to close door"
+    expect(Play.going_to Verb::Spike).to eq "Going to spike door"
+    expect(Play.going_to Verb::Drink).to eq "Going to drink from fountain"
+    expect(Play.going_to Verb::Fill).to eq "Going to fill waterskin"
+    expect(Play.going_to Verb::PickUp, ["a dagger"]).to eq "Going to pick up a dagger"
+    expect(Play.going_to Verb::PickUp, ["a dagger", "3 arrows"]).to eq "Going to pick up a dagger and more"
+    expect(Play.going_to Verb::PickUp).to eq "Going to pick up items"
+    expect(Play.going_to Verb::Descend).to eq "Walking to stairs down"
+    expect(Play.going_to Verb::Ascend).to eq "Walking to stairs up"
+    expect(Play.going_to Verb::Walk).to eq "Walking to chosen location"
   end
 
   it "says it is walking to the stairs down after > >" do

@@ -161,6 +161,34 @@ Spectator.describe "resting from the keyboard" do
       expect(later).to be > early
     end
 
+    it "says it is resting while the rest runs" do
+      run = resting 6, clock: true
+
+      run.press "R"
+
+      expect(run.play.doing).to eq "Resting"
+    end
+
+    it "says nothing once a key stops the rest" do
+      run = resting 6, clock: true
+      run.press "R"
+
+      run.press "j"
+
+      expect(run.play.resting?).to be_false
+      expect(run.play.doing).to be_nil
+    end
+
+    it "says nothing once the rest runs its course" do
+      run = resting 6, clock: true
+      run.press "R"
+
+      run.run_timers
+
+      expect(run.play.resting?).to be_false
+      expect(run.play.doing).to be_nil
+    end
+
     it "runs to full health when the clock is left to run" do
       run = resting 6, clock: true
 
