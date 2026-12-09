@@ -18,7 +18,7 @@
    staircase up         │
  ▼ Seen                 │
    a torch              │───────────────────────────────────────────────────────
- ▼ Look                 │ You have come to this dungeon for The Dire Amulet of │
- Point at the map, or   │ Direness.                                            │
- press x.               │ You carry three spikes and a potion of minor healing.█
-                        │ Press ? for the keys.                                █
+ ▼ Look                 │ After many adventures and travels, you arrive at the │
+ Point at the map, or   │ Legendary Dungeon, where you believe you can find The│
+ press x.               │ Dire Amulet of Direness. Will you survive and return █
+                        │ in triumph, or die like so many others before you?   █

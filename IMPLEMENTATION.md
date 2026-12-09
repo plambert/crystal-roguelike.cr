@@ -4080,11 +4080,14 @@ corner. A trial of the feature needs groups, which arrive with the swarms and sp
   sconces, no creatures. It rolls nothing.
 * Picking the amulet up ends the run as a win. The ending screen says the character took it.
   The amulet is a proper name, marked by `ItemFacts#proper`, and the namer gives it no article,
-  count or condition words. Each run names it with one of the ten names in `Lore::AMULETS`.
-  `Lore.amulet` picks one from the world's seed on a stream of its own, so a save and a replay
-  give the same name and no other roll moves. The save does not hold the name. `Game` sets it on
-  its lore when it is built and when it is loaded. A new run's log names it at turn 0: "You have
-  come to this dungeon for The Dire Amulet of Direness."
+  count or condition words. Each run names it with one of the ten names in `World::AMULETS`, and
+  names the dungeon with one of the sixteen in `World::DUNGEONS`. `World.amulet` and
+  `World.dungeon` pick them from the seed, each on a stream of its own, so no other roll moves
+  and all 160 pairs can occur. The save holds both as `World#amulet_name` and
+  `World#dungeon_name`, so a run keeps them if the lists change. A save without them takes the
+  names its seed gives. Neither is in a fingerprint. A replay starts from the seed and shows the
+  names the seed gives. `Game` copies the amulet's name onto its lore for the namer. A new run's
+  log ends with `Game.arrival`, which names both.
 * The proving ground has no depth. Its down staircase still ends the run as a win, so
   `--no-generate` and every spec written against the shipped floor keep working.
 * The first row of the sidebar reads `D2 Lv 1`. The rule under the map names the floor: `Floor 2`,

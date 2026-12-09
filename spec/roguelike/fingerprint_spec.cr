@@ -124,7 +124,7 @@ Spectator.describe Roguelike::Fingerprint do
 
       expect(game.to_json).to contain "900002,900001"
       expect(game.fingerprint(Scheme::Canonical))
-        .to eq described_class.digest(described_class.canonical(game.to_json))
+        .to eq described_class.digest(described_class.canonical(described_class.counting { game.to_json }))
     end
 
     it "gives a different value when filled in another order" do

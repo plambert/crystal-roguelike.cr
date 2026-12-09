@@ -34,23 +34,6 @@ module Roguelike
       VERR PRIRUTSENIE ANDOVA HACKEM MUCK VELOX NEB DAIYEN FOOLS XIXAXA
       XOXAXA GNIK SISI TEMOV FOOBIE BLETCH]
 
-    # What the amulet is called. `.amulet` picks one per run from the seed.
-    AMULETS = [
-      "The Mighty Amulet of MacGuffin",
-      "The Dire Amulet of Direness",
-      "The One, True Amulet",
-      "The Fabled Amulet of Plot Device",
-      "The Amulet of Unspecified Power",
-      "The Ancient Amulet of Antiquity",
-      "The Extremely Important Amulet",
-      "The Amulet at the Bottom of the Dungeon",
-      "The Legendary Amulet of Legend",
-      "The Amulet of Gosh, Whatever, Sheesh",
-    ]
-
-    # The stream the amulet's name is drawn from.
-    AMULET_DOMAIN = "amulet"
-
     # What each disguised kind looks like this run.
     @[JSON::Field(converter: Roguelike::Sorted(Hash(Roguelike::ItemKind, String)))]
     getter appearances : Hash(ItemKind, String)
@@ -64,12 +47,10 @@ module Roguelike
     @[JSON::Field(ignore: true)]
     @all_seen : Bool = false
 
-    # What the amulet is called this run.
-    #
-    # A save never holds it. `Game` sets it from the world's seed, which the
-    # save does hold, so a loaded run and a replay name the amulet the same.
+    # What the amulet is called this run. `Game` sets it from
+    # `World#amulet_name`, which the save holds.
     @[JSON::Field(ignore: true)]
-    property amulet : String = AMULETS.first
+    property amulet : String = World::AMULETS.first
 
     def initialize(@appearances : Hash(ItemKind, String) = {} of ItemKind => String,
                    @known : Set(ItemKind) = Set(ItemKind).new)
@@ -95,14 +76,6 @@ module Roguelike
       end
 
       new table
-    end
-
-    # The amulet's name for a run on *seed*.
-    #
-    # It draws on a stream of its own, derived from the seed by name, so no
-    # other roll of the run moves.
-    def self.amulet(seed : UInt64) : String
-      AMULETS[Rng.new(seed).derive(AMULET_DOMAIN).below(AMULETS.size)]
     end
 
     # What *kind* is called when it is a proper name.

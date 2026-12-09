@@ -18,7 +18,7 @@
    stone floor          █
    sconce               █
  ▼ Seen                 █───────────────────────────────────────────────────────
-   15 stones (1.0–4.0)  │ Direness.                                            │
-   16 fine arrows (1.1… │ You carry three spikes and a potion of minor healing.│
-   a torch              │ Press ? for the keys.                                █
+   15 stones (1.0–4.0)  │ Legendary Dungeon, where you believe you can find The│
+   16 fine arrows (1.1… │ Dire Amulet of Direness. Will you survive and return │
+   a torch              │ in triumph, or die like so many others before you?   │
  ▼ Look                 │ The granite blocks your way. (x 3)                   █

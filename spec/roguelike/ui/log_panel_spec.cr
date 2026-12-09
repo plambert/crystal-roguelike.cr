@@ -71,7 +71,11 @@ Spectator.describe Roguelike::Ui::LogPanel do
 
     it "never shrinks below its unfocused height" do
       run = Playing.open rows: 60
+      run.game.log.clear
+      run.game.log.add "Something happened."
+      run.play.refresh
       run.pager.to_newest
+      run.render
 
       run.press "Shift+Tab"
 

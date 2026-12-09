@@ -300,9 +300,9 @@ Spectator.describe "floors of the dungeon" do
     end
 
     it "has one name everywhere in a run, without an article" do
-      name = Roguelike::Lore.amulet SEED
+      name = Roguelike::World.amulet SEED
       game = Game.dug Rng.new(SEED)
-      expect(game.log.lines[1]).to eq "You have come to this dungeon for #{name}."
+      expect(game.log.lines.last).to contain "you can find #{name}. Will you"
       game = down game, World::DEEPEST
 
       game.floor.each_pile do |column, row, pile|

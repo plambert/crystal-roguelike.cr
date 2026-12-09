@@ -42,12 +42,12 @@
  r  [ cap                           │
  s  [ leather                       │
  t  [ chain                         │───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
- u  [ gloves                        │ You are in a dungeon with a short sword, leather armor and a lit torch.
- v  [ boots                         │ You have come to this dungeon for The Dire Amulet of Direness.
- w  [ shield                        │ You carry three spikes and a potion of minor healing. Press ? for the keys.
- x  ! swirly potion                 │ You are now holding a long sword (+1.2, 4.5dps).
- y  ? TEMOV scroll                  │ You hear something stir.
- z  ? BLETCH scroll                 │ You are now wearing a cap (AC 0.6).
+ u  [ gloves                        │ You carry three spikes and a potion of minor healing. Press ? for the keys.                                                                                      │
+ v  [ boots                         │ After many adventures and travels, you arrive at the Legendary Dungeon, where you believe you can find The Dire Amulet of Direness. Will you survive and return  █
+ w  [ shield                        │ in triumph, or die like so many others before you?                                                                                                               █
+ x  ! swirly potion                 │ You are now holding a long sword (+1.2, 4.5dps).                                                                                                                 █
+ y  ? TEMOV scroll                  │ You hear something stir.                                                                                                                                         █
+ z  ? BLETCH scroll                 │ You are now wearing a cap (AC 0.6).                                                                                                                              █
 
 ........................................................................................................................................................................................................
 ........................................................................................................................................................................................................

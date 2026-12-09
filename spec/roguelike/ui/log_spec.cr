@@ -86,7 +86,7 @@ Spectator.describe "the message log" do
     it "draws the messages" do
       run = Playing.open
 
-      expect(run.rows[20]).to contain "dungeon"
+      expect(run.rows[23]).to contain "before you?"
     end
 
     it "wraps a message longer than the pane" do

@@ -18,10 +18,10 @@
  b✓ [ leather           █
  c✓ ( torch             █
  d✓ ( 3 iron spike      │───────────────────────────────────────────────────────
- e✓ ! minor heal potion │ You have come to this dungeon for The Dire Amulet of │
- ▼ Here                 │ Direness.                                            │
-   staircase up         │ You carry three spikes and a potion of minor healing.█
- ▼ Seen                 │ Press ? for the keys.                                █
+ e✓ ! minor heal potion │ After many adventures and travels, you arrive at the │
+ ▼ Here                 │ Legendary Dungeon, where you believe you can find The│
+   staircase up         │ Dire Amulet of Direness. Will you survive and return █
+ ▼ Seen                 │ in triumph, or die like so many others before you?   █
 
 ................................................................................
 ................................................................................

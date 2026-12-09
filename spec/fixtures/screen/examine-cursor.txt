@@ -18,7 +18,7 @@
    staircase up         │
  ▼ Seen                 │
    a torch              │───────────────────────────────────────────────────────
- ▼ Look                 │ You have come to this dungeon for The Dire Amulet of │
- 6, 6                   │ Direness.                                            │
- stone floor            │ You carry three spikes and a potion of minor healing.█
- worn flagstones        │ Press ? for the keys.                                █
+ ▼ Look                 │ After many adventures and travels, you arrive at the │
+ 6, 6                   │ Legendary Dungeon, where you believe you can find The│
+ stone floor            │ Dire Amulet of Direness. Will you survive and return █
+ worn flagstones        │ in triumph, or die like so many others before you?   █

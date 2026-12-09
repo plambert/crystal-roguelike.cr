@@ -411,7 +411,7 @@ module Roguelike
                    @blows : Int32 = 0,
                    @uses : Int32 = 0,
                    @wanders : Int32 = 0)
-      @lore.amulet = Lore.amulet @world.seed
+      @lore.amulet = @world.amulet_name
     end
 
     # Finds the creature the character was fighting again after a load.
@@ -422,7 +422,7 @@ module Roguelike
     # somewhere else while the save was cold, and the fight is over either
     # way.
     def after_initialize : Nil
-      @lore.amulet = Lore.amulet @world.seed
+      @lore.amulet = @world.amulet_name
       spot = @fought_at
       @fought = spot ? floor.monster(spot[0], spot[1]) : nil
       enroll
@@ -641,20 +641,35 @@ module Roguelike
       game.equip rng
       game.enroll
       game.stock rng
-      # Three lines rather than one. The log pane is four rows of about
-      # fifty-five columns at 80 by 24, and one sentence saying all of this
-      # wraps onto more of them. The pane shows the newest rows when the
-      # lines need more than it has.
-      #
       # They go to the log rather than through `#say`. Nothing has happened
       # yet. The first line names what the character is holding, which the
-      # pack already lists, so it is the line a small screen scrolls past.
-      # The second names the amulet the run is for, and the third is about
-      # the keyboard.
+      # pack already lists, and the second is about the keyboard. The pane
+      # shows the newest rows, so the story of the run goes last, where a
+      # small screen shows the most of it.
       game.log.add "You are in a dungeon with a short sword, leather armor and a lit torch."
-      game.log.add "You have come to this dungeon for #{lore.amulet}."
       game.log.add "You carry three spikes and a potion of minor healing. Press ? for the keys."
+      game.log.add Game.arrival(world)
       game
+    end
+
+    # The line a new run's log ends with. It names the dungeon and the
+    # amulet.
+    def self.arrival(world : World) : String
+      "After many adventures and travels, you arrive at #{Game.fabled world.dungeon_name}, " \
+      "where you believe you can find #{world.amulet_name}. Will you survive and return " \
+      "in triumph, or die like so many others before you?"
+    end
+
+    # The dungeon's name as the arrival line writes it.
+    #
+    #     the fabled Dungeon of Doom
+    #     the Infamous Dungeon
+    #
+    # A name of the form "The X Dungeon" has an adjective of its own, which
+    # takes the place of "fabled".
+    def self.fabled(name : String) : String
+      rest = name.lchop "The "
+      rest.starts_with?("Dungeon of ") ? "the fabled #{rest}" : "the #{rest}"
     end
 
     # How many spikes the character starts with.
