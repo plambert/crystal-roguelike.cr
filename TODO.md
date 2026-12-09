@@ -107,6 +107,14 @@ For now the spread goes up to iron, and iron is very rare, perhaps appearing onl
 becomes iron chain mail. A very rare steel chain mail appears on floors 9 and 10, and it is
 overpowered for the floors it shows up on.
 
+### Frame rate in the options
+
+The minimum time between moves that are not the result of player input, such as runs, errands and
+exploration, is called the frame rate. The options screen lets the player choose it from very slow,
+slow, default, fast, very fast and unlimited. Very slow is about 2 moves per second, which is 500 ms
+between moves. Slow is 200 ms, default is 60 ms, fast is 45 ms, very fast is 30 ms, and unlimited is
+0 ms.
+
 ## Considered
 
 ### Sorting the pack
