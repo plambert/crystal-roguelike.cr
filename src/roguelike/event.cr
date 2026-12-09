@@ -529,6 +529,10 @@ module Roguelike
         # The character is not starving, and only a starving character eats
         # a corpse where it lies.
         NotStarving
+
+        # The food bag has room for only some of the meat a corpse cuts
+        # into. `Action::Cut` cuts it anyway.
+        BagShort
       end
 
       getter kind : String = "refused"

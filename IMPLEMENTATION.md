@@ -6775,7 +6775,7 @@ is stale from *k*, rotten from 2*k* and putrid from 3*k*. A keep of zero never s
 | turnip | roots and herbs | 500 | 3 | 4000 | 2 |
 | bunch of herbs | roots and herbs | 150 | 1 | 800 | 4 |
 | mushroom | roots and herbs | 300 | 1 | 1200 | 3 |
-| corpse | meat | by size | by size | 150 | 0 |
+| corpse | meat | by size | by size | 600 | 0 |
 | lump of rotten flesh | refuse | none | 4 | never | 0 |
 
 Rotten flesh is left by nothing now. It stays a member so an old save loads.
@@ -6855,11 +6855,16 @@ so bag food has ids. A save writes the bag under the player, and an older save l
 
 * **Pickup.** `Game#pick_up` sends food to the bag. A stack that does not fit stays on the floor
   with a `bag_full` refusal. A corpse goes to `Game#cut`, so picking one up cuts it with the same
-  lines, events and refusals. `too_big` is no longer sent. `Game#pick_up_all` passes over a
-  corpse that would refuse and names it only when it took nothing else. Automatic pickup takes
-  food that has not rotted, is not refuse, is not a corpse, was not put down, and fits. Explore
-  walks to it under its pickup setting. `Game#legal` still offers no `pickup` for a corpse, so a
-  bot keeps using `cut`. The trial bot leaves a corpse alone. The food bag screen has no cut row.
+  lines, events and refusals. A bag with room for none of the meat refuses with `bag_full`, and
+  one with room for only some refuses with `bag_short`. `Action::Cut` cuts a corpse with room for
+  some of its meat and leaves the rest on the floor. `Game#meat_room` says how many pieces fit of
+  how many, so the interface asks before it sends `Action::Cut`. `too_big` is no longer sent.
+  `Game#pick_up_all` passes over a corpse that would refuse and names it only when it took
+  nothing else. A corpse with too little room is refused there too, and never asked about.
+  Automatic pickup takes food that has not rotted, is not refuse, is not a corpse, was not put
+  down, and fits. Explore walks to it under its pickup setting. `Game#legal` still offers no
+  `pickup` for a corpse, so a bot keeps using `cut`, and lists `cut` only when some of the meat
+  fits. The trial bot leaves a corpse alone. The food bag screen has no cut row.
 * **Drop.** `Action::Drop` takes a bag id as well as a pack id.
 * **Sorts.** `FoodBag#sorted` orders by weight, by family, by value, by name and by freshness.
   Weight and value put the most first. Freshness puts fresh first, and within a stage what turns
@@ -6893,9 +6898,11 @@ so bag food has ids. A save writes the bag under the player, and an older save l
 `Species#remains` says what a creature leaves, and `KindFacts#remains` lets a kind say otherwise.
 Beasts, goblins, orcs, ants and the warlord leave a corpse. Slimes, jellies, constructs and imps
 leave nothing. The undead leave a putrid mass and bones, and the skeleton overrides that with bones
-alone. `corpse_left` fires when the character saw the creature die. A corpse is stale at 150 turns
-and rots to a putrid mass at 300, with `corpse_rotted` when the character can see the square. A
-stale corpse can still be eaten, and only a fresh one can be cut up.
+alone. `corpse_left` fires when the character saw the creature die. A corpse is stale at 600 turns
+and rots to a putrid mass at 1,200, with `corpse_rotted` when the character can see the square. A
+stale corpse can still be eaten, and only a fresh one can be cut up. `Food::CORPSE_KEEPS` is twice
+`Food::MEAT_KEEPS`, so a corpse keeps twice as long as fresh meat. `Food.cut_age` gives meat cut
+from a corpse the same share of its fresh time as the corpse had used.
 
 * **Butchery.** `Species#butchery` says whether a corpse cuts into meat, and
   `KindFacts#butchery` lets a kind say otherwise. `Item#butchery` reads it from the corpse's

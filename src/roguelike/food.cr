@@ -171,9 +171,13 @@ module Roguelike
     # What being sick takes off a swing or a shot landing.
     SICK_AIM = 1
 
+    # How many turns a piece of fresh meat stays fresh.
+    MEAT_KEEPS = 300
+
     # How many turns a corpse on the floor stays fresh. It turns stale then,
-    # and rots to a putrid mass at twice that.
-    CORPSE_KEEPS = 150
+    # and rots to a putrid mass at twice that. A corpse keeps twice as long
+    # as the meat cut from it.
+    CORPSE_KEEPS = MEAT_KEEPS * 2
 
     # How many times its `FoodFacts#keeps` a food lasts before it turns
     # putrid.
@@ -196,7 +200,7 @@ module Roguelike
       ItemKind::Bread   => FoodFacts.new(FoodCategory::Grain, 1200, 1500, 6),
       ItemKind::Oatcake => FoodFacts.new(FoodCategory::Grain, 800, 4000, 5),
 
-      ItemKind::FreshMeat => FoodFacts.new(FoodCategory::Meat, 175, 300, 8),
+      ItemKind::FreshMeat => FoodFacts.new(FoodCategory::Meat, 175, MEAT_KEEPS, 8),
       ItemKind::DriedMeat => FoodFacts.new(FoodCategory::Meat, 700, 5000, 10),
       ItemKind::Sausage   => FoodFacts.new(FoodCategory::Meat, 800, 1500, 8),
 
@@ -238,6 +242,12 @@ module Roguelike
       ItemKind::Herbs      => 6,
       ItemKind::Mushroom   => 6,
     }
+
+    # How old meat cut from a corpse *age* turns old is. The meat is as far
+    # through its fresh time as the corpse was through its own.
+    def self.cut_age(age : Int32) : Int32
+      age * MEAT_KEEPS // CORPSE_KEEPS
+    end
 
     # How many food items a floor at *depth* with *squares* of open floor
     # starts with, at the rate `Sustenance::Tuning::PANTRY` gives for its

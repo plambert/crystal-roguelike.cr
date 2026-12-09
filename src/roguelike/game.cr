@@ -5485,7 +5485,9 @@ module Roguelike
     # Gold is counted rather than carried. It takes no letter and never fills
     # the inventory.
     #
-    # A corpse is cut into meat for the food bag, as `#cut` does.
+    # A corpse is cut into meat for the food bag, as `#cut` does. A corpse
+    # whose meat the bag has room for only some of is left uncut, and
+    # `Action::Cut` is the way to cut it anyway.
     #
     # Answers whether the character now has it. A full inventory answers false
     # and leaves the item where it was.
@@ -5645,6 +5647,8 @@ module Roguelike
     #
     # A corpse that would not cut is passed over. It is named only when
     # nothing else was taken, so the character hears why nothing happened.
+    # A corpse whose meat the bag has no room for, or room for only some of,
+    # is left uncut, with the line `#cut` says.
     #
     # This is not in the `Action` union and does not belong there. An action
     # is one turn. Picking up three items takes three turns, so this is three

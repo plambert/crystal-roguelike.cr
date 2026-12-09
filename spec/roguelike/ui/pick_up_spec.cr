@@ -16,11 +16,15 @@ Spectator.describe "the pick-up menu and corpses" do
   after_each { Options.current = nil }
 
   # A game in a lit hall with the corpse of a *kind* underfoot and a
-  # character *hunger* turns from their last meal.
-  def over_corpse(kind : Kind, hunger : Int32 = 2000) : Roguelike::Game
+  # character *hunger* turns from their last meal. The food bag holds
+  # *meat* pieces of fresh meat.
+  def over_corpse(kind : Kind, hunger : Int32 = 2000, meat : Int32 = 0) : Roguelike::Game
     floor = Playing.daylight Roguelike::Floor.parse("hall", HALL)
     player = Roguelike::Player.new floor.id, 1, 1
     player.sustenance.hunger = hunger
+    if meat > 0
+      player.food_bag.add Item.new(Roguelike::ItemKind::FreshMeat, count: meat, blessing_known: true)
+    end
     game = Roguelike::Game.new Roguelike::World.new(Playing::SEED, {floor.id => floor}), player
     game.floor.drop 1, 1, Roguelike::Game.remains_of(kind).first
     game.enroll
@@ -39,7 +43,59 @@ Spectator.describe "the pick-up menu and corpses" do
     Playing.open game
   end
 
+  # Pieces of fresh meat that leave the food bag room for one more.
+  ROOM_FOR_ONE = Roguelike::FoodBag::LIMIT // 4 - 1
+
+  # Pieces of fresh meat that fill the food bag.
+  NO_ROOM = Roguelike::FoodBag::LIMIT // 4
+
+  # What the game asks when the bag has room for one of a bear's two pieces.
+  BEAR_QUESTION = "Your food bag has room for 1 of the 2 pieces of meat from the bear corpse. " \
+                  "Cut it up and leave the rest on the floor?"
+
   describe "in the traditional scheme" do
+    it "asks before cutting a corpse when the food bag has room for only some of its meat" do
+      run = traditional over_corpse(Kind::Bear, meat: ROOM_FOR_ONE)
+      run.press ","
+
+      expect(run.prompt.asking?).to be_true
+      expect(run.prompt.question).to eq BEAR_QUESTION
+      expect(run.turn).to eq 0
+
+      run.press "y"
+      expect(run.game.player.food_bag.weight).to eq Roguelike::FoodBag::LIMIT
+      expect(run.game.here.map &.kind).to eq [Roguelike::ItemKind::FreshMeat]
+      expect(run.turn).to eq 1
+    end
+
+    it "leaves the corpse and spends no turn on no" do
+      run = traditional over_corpse(Kind::Bear, meat: ROOM_FOR_ONE)
+      run.press ",", "n"
+
+      expect(run.game.here.map &.corpse?).to eq [true]
+      expect(run.game.events.any?(Roguelike::Event::Butchered)).to be_false
+      expect(run.turn).to eq 0
+    end
+
+    it "asks from the cut row of the menu while starving" do
+      run = traditional over_corpse(Kind::Bear, Sustenance::Tuning::HUNGER_SEVERE, ROOM_FOR_ONE)
+      run.press ",", "a"
+
+      expect(run.prompt.question).to eq BEAR_QUESTION
+      run.press "y"
+      expect(run.game.here.map &.kind).to eq [Roguelike::ItemKind::FreshMeat]
+    end
+
+    it "says the food bag has no room and leaves the corpse without asking" do
+      run = traditional over_corpse(Kind::Wolf, meat: NO_ROOM)
+      run.press ","
+
+      expect(run.prompt.asking?).to be_false
+      expect(run.said).to eq "There is not enough room in your food bag for the meat from the wolf corpse."
+      expect(run.game.here.map &.corpse?).to eq [true]
+      expect(run.turn).to eq 0
+    end
+
     it "shows a humanoid corpse as a dimmed row that says when it can be eaten" do
       run = traditional over_corpse(Kind::Orc)
       run.press ","
@@ -143,6 +199,27 @@ Spectator.describe "the pick-up menu and corpses" do
       run.press "g"
       expect(run.menu.entries.first.text)
         .to end_with "orc corpse - eat some (starving!) (cannibalism)"
+    end
+
+    it "asks before cutting a corpse when the food bag has room for only some of its meat" do
+      run = modern over_corpse(Kind::Bear, meat: ROOM_FOR_ONE)
+      run.press "g"
+
+      expect(run.prompt.question).to eq BEAR_QUESTION
+      run.press "Left", "Enter"
+      expect(run.game.here.map &.kind).to eq [Roguelike::ItemKind::FreshMeat]
+      expect(run.turn).to eq 1
+    end
+
+    it "asks from the first target while starving, and leaves the corpse on no" do
+      run = modern over_corpse(Kind::Bear, Sustenance::Tuning::HUNGER_SEVERE, ROOM_FOR_ONE)
+      run.press "g", "f"
+
+      expect(run.prompt.question).to eq BEAR_QUESTION
+      run.press "Enter"
+      expect(run.prompt.asking?).to be_false
+      expect(run.game.here.map &.corpse?).to eq [true]
+      expect(run.turn).to eq 0
     end
 
     it "cuts a fresh beast corpse from the first target while starving" do
