@@ -14,7 +14,7 @@ module Roguelike::Ui
     Letter
 
     # The orders a list of carried items offers, in the order the picker
-    # shows them. Letter order is the default.
+    # shows them. Inventory order is the default.
     def self.carried : Array(ItemSort)
       [Letter, Name, Weight, Class]
     end
@@ -24,10 +24,11 @@ module Roguelike::Ui
       [Letter, Name, Class]
     end
 
-    # What the picker calls this order. A list whose rows show no *letters*
-    # calls letter order "as found".
-    def label(letters : Bool = true) : String
-      return "as found" if letter? && !letters
+    # What the picker calls this order. A list of *carried* items calls
+    # `Letter` "inventory", and a list of items on the floor calls it
+    # "as found". The member keeps its name because sorts are named by it.
+    def label(carried : Bool = true) : String
+      return carried ? "inventory" : "as found" if letter?
 
       to_s.downcase
     end
@@ -38,7 +39,7 @@ module Roguelike::Ui
     SORT_TITLE = "Sort by"
 
     # The order each list of items was last sorted in, by the list's name.
-    # A list with no entry is in letter order. This lasts for the session
+    # A list with no entry is in inventory order. This lasts for the session
     # and is not saved.
     @sorts = {} of String => ItemSort
 
@@ -94,12 +95,12 @@ module Roguelike::Ui
     end
 
     # Binds the sort key on the item list that is up. The key puts up the
-    # orders in *orders*, named for a list that shows *letters* or not.
+    # orders in *orders*, named for a list of *carried* items or not.
     # *again* puts the list back up afterward, with the name of the page that
     # was showing.
-    private def offer_sort(list : String, orders : Array(ItemSort), letters : Bool = true,
+    private def offer_sort(list : String, orders : Array(ItemSort), carried : Bool = true,
                            &again : String? -> Nil) : Nil
-      labels = orders.map &.label(letters)
+      labels = orders.map &.label(carried)
       offer_sort_key do
         page = @menu.page_name
         current = orders.index(@sorts[list]? || ItemSort::Letter)
