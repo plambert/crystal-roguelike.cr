@@ -125,11 +125,30 @@ stops being a separate multiplier, and the word in the name comes from the quali
 range reads "masterwork". The bottom reads "crude" or "damaged". The middle has no word. Each item
 has one property and one word, so the name never contradicts the numbers.
 
+A second case is two stacks of arrows, "fine arrows (1.1-6.6)" and "masterwork arrows (1.1-6.6)".
+They have the same damage range and different names, so they do not stack together. With one
+property and one word, two stacks with the same numbers have the same name and merge.
+
 ### `?` always shows which keys are available
 
 The `?` key is always accepted, and it shows what keys are currently available. At the top level,
 which is the map, it also shows the bindings in the other modes, so it is a complete reference. In
 any other context it shows only the keys available in that context.
+
+### Item lists sort by dps and AC
+
+The sort orders of item lists gain two orders, labeled "dps" and "AC". The "dps" order is damage per
+turn, and the "AC" order is armor class. Both sort from highest to lowest. An order is grayed out
+when no item in the list has that attribute. Items without the attribute sort after the items that
+have it.
+
+### Every help screen offers the manual
+
+Every help screen also has an option to open the manual. The manual is a reference to everything
+in the game, without spoilers. It has a glossary that explains what each term means, so the first
+time a player sees "heavy dagger" they can see what the heavy modifier means on a weapon. It gives
+no numbers, but it shows the order of crude through superb, for example. The `?` item above covers
+the keys that a help screen shows.
 
 ## Considered
 
