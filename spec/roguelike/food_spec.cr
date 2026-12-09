@@ -723,6 +723,46 @@ Spectator.describe "food, the food bag and corpses" do
       end
     end
 
+    it "keeps a corpse fresh twice as long as fresh meat" do
+      expect(Food.facts(ItemKind::Corpse).keeps).to eq Food::CORPSE_KEEPS
+      expect(Food.facts(ItemKind::FreshMeat).keeps).to eq Food::MEAT_KEEPS
+      expect(Food::CORPSE_KEEPS).to eq 600
+      expect(Food::CORPSE_KEEPS).to eq Food::MEAT_KEEPS * 2
+    end
+
+    it "keeps a corpse fresh until its keeping time is up" do
+      game = hall
+      game.floor.drop 5, 1, Game.remains_of(Kind::Wolf).first
+      game.enroll
+      corpse = game.floor.items(5, 1).first
+      last = Food::CORPSE_KEEPS - 1
+      while corpse.age < last
+        game.perform Action::Wait.new
+      end
+      expect(corpse.freshness).to eq Freshness::Fresh
+
+      game.perform Action::Wait.new
+      expect(corpse.freshness).to eq Freshness::Stale
+    end
+
+    it "cuts meat as far through its fresh time as the corpse was" do
+      expect(Food.cut_age(0)).to eq 0
+      expect(Food.cut_age(Food::CORPSE_KEEPS // 2)).to eq Food::MEAT_KEEPS // 2
+      expect(Food.cut_age(Food::CORPSE_KEEPS - 1)).to be < Food::MEAT_KEEPS
+
+      game = hall
+      game.floor.drop *HERE, Game.remains_of(Kind::Wolf).first
+      game.enroll
+      waits game, Food::CORPSE_KEEPS // 2
+      corpse = game.here.first
+      age = corpse.age
+      game.perform Action::Cut.new(corpse.id)
+
+      meat = game.player.food_bag.items.first
+      expect(meat.age).to be_within(1).of(Food.cut_age(age))
+      expect(FoodBag.turning(meat).try(&.[1])).to be_within(1).of(Food::MEAT_KEEPS // 2)
+    end
+
     it "makes pieces of fresh meat worth 175 each" do
       expect(Food.facts(ItemKind::FreshMeat).satiety).to eq 175
     end
@@ -756,10 +796,10 @@ Spectator.describe "food, the food bag and corpses" do
     it "lets a rotting corpse join a putrid mass already on its square" do
       game = hall
       game.floor.drop 5, 1, Item.new(ItemKind::PutridMass, count: 2, blessing_known: true)
-      game.floor.drop 5, 1, Game.remains_of(Kind::Wolf).first
+      game.floor.drop 5, 1, Item.new(ItemKind::Corpse, creature: Kind::Wolf, age: Food::CORPSE_KEEPS * 2 - 10)
       game.enroll
       pile = game.floor.items(5, 1).first.id
-      seen = waits game, Food::CORPSE_KEEPS * 2
+      seen = waits game, 10
 
       expect(game.floor.items(5, 1).map { |item| {item.kind, item.count, item.id} })
         .to eq [{ItemKind::PutridMass, 3, pile}]

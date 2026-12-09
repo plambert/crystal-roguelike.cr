@@ -334,6 +334,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Changed
 
+* A corpse stays fresh for 600 turns, twice as long as the meat cut from it, and rots to a
+  putrid mass at 1,200. It used to turn stale at 150 and rot at 300. Meat cut from a corpse is
+  as far through its fresh time as the corpse was, so a corpse halfway to stale gives meat
+  halfway to stale. Before, the meat was always new.
 * With the modern controls, Throw is on the Combat page of the action menus as well as the Items
   page, after Fire and Fire at nearest enemy.
 * A named bonus on a cursed item can roll anywhere in its range, as it does on a plain item. It

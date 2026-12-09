@@ -6775,7 +6775,7 @@ is stale from *k*, rotten from 2*k* and putrid from 3*k*. A keep of zero never s
 | turnip | roots and herbs | 500 | 3 | 4000 | 2 |
 | bunch of herbs | roots and herbs | 150 | 1 | 800 | 4 |
 | mushroom | roots and herbs | 300 | 1 | 1200 | 3 |
-| corpse | meat | by size | by size | 150 | 0 |
+| corpse | meat | by size | by size | 600 | 0 |
 | lump of rotten flesh | refuse | none | 4 | never | 0 |
 
 Rotten flesh is left by nothing now. It stays a member so an old save loads.
@@ -6893,9 +6893,11 @@ so bag food has ids. A save writes the bag under the player, and an older save l
 `Species#remains` says what a creature leaves, and `KindFacts#remains` lets a kind say otherwise.
 Beasts, goblins, orcs, ants and the warlord leave a corpse. Slimes, jellies, constructs and imps
 leave nothing. The undead leave a putrid mass and bones, and the skeleton overrides that with bones
-alone. `corpse_left` fires when the character saw the creature die. A corpse is stale at 150 turns
-and rots to a putrid mass at 300, with `corpse_rotted` when the character can see the square. A
-stale corpse can still be eaten, and only a fresh one can be cut up.
+alone. `corpse_left` fires when the character saw the creature die. A corpse is stale at 600 turns
+and rots to a putrid mass at 1,200, with `corpse_rotted` when the character can see the square. A
+stale corpse can still be eaten, and only a fresh one can be cut up. `Food::CORPSE_KEEPS` is twice
+`Food::MEAT_KEEPS`, so a corpse keeps twice as long as fresh meat. `Food.cut_age` gives meat cut
+from a corpse the same share of its fresh time as the corpse had used.
 
 * **Butchery.** `Species#butchery` says whether a corpse cuts into meat, and
   `KindFacts#butchery` lets a kind say otherwise. `Item#butchery` reads it from the corpse's

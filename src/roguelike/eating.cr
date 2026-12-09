@@ -620,7 +620,8 @@ module Roguelike
     # whether it was cut.
     #
     # A corpse of each size cuts into `Food::CUTS` pieces, fewer for one
-    # partly eaten. What the bag has no room for stays on the floor.
+    # partly eaten. The meat is aged by `Food.cut_age`. What the bag has no
+    # room for stays on the floor.
     def cut(item : Item) : Bool
       noun = the item
       if item.butchery.humanoid?
@@ -642,7 +643,7 @@ module Roguelike
       kept = [] of Int32
       left = [] of Int32
       pieces.times do
-        meat = Item.new ItemKind::FreshMeat, blessing_known: true
+        meat = Item.new ItemKind::FreshMeat, blessing_known: true, age: Food.cut_age(item.age)
         meat.enroll next_id
         held = @player.food_bag.add meat
         if held
