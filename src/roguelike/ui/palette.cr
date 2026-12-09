@@ -194,6 +194,11 @@ module Roguelike::Ui
     # White on a dark blue, about 8 to 1, so it stands out from the text
     # beside it on any ground the log has.
     drawn newer_badge : Style = Style::DEFAULT.fg(theme.badge_text).bg(theme.badge_ground).bold
+
+    # The badge when it flashes, because a key was held back while the log
+    # has lines to read. The badge's two colors swap, so the contrast stays
+    # the same and the badge turns from dark to light.
+    drawn newer_badge_flash : Style = Style::DEFAULT.fg(theme.badge_ground).bg(theme.badge_text).bold
     # ------------------------------------------------------------- sections
 
     # The ground of a section header in the info panel.

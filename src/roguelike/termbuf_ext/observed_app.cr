@@ -6,14 +6,18 @@ module TermBuf::Widgets
   # that keeps anything worked out from the screen as it was uses this to
   # learn that something may have changed.
   #
+  # The watcher answers whether the tree sees the event. An event it holds
+  # back goes nowhere else.
+  #
   # A mouse report outside the tree's screen rectangle is not delivered. An
   # application drawn in part of the terminal does not answer the pointer in
   # the rest of it. `#on_outside` sees such a report instead. A button
   # pressed inside holds the mouse until it is let go, so a drag that starts
   # inside goes on following the pointer past the edge.
   class ObservedApp < App
-    # What sees each event first. `nil` watches nothing.
-    property on_deliver : Proc(Event, Nil)? = nil
+    # What sees each event first, and answers whether the tree sees it
+    # after. `nil` watches nothing and holds nothing back.
+    property on_deliver : Proc(Event, Bool)? = nil
 
     # What sees a mouse report that lands outside the screen rectangle.
     # `nil` drops it unseen.
@@ -28,7 +32,9 @@ module TermBuf::Widgets
         return
       end
 
-      @on_deliver.try &.call(event)
+      watcher = @on_deliver
+      return if watcher && !watcher.call(event)
+
       super
     end
 
