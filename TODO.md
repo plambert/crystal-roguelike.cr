@@ -362,6 +362,13 @@ hard to reach if the player does not realize it activated for a while. Some spaw
 destroy, like a dung heap or burial mound being set on fire, or an ant tunnel being collapsed with a
 pickaxe.
 
+### The log highlight shows good and bad news
+
+The log highlight changes color with the kind of message. A positive message and a negative message
+get different highlights. Orange marks a miss, a reason why the command cannot be done, and a hit
+against the player. Text in the default theme keeps a contrast of at least 4.5:1. This is separate
+from the colors for buffs and debuffs in the item detail panes.
+
 ## Considered
 
 ### Sorting the pack
