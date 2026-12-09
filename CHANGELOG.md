@@ -10,79 +10,224 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Added
 
-* The dungeon has a name, different each game, one of sixteen such as The Infamous Dungeon or The
-  Dungeon of Doom. A new game's log starts with a line that names the dungeon and the amulet you
-  came for: "After many adventures and travels, you arrive at the fabled Dungeon of Doom, where
-  you believe you can find The Dire Amulet of Direness. Will you survive and return in triumph,
-  or die like so many others before you?" On a terminal too small to show the whole opening,
-  the game waits for you to page through it with Space before you play.
-* A walk to the stairs or to a square you picked says where it is going under the map, as `X`
-  does: "Walking to stairs down", "Walking to stairs up" or "Walking to chosen location". A walk
-  started from the right-click menu names its errand, such as "Going to open door" or "Going to
-  pick up a dagger". A rest says "Resting", and filling the waterskin at a fountain says
-  "Filling your waterskin". Each goes away when the walk or the rest ends.
-* `--no-frame-rate` draws runs, explores and travels as fast as the game can work them out, for a
-  session nobody is watching.
-* With the modern controls, `t` throws something, and `T` throws the item you last threw at the
-  nearest enemy with no aiming. If you have none of it left, `T` asks what to throw first. The
-  action menus offer Throw at nearest enemy too.
-* Pickup rules. A "Pickup rules" row on the options screen opens an ordered list of rules that
-  say what you pick up as you walk. Each rule names a sort of item, or anything, and may ask
-  whether you put it down, know it is cursed or blessed, have identified it, carry a pile it
-  stacks with, hold it in your quiver, whether it has spoiled, and whether it is a melee weapon
-  or armor better than the one you use. The first rule that matches an item says take or leave,
-  and a last row says what happens to everything else. `+` adds a rule, `-` removes one, `[` and
-  `]` move one up and down, and Enter edits one. The rules you start with pick up what the game
-  always picked up, and Reset puts them back.
-* A rule that asks whether a weapon or a piece of armor is better than yours counts one you have
-  not identified as better, since it is worth a look.
-* Gold is a rule like any other, so a list without it leaves gold on the floor, and `X` then
-  does not walk to gold.
-* During play the rules change your character and are kept in the save and the replay. From the
-  title screen they set what a new character starts with, in `options.json`.
-* A bot can change the rules at any point in a run with the `configure` action, in a new optional
-  `pickup` field. It takes no turn.
-* You can use a shield cut for another size, such as a small one a goblin dropped. It gives 1.0
-  less AC, and its description shows the loss, as in "AC 2.0 - 1.0 (wrong size)". Other armor
-  still fits only its own size. Goblins can now carry a shield of your size the same way.
-* The oil of resizing, the first oil. It turns up in place of some of the potions and scrolls
-  lying about, as a vial of colored oil until you know it. Use it with `q` and pick what to put it
-  on. It cuts a piece of armor that is not metal for you, so you can wear the small armor goblins
-  drop. Chain mail and plate armor are metal, and the oil runs off them. The oil is used up
-  either way.
-* The debug console's `spawn` takes a size, as in `spawn small shield`, an item level, as in
-  `spawn l5 long sword`, and a quality word, as in `spawn 12 fine arrow`.
-* Magic weapons and armor. A magic piece carries a named bonus before its name, after it, or
+* The dungeon is ten floors deep, and the amulet chamber lies under floor 10. Below floor 5 the
+  slimes, goblins, ants and shallow beasts give out one by one. Orcs grow commoner with depth.
+  Werewolves and stone golems hold floors 6 to 10, and iron golems floors 8 to 10.
+* From floor 5 down, rooms hold more creatures, and from floor 7 down more rooms hold any. Floors
+  below floor 5 are drawn larger, up to a third larger on floor 10. Gold piles below floor 5 are
+  larger.
+* Ulgroth, the orc warlord, guards the amulet with two orcs and an orc archer. The chamber is now
+  a landing behind a shut door and a long pillared hall. His group hears you on the stairs and
+  comes to the door. He wears chain mail and a shield, swings a long sword, and does not run.
+* Experience levels past 9 need half again as much as the level before, in place of twice as
+  much, so you keep gaining levels on the deeper floors.
+* Rats come in groups from the first floor and giant rats from the second. Wolves hunt in groups
+  of two or three from the third floor and circle round to your back. Boars come from the third
+  floor, giant snakes lie alone from the fourth and bears from the fifth. Werewolves lead groups of
+  wolves from the sixth floor down to the tenth. Rats dodge some attacks.
+* Beasts fight every other creature, other kinds of beast included.
+* Skeletons and zombies share rooms from the second floor. They walk straight at you, never run
+  and go on looking for you a long time. A skeleton often carries an old weapon and fights with it.
+  It parries some attacks and turns a little of every hit. The undead fight every creature that is
+  not undead.
+* Imps come alone from the fourth floor. They are fast and hard to hit, dodge some attacks, open
+  doors, run when hurt and fight every other creature.
+* Gelatinous cubes come from the fifth floor. They are slow and tough, and often hold coins and
+  potions.
+* Stone and iron golems guard the floors below the fifth, and stone golems go down to the tenth.
+  A golem fights only you, and no other creature fights it.
+  + A golem guards a post. It stands in a doorway or a corridor and sleeps there through anything
+    it sees or hears. It wakes when you step beside it or hit it.
+  + A golem woken by a shot, a thrown thing or a bolt launches itself at you with surprising speed
+    for a few turns.
+  + An awake golem follows you round corners, searches for you when it loses sight of you, and
+    breaks a shut door down in two to four blows. About eight steps from its post it gives up,
+    walks back, and goes to sleep there. It pays no heed to you on the way back, and it never
+    heals, so you can wear one down over several trips.
+  + Golems walk slowly, so you can get away from one even in chain mail.
+  + An iron golem shrugs off part of every hit, a wand bolt included. A wand of striking is its
+    bane. Its bolts hit an iron golem far more often and do three times the damage.
+* A new goblin warrior comes alone or in pairs on the first four floors. It has a dagger, strikes
+  quickly, dodges some attacks and dies quickly. Most wear small leather armor, some a masterwork
+  suit, and a few a padded jacket, which makes them quicker still.
+* Some creatures wear body armor and are slowed by it as you are. Goblin scouts wear small leather
+  armor. The armor a creature always wears can be cursed or blessed and rolls its level and
+  quality, as other armor does. A creature that wears none counts its own hide as its armor. Rats,
+  wolves and imps walk a tenth quicker than a turn a step. Bears and zombies walk a little slower,
+  and gelatinous cubes and golems slower still.
+* Fighting, missiles, wand bolts and breaking doors make noise. A sleeping creature that hears it
+  stirs, stands still for a turn, then searches toward the sound. Awake creatures head for the
+  sound. Noise goes around walls and is muffled by shut doors. Breaking a door down, and each
+  swing at the door, is heard along the floor's corridors. A thrown rock draws creatures to where
+  it lands.
+* You hear fighting and other noise from out of sight, with the direction it came from, once
+  every ten turns for each kind of sound. A blinking note on the map points toward it.
+* A noise bar, marked with a note, shows how far your recent noise carried and falls as turns
+  pass. For one turn after you make a noise, the map tints the squares it reached, brightest at
+  the source. A ring spreads out from you first unless motion is off. The colors are in the
+  theme editor.
+* You get hungry and thirsty. Both build every turn, and a turn is ten seconds. Eating takes
+  hunger away by what the food feeds, and drinking takes thirst away. Hunger first tells on you
+  after 6 hours, makes you hungry at 12, famished at 24 and starving at 60, and kills you after
+  six weeks. Thirst makes you thirsty at 7 hours, parched at 24 and dehydrated at 48, and kills
+  you at 72. Dying of thirst shows a few hours before that. A death from hunger or thirst has its
+  own line on the end screen.
+* Hunger and thirst wear you down by degrees rather than in steps, and the two add together. As
+  they grow you walk and act more slowly, heal more slowly, cause damage less often, hit for less,
+  and your scores sink toward 3. A little hunger is a small drag. Starving and dehydrated together
+  leave you nearly helpless. Near the end you stop healing and lose hit points, faster as it gets
+  worse.
+* A waterskin of 20 units starts full. Each drink from it takes away 75 minutes of thirst, so a
+  full skin is about a day of water. You drink only when you choose to. `D` drinks one unit, and
+  `Ctrl+D` does it under modern controls. The action catalog lists it as Drink water. You cannot
+  drink when you are not thirsty at all, and that costs no turn.
+* Fountains, drawn as `{`, give water. Floor 1 always has one in the room you start in, a few steps
+  from the stairs. Below it a floor has one in a room: three floors in four on floors 2 to 4, one
+  in four on floors 5 to 7, and a little under half on floors 8 to 10. You never go more than three
+  floors in a row without one on floors 2 to 4, two on floors 5 to 7, or four on floors 8 to 10.
+  The amulet chamber has none. A scroll of magic mapping shows the fountains on the floor, though
+  still not the stairs. The fountain color is in the theme editor and reads at 4.5 to 1 in every
+  built-in theme.
+* Standing on a fountain you can fill your waterskin, one turn for each unit, until it is full or a
+  creature comes into view, and drink from it for free, which takes away all your thirst. In the
+  traditional controls `U` drinks and then fills. In the modern controls both are in the `f`
+  actions list.
+* Drinking any potion also eases your thirst a little, by about 15 minutes.
+* Fourteen kinds of food lie about the floors in five families: grain, meat, fruit, nuts and
+  cheese, and roots and herbs. Food you pick up goes in a food bag that holds weight 40, takes
+  no pack letter and costs no pace. If the bag has no room, the food stays on the floor.
+  Automatic pickup and `X` take food when the bag has room. You start with two rations.
+* Floors 1 to 3 hold the most food. Floors 4 to 7 hold very little, often one item, so you live
+  on what you carry down and what you kill. Floors 8 to 10 hold a little more again.
+* Food goes stale, then rotten, then putrid as it ages, except rations, which keep. Stale food
+  feeds half as much. Rotten food stays in the bag, and eating it makes you sick for a while, so
+  your attacks cause damage less often. The line that says food in your bag has turned names the
+  food as it was before it turned. Meat names its freshness, as in "a piece of stale meat".
+* Food goes putrid at three times the turns it keeps fresh. Putrid food in your food bag turns
+  into putrid masses in your pack, or at your feet when the pack is full, and the message log
+  says so. Food on the floor turns into putrid masses where it lies. Putrid masses stack without
+  limit, weigh 1, never spoil and cannot be eaten. Automatic pickup takes one only when it stacks
+  with one you carry. Putrid masses on the floor vanish after 1,000 turns there, so floors do not
+  fill up with them. Those in your pack keep.
+* Eating fresh food gives a buff for 300 turns by family. Meat makes you quicker, fruit eases
+  thirst, nuts and cheese steady your aim, and roots and herbs steady your hand. Grain feeds the
+  most and gives no buff. A buff does not stack with itself. Stale food gives half the buff.
+* Eating stops when you are full. Food you could not finish stays in the bag, partly eaten. If
+  you are too full to eat at all, you are told so and no turn passes.
+* Beasts, goblins, orcs and ants leave a corpse when they die. Undead leave a putrid mass and
+  bones, or bones alone for a skeleton. Bones go in your pack, one pile to a letter. A corpse
+  stays fresh for 600 turns and rots to a putrid mass at 1,200.
+  + Picking up a fresh beast corpse cuts it into meat for the bag. A small or medium beast gives
+    one piece and a large one gives two. The meat is as far through its fresh time as the corpse
+    was, and fresh meat keeps for 300 turns. A piece feeds less than an apple, so meat helps but
+    does not feed you on its own. A fresh piece also eases your thirst by 15 minutes, a stale one
+    does nothing for it, and a rotten one makes you 30 minutes thirstier.
+  + When your food bag has no room for the meat, the corpse stays where it lies and the game
+    says so. When the bag has room for only some of it, the game says how many pieces fit and
+    asks whether to cut the corpse up. Yes cuts it, and the meat that does not fit lies on the
+    floor. No leaves the corpse and takes no turn.
+  + Picking up everything on a square passes over a corpse that cannot be cut, and says why only
+    when nothing else was picked up. Automatic pickup never cuts a corpse.
+* You can eat a corpse where it lies only when you are starving, after 60 hours without food. Until
+  then the pick-up menu shows it as a dimmed row that says "eat when starving". Once you are
+  starving the row says "eat some (starving!)", and a fresh beast corpse gets that row as well as
+  the one that cuts it.
+* Goblin, orc and werewolf corpses are never cut up. When you are starving you can eat one where
+  it lies, but each meal of one takes 1 off your maximum hit points for good, and you are told
+  so.
+* Your character is human. Eating a human corpse is cannibalism. The pick-up menu marks the row
+  "cannibalism", and the first meal of one makes you a cannibal for good, which the game tells
+  you and keeps in your save. No human corpses turn up in the dungeon yet.
+* Beasts sometimes leave a part beside their corpse. Wolves leave a liver or a fang, bears a heart
+  or a claw, boars a liver or a tusk, snakes their eyes or their skin, and ants a glob of jelly or
+  a mandible. Each part turns up about one death in four. Rats leave a tail about one death in
+  ten. Goblins, orcs and werewolves never leave parts.
+  + The edible parts go in the food bag, spoil like fresh meat and feed only a little. Eating a
+    fresh one gives a strong buff for 600 turns. A liver closes your wounds three times as fast,
+    a bear heart adds 2 to your melee damage, snake eyes let you see 4 squares around you in the
+    dark, and ant jelly makes you quicker than a meal of meat does. Each buff shows as a pill.
+  + The inedible parts go in the pack on the food page and stack by kind. They never spoil. They
+    are kept for alchemy and do nothing yet.
+* A food bag screen lists what is in the bag, with stale, rotten and partly eaten food named so,
+  and what each stack weighs. It also lists any corpse you are standing on. Each row shows how
+  long the stack feeds and, for food that spoils, about how long until it turns stale, rotten or
+  putrid. The title shows the water in the skin and how long it lasts. A row too wide for the
+  screen drops the spoiling time first, and then the feeding time.
+  + It opens sorted in the order `e` eats, so the food `e` would eat is first and rotten food
+    last. Left and Right sort it instead by weight, type, value, name or freshness, and the bag
+    opens on that sort until you quit.
+  + Pick a row to eat it or drop it. Picking rotten food and choosing eat asks first.
+  + Two rows end every page. `+` eats all the food that turns within the hour, soonest first,
+    until you are full. `-` drops all the rotten food and putrid masses in the bag and the pack.
+    Each meal or drop takes its turn, and either stops at once if you are hurt or a creature
+    comes into view.
+  + Press `E` to open it, or pick the food bag row at the end of the inventory. With modern
+    controls it is in the inventory and in the action catalog under Items.
+* `e`, or `Ctrl+E` with modern controls, eats with no menu. It eats the food that will next go
+  stale, rotten or putrid, and between two that turn together, the one further along. Rotten food
+  is passed over while anything else is left. When only rotten food is left, you are asked first.
+* The character pane has a food line and a water line, below your temporary effects. The food
+  line gives about how long until you next grow hungrier. The water line gives the water in the
+  skin out of 20 and about how long until you next grow thirstier. Once you are hungry or
+  thirsty, the stage name starts the line, and the time runs to the next stage or, at the last
+  one, to death. Times count ten seconds to a turn and round down to ten minutes, as "50m" or
+  "4h10m". From ten hours up they show whole hours, as "20h".
+* Food buffs and being sick each show as a short labeled pill in the character pane, with no bar
+  and no count. Pills sit side by side and wrap to the next line when a line fills. Buffs are
+  green and debuffs are red. Both colors are in the theme editor, and the pills and their text
+  read at 4.5 to 1 or more in every built-in theme.
+* Your save keeps each achievement you earn, with the turn and the time you earned it. The
+  game tells you when you earn one, and the character pane lists them under your scores. The
+  screen a run ends with lists them too. The first is "cannibal", for the first meal of your own
+  kind.
+* Weapons and armor can be magic. A magic piece carries a named bonus before its name, after it, or
   both, as in "keen long sword of piercing" or "sturdy leather armor of the eel". There are
   twenty of them, from more to hit, crit, damage and quicker blows to penetration, parry, a
   stun on a parry, AC, DR, dodge, deflect and spikes that cut an attacker you parry. Magic is
   rare on floor 1 and common by floor 10, where more pieces carry two bonuses, the bonuses are
   larger, and stronger ones such as "razor", "of sundering" and "adamant" turn up. A blessed
-  piece is magic more often and rolls toward the top of each range. What monsters carry is
+  piece is magic more often and rolls toward the top of each range. What enemies carry is
   magic as often as it would be one floor higher. Each bonus has its own line in the item's
-  description.
-* Banes on cursed magic pieces. Each named bonus on a cursed piece is a bane half the time:
+  description. When one piece has more than one source of dodge, parry, deflect or DR
+  penetration, they combine as the chance that at least one comes through.
+* Each named bonus on a cursed piece is a bane half the time:
   "clumsy" to hit, "dull" damage, "leaden" blows, "thin" AC, or "of misfortune", which lets
-  attackers get lucky more often. A scroll of remove curse lifts the curse and leaves the bane.
-* The debug console's `spawn` takes a named bonus, as in `spawn keen dagger of piercing`.
+  attackers get lucky more often. A named bonus on a cursed piece rolls anywhere in its range. A
+  scroll of remove curse lifts the curse and leaves the bane.
 * Weapons and armor you find are unidentified. Until you identify one, its name shows only the
   bonuses you can see on it, which are "heavy", "adamant", "spiked" and "leaden", and its
-  description gives none of its numbers: no to hit, damage, AC, DR or dps. A bonus you can see is
-  described in words. Its swing, weight and slot still show. Your starting kit is identified.
+  description gives none of its numbers: no to hit, damage, AC, DR or damage per turn. A bonus you
+  can see is described in words. Its swing, weight and slot still show. Your starting equipment is
+  identified.
 * A piece identifies itself after 3 to 10 uses, a different number for each piece. A weapon is
-  used by a blow or a shot that lands, and armor and shields by every attack on whoever wears
+  used by an attack that causes damage, and armor and shields by every attack on whoever wears
   them. Uses count whoever holds the piece, so an orc's sword that has hit you is partly known
-  when you pick it up. Watching two monsters fight counts when you can see both. The log says
+  when you pick it up. Watching two creatures fight counts when you can see both. The log says
   "You have the measure of the long sword." and gives the full name when it changed.
-* A scroll of identify identifies a weapon or a piece of armor, and one that is unidentified is
-  something left to learn for it.
-* While you wear unidentified armor the character pane counts it as an average piece and writes
-  the AC with a "~", as "~10.5". While you wield an unidentified weapon it writes "? dps". Against a
-  creature whose gear is unidentified the rate is counted with average gear, written "~2.10 dps"
-  in the pane and "about 2.10 dps" in a weapon's description.
+* A scroll of identify identifies a weapon or a piece of armor. The "Identify what?" menu marks
+  one with its stats left to learn, as in "(stats unknown)" or "(blessing and stats unknown)".
+* Weapons and armor you use but have not identified count as an average piece for the floor you are
+  on. The character pane writes the AC with a "~", as "~10.5", and the to-hit and crit the same
+  way. While you wield an unidentified weapon it writes "? dps". Against a creature whose equipment
+  is unidentified the rate is counted with average equipment, written "~2.10 dps" in the pane and
+  "about 2.10 dps" in a weapon's description.
 * Plate armor, the heaviest body armor, turns up from floor 6. It has the most AC and is the one
   armor that turns part of every blow. You attack two fifths slower in it and walk slower than in
   chain mail. Blessed plate slows your attacks only a quarter.
+* Body armor has a weight class that sets how fast you walk and attack. With nothing on you walk
+  a tenth quicker than a turn a step. Leather armor walks at a normal pace, and chain mail a
+  little slower. Chain mail adds a tenth of a turn to each melee blow. A shield adds a tenth to
+  each blow and does not slow your walking. An armor's description says how much it slows your
+  walking and your attacks, and putting it on or taking it off says what changed.
+* A padded jacket is a light body armor that is easier to move in than leather and protects less.
+* You can use a shield cut for another size, such as a small one a goblin dropped. It gives 1.0
+  less AC, and its description shows the loss, as in "AC 2.0 - 1.0 (wrong size)". Other armor
+  still fits only its own size. Goblins can now carry a shield of your size the same way.
+* The oil of resizing is the first oil. It turns up in place of some of the potions and scrolls
+  lying about, as a vial of colored oil until you know it. Use it with `q` and pick what to put it
+  on. It cuts a piece of armor that is not metal for you, so you can wear the small armor goblins
+  drop. Chain mail and plate armor are metal, and the oil runs off them. The oil is used up
+  either way.
 * `/` opens a search panel listing every item you remember on this floor, nearest walk first,
   with how far away each is and how long ago you saw it. Items are named only as well as you made
   them out. Typing narrows the list, and choosing an item shows the way to it on the map without
@@ -90,30 +235,67 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   where the movement keys pan the view and hover mode is on so pointing at a match shows what lies
   there. Tab, Escape or a click on the bar brings the list back. While the search is open, matching
   items come first in a pile's lists. It is in the modern action catalog as Find an item.
-* A key in a list of items puts up a menu of orders: `r` in the modern scheme and `=` in the
-  traditional one. The inventory, drop and other lists of what you carry sort by letter, name,
-  weight or class, and the pick-up list by letter, name or class. Letter order is the default.
-  Sorted by class, a heading names each class, and the highlight steps over the headings. In the
-  food bag the key picks one of its six sorts. Each list keeps its order until you quit.
+* A key in a list of items puts up a menu of orders, `r` in the modern scheme and `=` in the
+  traditional one. The inventory, drop and other lists of what you carry sort by inventory, name,
+  weight or class, and the pick-up list by as found, name or class. Inventory order and as found
+  are the defaults. Sorted by class, a heading names each class, and the highlight steps over the
+  headings. In the food bag the key picks one of its six sorts. Each list keeps its order until
+  you quit.
+* A "Pickup rules" row on the options screen opens an ordered list of rules that
+  say what you pick up as you walk. Each rule names a sort of item, or anything, and may ask
+  whether you put it down, know it is cursed or blessed, have identified it, carry a pile it
+  stacks with, hold it in your quiver, whether it has spoiled, and whether it is a melee weapon
+  or armor better than the one you use. The first rule that matches an item says take or leave,
+  and a last row says what happens to everything else. `+` adds a rule, `-` removes one, `[` and
+  `]` move one up and down, and Enter edits one. The rules you start with pick up what the game
+  always picked up, and Reset puts them back.
+  + A rule that asks whether a weapon or a piece of armor is better than yours counts one you
+    have not identified as better, since it is worth a look.
+  + Gold is a rule like any other, so a list without it leaves gold on the floor, and `X` then
+    does not walk to gold.
+  + During play the rules change your character and are kept in the save and the replay. From
+    the title screen they set what a new character starts with, in `options.json`.
+  + A bot can change the rules at any point in a run with the `configure` action, in a new
+    optional `pickup` field. It takes no turn.
+* An "Explore" row on the options screen opens the settings for `X`. They set how far a small
+  pocket may be and still come first, how large a pocket may be, and whether `X` walks to gold, to
+  what automatic pickup takes, and to items too far off to read. They also say whether it
+  finishes a room or a corridor before it leaves. Each thing that stops a walk can be turned off.
+  Two new stops can be turned on, for a creature attacking you, hit or miss, and for finding
+  the stairs down. The defaults are the explore you know.
+  + Drink when thirsty is on by default. With it on, `X` drinks from the skin just before thirst
+    sets in and walks on, and never drinks more than it needs. With it off, or with an empty skin,
+    `X` stops when you grow thirsty. `X` also walks to a fountain it knows of once your waterskin
+    is empty or you are thirsty, drinks, and fills the skin before it goes on. It tops the skin up
+    at any fountain it crosses.
+  + Eat when hungry is on by default. With it on, `X` eats from the food bag once hunger first
+    tells on you, at 6 hours, and walks on. It eats what `e` eats, the food that will spoil first,
+    and keeps rations for last. It eats rotten food only when you are starving and nothing else is
+    left, and it never eats a corpse. With an empty bag, `X` walks on. With the setting off, `X`
+    stops when hunger sets in.
+  + Drop rot when safe is on by default. With it on, rotten food and putrid masses in your pack or
+    food bag are dropped, one stack a turn, when you wait, rest or explore. It happens only while
+    no creature is in sight and no blow has been struck either way for 8 turns. Each drop writes
+    one line, and a rest or an explore goes on past it.
+  + During play these settings change your character and are kept in the save and the replay.
+    From the title screen they set what a new character starts with, in `options.json`.
+  + `--explore` sets them for one run, as in `--explore reach=2,gold=off,stop=attacked+stairs`,
+    and leaves the file unchanged. It also applies to a character you carry on.
+  + A bot can change them at any point in a run with the `configure` action, which takes no
+    turn.
 * While `X` explores, the line under the map says what it is doing beside the floor, such as
   "Floor 7 - Walking to fountain" or "Picking up 3 arrows". Items are named as well as you have
   made them out. Filling the waterskin pauses a moment at the start so you can read it. On a narrow
   screen the floor stays and the rest is cut short. When the walk stops the floor shows alone.
-* The backquote turns hover mode on and off. With it on, the items on the map square under the
-  pointer show in a box beside the pointer instead of in the info panel. The box's first line names
-  a sconce, door, staircase or fountain on the square, so a square with one of those and no items
-  gets a box too. The box waits until the pointer has rested on a square for a third of a second,
-  so moving the mouse across the map draws nothing. It sits beside the square, turns to the other
-  side near an edge, and comes down on any key, a click, a turn, a menu or the pointer leaving the
-  map. It is in the modern action catalog as Hover box.
+* A walk to the stairs or to a square you picked says where it is going under the map, as `X`
+  does: "Walking to stairs down", "Walking to stairs up" or "Walking to chosen location". A walk
+  started from the right-click menu names its errand, such as "Going to open door" or "Going to
+  pick up a dagger". A rest says "Resting", and filling the waterskin at a fountain says
+  "Filling your waterskin". Each goes away when the walk or the rest ends.
 * While `X` explores, the map shows the way to the square it is heading for, in a fainter green
   than a way you draw. It shows only when more than two steps are left, and changes when explore
   changes its mind. When the walk stops it stays a few seconds and then fades. Your own route,
   a click, a new walk or a turn takes it off at once. Themes have a new color for it.
-* The debug console's `save-copy <path>` writes a copy of the game to a file, from the working
-  directory or at an absolute path, and says where it went. It refuses to replace a file unless
-  given `-f`. The copy loads like any save, and the running game and its replay log do not
-  change. Tab completes the path.
 * A right click on a square of the map opens a menu of what you can do there. It offers Examine,
   Walk here, Open, Close, Spike, the stairs, Drink and Fill at a fountain, and Pick up, shown with
   their keys and dimmed when they cannot be done now. A square out of reach shows the way to it
@@ -121,92 +303,16 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   key, click or interruption on the way drops it. Spike asks "Spike the door?" before the spike
   goes in, as `c` does. With the examine cursor on the map, `m` opens the same menu in both
   control schemes. A right click that moves more than a cell still drags the view.
-* Putrid mass. Food that spoils now goes putrid at three times the turns it keeps fresh, after
-  stale and rotten. Putrid food in your food bag turns into putrid masses in your pack, or at
-  your feet when the pack is full, and the message log says so. Food on the floor turns into
-  putrid masses where it lies. Putrid masses stack without limit, weigh 1, never spoil and cannot
-  be eaten. Automatic pickup takes one only when it stacks with one you carry. Putrid masses on the
-  floor vanish after 1,000 turns there, so floors do not fill up with them. Those in your pack
-  keep.
-* Food. Fourteen kinds lie about the floors in five families: grain, meat, fruit, nuts and
-  cheese, and roots and herbs. Food you pick up goes in a food bag that holds weight 40, takes
-  no pack letter and costs no pace. If the bag has no room, the food stays on the floor.
-  Automatic pickup and `X` take food when the bag has room. You start with two rations.
-* Floors 1 to 3 hold the most food. Floors 4 to 7 hold very little, often one item, so you live
-  on what you carry down and what you kill. Floors 8 to 10 hold a little more again.
-* Food goes stale and then rotten as it ages, except rations, which keep. Stale food feeds half as
-  much. Rotten food stays in the bag, and eating it makes you sick for a while: every blow and
-  shot lands less often. The line that says food in your bag has turned names the food as it was
-  before it turned.
-* Eating fresh food gives a buff for 300 turns by family. Meat makes you quicker, fruit eases
-  thirst, nuts and cheese steady your aim, and roots and herbs steady your hand. Grain feeds the
-  most and gives no buff. A buff does not stack with itself. Stale food gives half the buff.
-* Eating stops when you are full. Food you could not finish stays in the bag, partly eaten. If
-  you are too full to eat at all, you are told so and no turn passes.
-* Beasts, goblins, orcs and ants leave a corpse when they die. Undead leave a putrid mass and
-  bones, or bones alone for a skeleton. Picking up a fresh beast corpse cuts it into fresh meat
-  for the bag. A small or medium beast gives one piece and a large one gives two. A piece feeds
-  less than an apple, so meat helps but does not feed you on its own. A fresh piece also eases
-  your thirst by 15 minutes, a stale one does nothing for it, and a rotten one makes you 30
-  minutes thirstier. A corpse rots to a putrid mass about 300 turns after death.
-* You can eat a corpse where it lies only when you are starving, after 60 hours without food. Until
-  then the pick-up menu shows it as a dimmed row that says "eat when starving". Once you are
-  starving the row says "eat some (starving!)", and a fresh beast corpse gets that row as well as
-  the one that cuts it.
-* Your character is human. Eating a human corpse is cannibalism: the pick-up menu marks the row
-  "cannibalism", and the first meal of one makes you a cannibal for good, which the game tells
-  you and keeps in your save. No human corpses turn up in the dungeon yet.
-* Achievements. Your save keeps each one you earn, with the turn and the time you earned it. The
-  game tells you when you earn one, and the character pane lists them under your scores. The
-  screen a run ends with lists them too. The first is "cannibal", for the first meal of your own
-  kind.
-* Menu rows you cannot choose have a color of their own in the theme editor. In the Default theme
-  it is brighter than before and reads at 6 to 1 against the ground.
-* Picking up everything on a square passes over a corpse that cannot be cut, and says why only
-  when nothing else was picked up. Automatic pickup never cuts a corpse.
-* Goblin, orc and werewolf corpses are never cut up. When you are starving you can eat one where
-  it lies, but each meal of one takes 1 off your maximum hit points for good, and you are told
-  so.
-* Beasts sometimes leave a part beside their corpse. Wolves leave a liver or a fang, bears a heart
-  or a claw, boars a liver or a tusk, snakes their eyes or their skin, and ants a glob of jelly or
-  a mandible. Each part turns up about one death in four. Rats leave a tail about one death in
-  ten. Goblins, orcs and werewolves never leave parts.
-* The edible parts go in the food bag, spoil like fresh meat and feed only a little. Eating a
-  fresh one gives a strong buff for 600 turns. A liver closes your wounds three times as fast, a
-  bear heart adds 2 to your melee damage, snake eyes let you see 4 squares around you in the
-  dark, and ant jelly makes you quicker than a meal of meat does. Each buff shows as a pill.
-* The inedible parts go in the pack on the food page and stack by kind. They never spoil. They
-  are kept for alchemy and do nothing yet.
-* A food bag screen lists what is in the bag, with stale, rotten and partly eaten food named so,
-  and what each stack weighs. It also lists any corpse you are standing on. It opens sorted in the
-  order `e` eats, so the food `e` would eat is first and rotten food last. Left and Right sort it
-  instead by weight, type, value, name or freshness, and the bag opens on that sort until you quit.
-  Pick a row to eat it or drop it. Press `E` to open it, or pick the food bag row at the end of
-  the inventory. With modern controls it is in the inventory and in the action catalog under Items.
-* `e`, or `Ctrl+E` with modern controls, eats with no menu. It eats the food that will next go
-  stale, rotten or putrid, and between two that turn together, the one further along. Rotten food
-  is passed over while anything else is left. When only rotten food is left, you are asked first.
-  Picking rotten food in the food bag and choosing eat asks the same question.
-* Two rows end every page of the food bag. `+` eats all the food that turns within the hour,
-  soonest first, until you are full. `-` drops all the rotten food and putrid masses in the bag
-  and the pack. Each meal or drop takes its turn, and either stops at once if you are hurt or a
-  creature comes into view.
-* Food buffs and being sick each show as a short labeled pill in the character pane, with no bar
-  and no count. Pills sit side by side and wrap to the next line when a line fills. Buffs are
-  green and debuffs are red. Both colors are in the theme editor, and the pills and their text
-  read at 4.5 to 1 or more in every built-in theme.
-* Fountains, drawn as `{`. Floor 1 always has one in the room you start in, a few steps from the
-  stairs. Below it a floor has one in a room: three floors in four on floors 2 to 4, one in four on
-  floors 5 to 7, and a little under half on floors 8 to 10. On floors 8 to 10 you never go more
-  than four floors in a row without one. The amulet chamber has none. The fountain color is in the
-  theme editor and reads at 4.5 to 1 in every built-in theme.
-* Standing on a fountain you can fill your waterskin, one turn for each unit, until it is full or a
-  creature comes into view, and drink from it for free, which takes away all your thirst. In the
-  traditional controls `U` drinks and then fills. In the modern controls both are in the `f`
-  actions list.
-* Explore walks to a fountain it knows of once your waterskin is empty or you are thirsty, drinks,
-  and fills the skin before it goes on. It also tops the skin up at any fountain it crosses.
-* Drinking any potion also eases your thirst a little, by about 15 minutes.
+* The backquote turns hover mode on and off. With it on, the items on the map square under the
+  pointer show in a box beside the pointer instead of in the info panel. The box's first line names
+  a sconce, door, staircase or fountain on the square, so a square with one of those and no items
+  gets a box too. The box waits until the pointer has rested on a square for a third of a second,
+  so moving the mouse across the map draws nothing. It sits beside the square, turns to the other
+  side near an edge, and comes down on any key, a click, a turn, a menu or the pointer leaving the
+  map. It is in the modern action catalog as Hover box.
+* With the modern controls, `t` throws something, and `T` throws the item you last threw at the
+  nearest enemy with no aiming. If you have none of it left, `T` asks what to throw first. The
+  action menus offer Throw at nearest enemy too.
 * The color theme editor opens on a Themes list: the game's three themes, then every theme in the
   `themes` folder by name. Press `Enter` on one to use it. The theme you are using is marked, and a
   theme file you drop into the folder shows up the next time the editor opens.
@@ -225,113 +331,30 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * A haste, a slow or a blindness on you gets its own bar in the character pane, below the
   experience bar. The bar shows the effect's name and the turns it has left, empties as it wears
   off, and goes away when it ends. The three bar colors are in the theme editor.
+* Menu rows you cannot choose have a color of their own in the theme editor. In the Default theme
+  it is brighter than before and reads at 6 to 1 against the ground.
+* The debug console's `spawn` takes a size, as in `spawn small shield`, an item level, as in
+  `spawn l5 long sword`, a quality word, as in `spawn 12 fine arrow`, and a named bonus, as in
+  `spawn keen dagger of piercing`.
+* The debug console's `save-copy <path>` writes a copy of the game to a file, from the working
+  directory or at an absolute path, and says where it went. It refuses to replace a file unless
+  given `-f`. The copy loads like any save, and the running game and its replay log do not
+  change. Tab completes the path.
 * The game emits a `stat_changed` event each time one of the character's stats changes. It names
   the stat, the old and new values, and the cause. It covers hit points, maximum hit points,
   experience, level, the five attributes, gold, armor class, to-hit, melee and ranged damage
   dice, ranged to-hit and speed, which it names `pace`. Bots read it in the event stream and the
   events file holds it.
-* An "Explore" row on the options screen opens the settings for `X`. They set how far a small
-  pocket may be and still come first, how large a pocket may be, and whether `X` walks to gold, to
-  what automatic pickup takes, and to items too far off to read. They also say whether it
-  finishes a room or a corridor before it leaves. Each thing that stops a walk can be turned off.
-  Two new stops can be turned on: a creature attacking you, hit or miss, and finding the stairs
-  down. The defaults are the explore you know.
-* During play these settings change your character and are kept in the save and the replay. From
-  the title screen they set what a new character starts with, in `options.json`.
-* `--explore` sets them for one run, as in `--explore reach=2,gold=off,stop=attacked+stairs`, and
-  leaves the file unchanged. It also applies to a character you carry on.
-* A bot can change them at any point in a run with the `configure` action, which takes no turn.
-* Rats come in packs from the first floor and giant rats from the second. Wolves hunt in packs of
-  two or three from the third floor and circle round to your back. Boars come from the third
-  floor, giant snakes lie alone from the fourth and bears from the fifth. Werewolves lead wolf
-  packs from the sixth floor down to the tenth.
-* Beasts fight every other band of creatures, other beasts included.
-* Skeletons and zombies share rooms from the second floor. They walk straight at you, never run
-  and go on looking for you a long time. A skeleton often carries an old weapon and fights with it.
-* The undead fight every band of creatures that is not undead.
-* Imps come alone from the fourth floor. They are fast and hard to hit, open doors, run when hurt
-  and fight every other band of creatures.
-* Gelatinous cubes come from the fifth floor. They are slow and tough, and often hold coins and
-  potions.
-* Stone and iron golems guard the floors below the fifth, and stone golems go down to the
-  tenth. A golem fights only you, and no other creature fights it.
-* The dungeon is ten floors deep, and the amulet chamber lies under floor 10. Below floor 5 the
-  slimes, goblins, ants and shallow beasts give out one by one. Orcs grow commoner with depth.
-  Werewolves and stone golems hold floors 6 to 10, and iron golems floors 8 to 10.
-* From floor 5 down, rooms hold more creatures, and from floor 7 down more rooms hold any. Floors
-  below floor 5 are drawn larger, up to a third larger on floor 10.
-* Gold piles below floor 5 are larger. Items on floors 8 to 10 can be up to +4, and orc archers
-  carry more +1 arrows the deeper they live.
-* Ulgroth, the orc warlord, guards the amulet with two orcs and an orc archer. The chamber is now
-  a landing behind a shut door and a long pillared hall. His band hears you on the stairs and comes
-  to the door. He wears chain mail and a shield, swings a long sword, and does not run.
-* Experience levels past 9 need half again as much as the level before, in place of twice as
-  much, so you keep gaining levels on the deeper floors.
-* Body armor has a weight class that sets how fast you walk and attack. With nothing on you walk
-  a tenth quicker than a turn a step. Leather armor walks at a normal pace, and chain mail a
-  little slower. Chain mail adds a tenth of a turn to each melee blow. A shield adds a tenth to
-  each blow and does not slow your walking.
-* A padded jacket, a light body armor that is easier to move in than leather and protects less.
-* Creatures in armor are slowed by the same rule. Goblin scouts wear small leather armor.
-* A new goblin warrior comes alone or in pairs on the first four floors. It has a dagger, strikes
-  quickly and dies quickly. Most wear small leather armor, some a masterwork suit, and a few a
-  padded jacket, which makes them quicker still.
-* A creature's own hide counts as its body armor when it wears none. Rats, wolves and imps walk
-  a tenth quicker than a turn a step. Bears and zombies walk a little slower, and gelatinous cubes
-  and golems slower still.
-* The Scores section shows your walking pace and your melee damage per turn, as "1.57 dps".
-* A weapon's description gives the damage per turn you would do with it in your armor, against
-  the creature you are fighting or against armor class 2.
-* An armor's description says how much it slows your walking and your attacks, and putting it on
-  or taking it off says what changed.
-* Fighting, missiles, wand bolts and breaking doors make noise. A sleeping creature that hears it
-  stirs, stands still for a turn, then searches toward the sound. Awake creatures head for the
-  sound. Noise goes around walls and is muffled by shut doors. A thrown rock draws creatures to
-  where it lands.
-* You hear fighting and other noise from out of sight, with the direction it came from, once
-  every ten turns for each kind of sound. A blinking note on the map points toward it.
-* A noise bar, marked with a note, shows how far your recent noise carried and falls as turns
-  pass. For one turn after you make a noise, the map tints the squares it reached, brightest at
-  the source. A ring spreads out from you first unless motion is off. The colors are in the
-  theme editor.
-* You get hungry and thirsty. Both build every turn, and a turn is ten seconds. Eating takes
-  hunger away by what the food feeds, and drinking takes thirst away. Hunger first tells on you
-  after 6 hours, makes you hungry at 12, famished at 24 and starving at 60, and kills you after
-  six weeks. Thirst makes you thirsty at 7 hours, parched at 24 and dehydrated at 48, and kills
-  you at 72. Dying of thirst shows a few hours before that.
-* Hunger and thirst wear you down by degrees rather than in steps, and the two add together. As
-  they grow you walk and act more slowly, heal more slowly, land fewer blows, hit for less, and
-  your scores sink toward 3. A little hunger is a small drag. Starving and dehydrated together
-  leave you nearly helpless. Near the end you stop healing and lose hit points, faster as it gets
-  worse.
-* A waterskin of 20 units starts full. Each drink from it takes away 75 minutes of thirst, so a
-  full skin is about a day of water. You drink only when you choose to.
-* The character pane names each hunger and thirst stage in a pill, with no count, and shows the
-  waterskin as `water 7/20`.
-* `D` drinks one unit from the waterskin, and `Ctrl+D` does it under modern controls. The action
-  catalog lists it as Drink water. You cannot drink when you are not thirsty at all, and that
-  costs no turn.
-* A death from hunger or thirst has its own line on the end screen.
-* A new explore setting, Drink when thirsty, is on by default. With it on, `X` drinks from the
-  skin just before thirst sets in and walks on, and never drinks more than it needs. With it off,
-  or with an empty skin, `X` stops when you grow thirsty.
-* A new explore setting, Eat when hungry, is on by default. With it on, `X` eats from the food bag
-  once hunger first tells on you, at 6 hours, and walks on. It eats what `e` eats, the food that
-  will spoil first, and keeps rations for last. It eats rotten food only when you are starving
-  and nothing else is left, and it never eats a corpse. With an empty bag, `X` walks on. With the
-  setting off, `X` stops when hunger sets in.
-* A new explore setting, Drop rot when safe, is on by default. With it on, rotten food and putrid
-  masses in your pack or food bag are dropped, one stack a turn, when you wait, rest or explore.
-  It happens only while no creature is in sight and no blow has been struck either way for 8
-  turns. Each drop writes one line, and a rest or an explore goes on past it.
-* Bots get `drank`, `hunger_stage` and `thirst_stage` events, and a `drink` action. The `over`
-  event names the cause of a death from hunger or thirst.
-* `--trial` games run without hunger and thirst, because the trial bot never eats or drinks.
-  `--trial-sustenance` turns them on.
+* Bots get `drank`, `hunger_stage` and `thirst_stage` events, and `drink` and `cut` actions. The
+  `drank` event says how many turns of thirst the drink took away, and a potion that eases
+  thirst writes one with source `potion`. The `over` event names the cause of a death from hunger
+  or thirst. A `pickup` of a corpse is refused with `bag_full` when the food bag has no room for
+  any of its meat, and with `bag_short` when it has room for only some. `cut` cuts a corpse with
+  room for some of its meat and leaves the rest on the floor. It is refused with `bag_full` when
+  there is no room, and `legal` lists it only when there is room.
 * The bot observation gives the character's hunger stage, thirst stage, the water in the
   waterskin with its capacity, the exact hunger and thirst debts in turns, and the severity the
-  penalties read, from 0 to 1. The keys are left out when hunger and thirst are off. The `drank`
-  event says how many turns of thirst the drink took away.
+  penalties read, from 0 to 1. The keys are left out when hunger and thirst are off.
 * The bot observation gives the food bag: how many items it holds, its weight and limit, and each
   stack's id, name, count, family, freshness, whether it spoils, how much it feeds and its weight.
 * The bot observation gives the new combat numbers. An item gives its level, quality, to hit,
@@ -340,43 +363,102 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   Its stats are left out until it is identified, and only its obvious affixes are named. A piece
   of armor gives the slot it goes in, `worn_on`, as soon as its kind is known. The character gives
   accuracy, crit, crit multiplier, lucky, AC, DR, dodge, parry and deflect. A creature in full
-  view gives its hit points, how often each side lands, the dps each way, and whether its gear is
-  identified. Every new number is a raw fixed-point integer.
+  view gives its hit points, each side's chance to cause damage, the damage per turn each way, and
+  whether its equipment is identified. Every new number is a raw fixed-point integer.
+* `--no-frame-rate` draws runs, explores and travels as fast as the game can work them out, for a
+  session nobody is watching.
+* `--trial` games run without hunger and thirst, because the trial bot never eats or drinks.
+  `--trial-sustenance` turns them on.
 * Replay exports are format 4. The header gives `scale` and `chance_scale`, the numbers a
   fixed-point value and a chance are divided by.
 
 ### Changed
 
-* The amulet has a different name each game, one of ten: The Mighty Amulet of MacGuffin, The Dire
-  Amulet of Direness, The One, True Amulet, The Amulet of Blatant Plot Device, The Amulet of
-  Unspecified Power, The Ancient Amulet of Antiquity, The Extremely Important Amulet, The Amulet
-  at the Bottom of the Dungeon, The Legendary Amulet of Legend, or The Amulet of Gosh, Whatever,
-  Sheesh. A saved game and a replay keep their names.
+* Combat runs on new rules. A blow can take a fraction of a hit point. Messages show the damage
+  rounded to a whole number, and a hit that rounds to 0 is a graze, as in "You graze the orc."
+* Hit points are kept in hundredths, for you and for every creature. The screen still shows whole
+  numbers, rounded up.
+* A creature's hit points are rolled from a range for its type, most often near the middle,
+  instead of from dice. The averages are about as before, and a little less spread out.
+* Every enemy has fixed fighting numbers of its own, the same on every floor. Each enemy fights
+  a typical character on its shallowest floor about as it did before. Your accuracy grows with
+  your level, and so does your armor, so an enemy you meet again deeper down causes damage less
+  often and falls faster. Creatures fight each other more slowly than before.
+* Weapons and armor no longer carry a plus. Each piece has an item level from the floor it turns
+  up on, and a quality that says how good this one is. Both size its numbers: to hit, damage, AC
+  and DR. A deeper piece is a little better, about a sixth better by floor 10, and quality moves
+  a piece up to a fifth either way. Dodge, parry, deflect and crit stay the same on every piece
+  of a kind.
+* Your weapon, bow or sling adds a flat bonus to your damage that grows with its item level, from
+  nothing at level 1 to 3 from level 6. It stands in for the plus your weapon used to carry. With
+  it, each enemy takes as many of your attacks to kill as before on its shallowest floor, and hurts
+  you as much each attack. A deep enemy that could not touch you causes damage a little more often
+  than before, still rarely, and its attacks are lighter to match, so it takes as long to kill you
+  as before.
+* Arrows, stones, darts and rocks come crude, rough, plain, fine or superb in place of a plus,
+  and their name says which. An orc archer's arrows are fine more often the deeper it lives.
+* A cursed piece is from no deeper than the floor and is worse than most. A blessed one is better
+  than most.
+* A blessing no longer adds a hidden point to hit. A blessed weapon, bow, sling or missile gets
+  lucky more often. Blessed leather armor and chain mail turn part of every blow, a blessed
+  shield deflects more, a blessed padded jacket and boots dodge more, blessed gloves parry, and a
+  blessed cap makes attackers get lucky less often.
+* A damaged piece has 15% less of its numbers and a masterwork piece 10% more, in place of one
+  point either way.
+* A shield parries some blows and deflects some arrows, stones and darts, for you and for any
+  creature carrying one. A rapier parries some blows. A parried blow says so, as in "The orc
+  parries your blow."
+* A parry with a shield can stagger the attacker, who loses a turn, as in "Your shield staggers
+  the goblin scout." It works against you too. A shield's description says what a parry with it
+  does, as "a parry has a 10% chance to stun".
+* Dexterity makes you dodge more instead of adding to your armor. Leather armor, a padded jacket
+  and boots help you dodge.
+* Some blows crit and do half as much damage again, yours and every creature's. A dagger crits
+  most often. A mace ignores part of the armor that soaks blows.
+* The log says how each attack went. A crit hits hard, as "You hit the orc hard for 11.", and a
+  lucky hit says so, as "You get lucky and hit the orc for 3.". A dodge reads "The orc dodges."
+  and a shot turned by a shield reads "The arrow glances off the orc's shield.", where both read
+  as misses before. The same holds for attacks on you and for fights between creatures.
+* A weapon's description has a line for each of its numbers: to hit, damage as a range, as
+  "damage 2.5–6.5", crit, crit multiplier, how much of DR it ignores, parry, and lucky. A named
+  bonus shows on the line of the number it changes, as "crit +4.2% (keen +3.2%)", and so does a
+  known blessing. It gives what the weapon does in a turn on its own, as "3.8 dps", and in your
+  armor against the creature you are fighting, or against a typical creature of the floor when
+  you are fighting nothing, which reads "against a typical foe here".
+* A piece of armor's description shows its AC and any DR, dodge, parry and deflect, as "AC 2.4,
+  dodge 5.0%".
+* The name of an identified weapon or piece of armor ends with its numbers: to hit and damage per
+  turn for a weapon, as "long sword (+1.1, 3.9dps)", to hit and draw for a bow or a sling, and AC,
+  with any DR, for armor, as "plate armor (AC 6.2, DR 1.5)". Arrows, stones and other things you
+  shoot or throw show their damage, as "fine arrows (2.5–6.0)". The short names in the equipment
+  and pack rows and the lines about a shot in flight leave them out.
+* The character pane shows your AC as combat counts it, your own from your level and your armor's,
+  to one decimal, as "AC 9.4". Under it a row shows your dodge and parry, with DR before them and
+  deflect after them when you have any. The Scores section shows your walking pace, and under it a
+  row shows your to-hit and your crit chance with what you hold, and your melee damage per turn,
+  as "1.57 dps".
+* Looking at a creature shows its AC, and its DR, dodge, parry and deflect when they are above
+  zero, as "AC 21.8, parry 12.0%". It shows your chance to cause damage to it and your damage per
+  turn, and the same for it on you, as "you land 53.7% for 2.11 dps". While its equipment is
+  unidentified the figures are worked out with average equipment and say "about". While your own
+  weapon or armor is unidentified, the rate that reads it is left out.
+* The goblin warrior is now the goblin fighter, a stocky goblin in small chain mail with a mace.
+  It strikes more slowly than the warrior did and takes longer to kill, and is about as dangerous.
+* Each item on a square is remembered on its own. An item you looked at closely stays known
+  however the pile around it changes, and an item that turns up on a pile you read is only a
+  "spear" or a "potion" until you come close again. The look readout and the bot observation
+  name each item as well as you made it out.
+* The map shows the most interesting item on a pile rather than the one on top. Magic comes
+  first, then weapons and armor, then tools, light, gold and food, and a putrid mass or a
+  corpse never hides a spear.
 * When one command writes more messages than the message pane shows, the game waits for you to
   read them. The line under the map says "Press space to view log", and Space pages the messages.
   Until the last one shows, a key or a click that would act does nothing, and the "newer" label
   under the messages flashes. The keys that scroll the messages, Tab, Escape, help, the options,
   the message history and leaving still work.
-* The sort menu for carried items calls its first order "inventory" in place of "letter", with
-  both control schemes, and so does the help screen. The pick-up list calls that order "as
-  found" with the traditional controls too, as it already did with the modern ones.
-* Pressing `>` or `<` before you have seen a staircase that way now says "You have not yet found
-  a staircase down." or "You have not yet found a staircase up." Once you have seen all of a floor
-  that has none, it says "There is no staircase down on this floor." The command menu gives the
-  same reasons.
-* A corpse stays fresh for 600 turns, twice as long as the meat cut from it, and rots to a
-  putrid mass at 1,200. It used to turn stale at 150 and rot at 300. Meat cut from a corpse is
-  as far through its fresh time as the corpse was, so a corpse halfway to stale gives meat
-  halfway to stale. Before, the meat was always new.
-* For bots, `pickup` of a corpse is refused with `bag_full` when the food bag has no room for
-  any of its meat, and with the new reason `bag_short` when it has room for only some. `cut` still
-  cuts a corpse with room for some of its meat, and leaves the rest on the floor. `cut` is
-  refused with `bag_full` when there is no room, and `legal` lists it only when there is room.
 * The message pane draws every line your last command wrote in the bright color, however many
-  turns it took. Eating all the food about to turn, a rest, an explore or a walk shows all of its
-  lines bright, not only the last turn's.
-* The status pane lists your temporary effects, such as quickened, above the food and water
-  rows instead of below them.
+  turns it took. A rest, an explore or a walk shows all of its lines bright, not only the last
+  turn's.
 * Running goes on until you have a choice to make. A run follows a corridor round its bends, and
   stops where the corridor divides or opens into a room. Running beside a wall, you stop level with
   a gap or a door in it, open or shut, so you can go through. A run decides only from what you can
@@ -386,207 +468,58 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   sixteen a second, whatever the speed of the machine. That covers runs, explores, travels,
   visits, walks to a clicked square and walks to do something on a far square. You can see where
   you are going and press a key to stop close to where you want.
+* Pressing `>` or `<` before you have seen a staircase that way now says "You have not yet found
+  a staircase down." or "You have not yet found a staircase up." Once you have seen all of a floor
+  that has none, it says "There is no staircase down on this floor." The command menu gives the
+  same reasons.
 * With the modern controls, Throw is on the Combat page of the action menus as well as the Items
   page, after Fire and Fire at nearest enemy.
-* A named bonus on a cursed item can roll anywhere in its range, as it does on a plain item. It
-  used to roll only in the lower half.
-* Weapons and armor you use but have not identified count as an average piece for the floor you
-  are on, not for the first floor. The "~" AC, defenses, to-hit and crit on the character pane,
-  and the odds in the look and detail boxes, follow the floor as you go down.
-* The look box lists a creature's DR, dodge, parry and deflect only when they are above zero,
-  as "AC 21.8, parry 12.0%". AC is always there.
-* An item's own dodge, parry, deflect and DR penetration combine the way pieces do, as the
-  chance that at least one source comes through, instead of adding up. A shield that deflects
-  10% and carries an 18.4% suffix now deflects 26.6%, not 28.4%. A blessing counts as a source.
 * The debug console opens and closes on `~` instead of the backquote.
-* The character pane shows food and water as rough times rather than exact turns. The food line
-  gives about how long until you next grow hungrier, and the water line gives the water in the
-  skin out of 20 and about how long until you next grow thirstier. Once you are hungry or thirsty,
-  the line names the stage, and the time runs to the next stage or, at the last one, to death.
-  Times count ten seconds to a turn and round down to ten minutes, as "50m" or "4h10m". From ten
-  hours up they show whole hours, as "20h".
-* The food bag screen shows how long each stack feeds and, for food that spoils, about how long
-  until it turns stale, rotten or putrid. The title shows the water in the skin and how long it
-  lasts. A row too wide for the screen drops the spoiling time first, and then the feeding time.
-* Breaking a door down is heard along the floor's corridors rather than in a fixed square around
-  the door, and each swing at the door can be heard too.
-* The goblin warrior is now the goblin fighter, a stocky goblin in small chain mail with a mace.
-  It strikes more slowly than the warrior did and takes longer to kill, and is about as dangerous.
-* Bones go in your pack, one pile to a letter, rather than in the food bag. Bones in the food
-  bag of a saved game move to the pack when it loads, or to the floor under you when the pack is
-  full. Rotten flesh in a saved game turns into putrid masses when it loads, in the pack or at
-  your feet the same way, and where it lies on the floors.
-* Each item on a square is remembered on its own. An item you looked at closely stays known
-  however the pile around it changes, and an item that turns up on a pile you read is only a
-  "spear" or a "potion" until you come close again. The look readout and the bot observation
-  name each item as well as you made it out.
-* The map shows the most interesting item on a pile rather than the one on top. Magic comes
-  first, then weapons and armor, then tools, light, gold and food, and a putrid mass or a
-  corpse never hides a spear.
-* Golems guard a post. A stone or iron golem stands in a doorway or a corridor and sleeps there
-  through anything it sees or hears. It wakes when you step beside it or hit it.
-* A golem woken by a shot, a thrown thing or a bolt launches itself at you with surprising speed
-  for a few turns.
-* An awake golem follows you round corners, searches for you when it loses sight of you, and
-  breaks a shut door down in two to four blows. About eight steps from its post it gives up,
-  walks back, and goes to sleep there. It pays no heed to you on the way back, and it never heals,
-  so you can wear one down over several trips.
-* Golems walk more slowly, so you can get away from one even in chain mail, and they see you
-  from further off once they are awake.
-* A wand of striking is the bane of an iron golem. Its bolts hit an iron golem far more often
-  and do three times the damage.
-* Weapons and armor no longer carry a plus. Each piece has an item level from the floor it turns
-  up on, and a quality that says how good this one is. Both size its numbers: to hit, damage, AC
-  and DR. A deeper weapon does much more damage, and a level 10 weapon, bow or sling does 2.6
-  times the damage of a level 1 one. To hit, AC and DR grow little, about a sixth by level 10.
-  Quality moves a piece up to a fifth either way. Dodge, parry, deflect and crit stay the same on
-  every piece of a kind.
-* Arrows, stones, darts and rocks come crude, rough, plain, fine or superb in place of a plus,
-  and their name says which. An orc archer's arrows are sometimes fine.
-* A cursed piece is from no deeper than the floor and is worse than most. A blessed one is better
-  than most.
-* A blessing no longer adds a hidden point to hit. A blessed weapon, bow, sling or missile gets
-  lucky more often. Blessed leather armor and chain mail turn part of every blow, a blessed
-  shield deflects more, a blessed padded jacket and boots dodge more, blessed gloves parry, and a
-  blessed cap makes attackers get lucky less often.
-* A damaged piece has 15% less of its numbers and a masterwork piece 10% more, in place of one
-  point either way.
-* A weapon's description shows its to hit and its damage as a range, as "damage 2.5–6.5". A
-  piece of armor's shows its AC and any DR, dodge, parry and deflect, as "AC 2.4, dodge 5.0%".
-* A scroll of magic mapping shows the fountains on the floor as well as the walls, so you can
-  find water. It still never shows the stairs.
-* Floors 5 to 7 never go more than two floors in a row without a fountain, so one of them
-  always has water.
+* A description or a menu's item box no longer cuts off lines that do not fit. A long line wraps
+  onto the next row, and a box shows up to twenty lines. When the room beside a menu is too
+  narrow for the box to fit the screen's height, the box goes over the menu instead.
 * Saves from earlier versions cannot be loaded. The title menu still lists each one, faint, with
   the version that wrote it, and picking it says why. The file is left untouched on disk, and the
   version that wrote it still loads it.
 * Replays recorded by earlier versions cannot be played, checked or upgraded. The message names
   the version that recorded the replay, which still plays it.
-* Hit points are kept in hundredths, for you and for every creature. The screen still shows whole
-  numbers, rounded up.
-* A creature's hit points are rolled from a range for its kind, most often near the middle,
-  instead of from dice. The averages are about as before, and a little less spread out.
-* Combat runs on new rules with today's numbers. Every attack lands as often as before and does
-  the same damage on average, but a blow can take a fraction of a hit point. Messages show the
-  damage rounded to a whole number, and a hit that rounds to 0 is a graze, as in "You graze the
-  orc."
-* Every kind of creature has fixed fighting numbers of its own, the same on every floor. Your
-  accuracy grows with your level, and so does your armor, so an enemy you meet again deeper down
-  hurts you less often and falls faster. Creatures fight each other more slowly than before.
-* Enemies below the first floor are retuned. On the shallowest floor where it lives, each one
-  takes a planned number of turns to kill and costs you a planned share of your hit points, by
-  what sort of enemy it is: quick fodder, skirmishers, shooters, tough bruisers, the two golems,
-  and the orc warlord. Deep enemies hit you far more often than before, and many hit harder.
-  Three floors deeper, the same enemy dies in about two thirds as many turns.
-* The enemies of the first floor fight as before. The goblin scout aims worse, so that its
-  stronger sling wears you down no faster than it did.
-* You do 3% more damage for each level after the first, with blows, shots and throws.
-* A plain bow multiplies its arrow's damage by 1.1, and a plain sling its stone's by 1.3, so a
-  shot does most of what a blow does.
-* Orcs keep the full damage of their swords for now, so a group of them is a hard fight.
-* A named bonus is rare on the shallowest item level it can appear on and grows common over
-  the next two. Once "razor", "of sundering", "of the wind" or "adamant" is common, its weaker
-  form, "keen", "of piercing", "of the eel" or "tempered", turns up half as often.
-* A rat, a goblin warrior and an imp dodge some blows. A skeleton parries some blows and turns a
-  little of every blow that lands. An iron golem shrugs off part of every blow, a wand bolt
-  included.
-* A shield parries some blows and deflects some arrows, stones and darts, for you and for any
-  creature carrying one. A rapier parries some blows. A parried blow says so, as in "The orc
-  parries your blow."
-* A parry with a shield can stagger the attacker, who loses a turn: "Your shield staggers the
-  goblin scout." It works against you too.
-* Dexterity makes you dodge more instead of adding to your armor. Leather armor, a padded jacket
-  and boots help you dodge.
-* Some blows crit and do half as much damage again, yours and every creature's. A dagger crits
-  most often. A mace ignores part of the armor that soaks blows.
-* The damage rate in a weapon's description is worked out against a typical creature of the
-  floor you are on when you are fighting nothing, and it reads "against a typical foe here".
-* A weapon's description has a line for each of its numbers: to hit, damage, crit, crit
-  multiplier, how much of DR it ignores, parry, and lucky. A named bonus shows on the line of the
-  number it changes, as "crit +4.2% (keen +3.2%)", and so does a known blessing. It also gives
-  what the weapon does in a turn on its own, as "3.8 dps", above the rate against a creature.
-* A shield's description says what a parry with it does, as "a parry has a 10% chance to stun".
-* The character pane shows your AC as combat counts it, your own from your level and your armor's,
-  to one decimal, as "AC 9.4". Under it a row shows your dodge and parry, with DR before them and
-  deflect after them when you have any. Under the walking pace a row shows your to-hit and your
-  crit chance with what you hold, marked "~" while the weapon is unidentified.
-* The log says how each attack went. A crit hits hard, as "You hit the orc hard for 11.", and a
-  lucky hit says so, as "You get lucky and hit the orc for 3.". A dodge reads "The orc dodges."
-  and a shot turned by a shield reads "The arrow glances off the orc's shield.", where both read
-  as misses before. The same holds for attacks on you and for fights between creatures.
-* The name of an identified weapon or piece of armor ends with its numbers: to hit and dps for a
-  weapon, as "long sword (+1.1, 3.9dps)", to hit and draw for a bow or a sling, and AC, with any
-  DR, for armor, as "plate armor (AC 6.2, DR 1.5)". Arrows, stones and other things you shoot or
-  throw show their damage, as "fine arrows (2.5–6.0)". The short names in the equipment and pack
-  rows and the lines about a shot in flight leave them out.
-* Looking at a creature shows its AC, DR, dodge and parry, how often you land on it and for how
-  much in a turn, and the same for it on you, as "you land 53.7% for 2.11 dps". While its gear is
-  unidentified the figures are worked out with average gear and say "about". While your own
-  weapon or armor is unidentified, the rate that reads it is left out.
-* A description or a menu's item box no longer cuts off lines that do not fit. A long line wraps
-  onto the next row, and a box shows up to twenty lines. When the room beside a menu is too
-  narrow for the box to fit the screen's height, the box goes over the menu instead.
+* In the bot observation, the character's `hit_points` and `max_hit_points`, and an item's
+  `damage_average` and `damage_per_turn`, are raw fixed-point integers in place of rounded or
+  decimal numbers.
 
 ### Removed
 
 * The bot observation no longer gives an item's `enchantment`, `damage` dice or `armor`, or the
   character's `armor_class`. An unidentified item no longer gives the numbers of an average one.
-* The character's `hit_points` and `max_hit_points`, and an item's `damage_average` and
-  `damage_per_turn`, are raw fixed-point integers in place of rounded or decimal numbers. The
-  `_fixed` fields that carried them before are gone.
 
 ### Fixed
 
-* The inventory keeps the food bag row highlighted when you come back to it from the food bag,
-  whether you closed the bag, it closed because it was empty, or you ate or dropped something and
-  opened the inventory again. Before, the item above the bag row was highlighted instead.
+* `F` fires at the nearest enemy in the modern control scheme, as it does in the traditional
+  one.
 * With the modern controls, when you drop or use up an item from the inventory, the next opening
   highlights the row that took its place, not the first row of the page.
 * With the classic controls, Escape from an item's actions goes back to that item's row in the
   inventory, not to the first row of the page.
-* Picking up a corpse no longer cuts it when your food bag has no room for the meat. The corpse
-  stays where it lies, and the game says there is not enough room in your food bag. When the bag
-  has room for only some of the meat, the game says how many pieces fit and asks whether to cut
-  the corpse up. Yes cuts it, and the meat that does not fit lies on the floor. No leaves the
-  corpse and takes no turn.
-* The "Identify what?" menu says when a weapon or a piece of armor has its stats left to learn,
-  as in "(stats unknown)" or "(blessing and stats unknown)". Before, it said "(blessing unknown)"
-  even for a blessed dagger.
-* `F` fires at the nearest monster in the modern control scheme, as it does in the traditional
-  one.
-* A scroll of identify you have not yet named is read when nothing you carry has anything left to
-  learn. It is used up and you learn what it is. Before, it was refused and stayed unknown.
 * Menus laid out across the screen, such as save and quit, now move with the left and right
   arrows and `a` and `d`. `w`, `s` and the up and down arrows still move them. The control
   scheme chooser also takes `h` and `l`.
-* Meat says how fresh it is in its own name. A piece of meat reads "a piece of stale meat"
-  rather than "a stale piece of fresh meat".
-* A potion that quenches thirst writes a `drank` event with source `potion` for bots, as the
-  bot protocol says.
-* Food you looked at closely stays known when you see it again from across the room a few turns
-  older. Before, it went back to just "bread", and explore walked back to read it, then to the
-  next one, back and forth for ever.
+* The detail box beside a menu row goes away when the menu closes, however it closes. Before,
+  leaving the modern pick-up list with Escape left the box for the last row on the screen until
+  the pointer moved.
+* A scroll of identify you have not yet named is read when nothing you carry has anything left to
+  learn. It is used up and you learn what it is. Before, it was refused and stayed unknown.
+* A blessed scroll of minor teleport only takes you to a square you have seen. Aimed at a square
+  you have never seen, it fades with nowhere to go, as it does at a wall. Before, it took you
+  there whenever the hidden ground was open. A bot may aim it at any square it has seen, not
+  only at the creatures the legal actions list.
 * Explore no longer goes round the same squares for ever when it learns nothing. It turns
   toward somewhere else, and if it still comes back it stops with "You stop. You keep coming
   back to the same places." Explore is offered again once you move or see something new. Bots
   get the halt as `circling`. Your save keeps where explore stands in this, so a run you save
   and load carries on the same way.
-* Explore no longer walks back to a pile you have already read when food on it rots into a
-  putrid mass. A pile whose top item changed used to count as unread again.
 * Explore no longer stops with "You stop. You have been here already." when it has a reason to
-  turn back. Reading an item it walked over to read could send it back the way it came, and a
-  drink from the waterskin on the way counted as standing still. Both stopped the walk, and
-  pressing `X` again carried on.
-* The detail box beside a menu row goes away when the menu closes, however it closes. Before,
-  leaving the modern pick-up list with Escape left the box for the last row on the screen until
-  the pointer moved.
-* A blessed scroll of minor teleport only takes you to a square you have seen. Aimed at a square
-  you have never seen, it fades with nowhere to go, as it does at a wall. Before, it took you
-  there whenever the hidden ground was open. A bot may aim it at any square it has seen, not
-  only at the creatures the legal actions list.
-* The armor a goblin always wears, such as a goblin fighter's small chain mail, can be cursed or
-  blessed and rolls its level and quality, as other armor does. Before, it was always plain and
-  uncursed, so nearly every chain mail in the dungeon was safe to put on.
+  turn back, such as after reading an item it walked over to read. Before, that stopped the walk,
+  and pressing `X` again carried on.
 
 ## [0.7.0] - 2026-10-28
 
