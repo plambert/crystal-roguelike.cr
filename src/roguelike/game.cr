@@ -671,6 +671,13 @@ module Roguelike
       rest.starts_with?("Dungeon of ") ? "the fabled #{rest}" : "the #{rest}"
     end
 
+    # Gives the run *amulet* and *dungeon* as its names, where they are not
+    # `nil`. A replay's header holds the names its run had.
+    def rename(amulet : String?, dungeon : String?) : Nil
+      @world.rename amulet, dungeon
+      @lore.amulet = @world.amulet_name
+    end
+
     # How many spikes the character starts with.
     SPIKES = 3
 

@@ -118,20 +118,31 @@ module Roguelike
       @[JSON::Field(emit_null: false)]
       getter tester : Tester?
 
+      # What the run called the amulet and the dungeon. A rebuild takes
+      # these over the names the seed gives. `nil` in a file written before
+      # the names were kept.
+      @[JSON::Field(emit_null: false)]
+      getter amulet_name : String?
+
+      # :ditto:
+      @[JSON::Field(emit_null: false)]
+      getter dungeon_name : String?
+
       def initialize(@game_version : String, @crystal_version : String,
                      @seed : UInt64, @generate : Bool,
                      @streams : Hash(String, Int32), @player : String,
                      @source : String, @started_at : Time, @turn : Int32,
                      @log : Array(String), @state : String,
                      @run : String? = nil, @every : Int32? = nil,
-                     @continued : Carried? = nil, @tester : Tester? = nil)
+                     @continued : Carried? = nil, @tester : Tester? = nil,
+                     @amulet_name : String? = nil, @dungeon_name : String? = nil)
       end
 
       # Copies this header with different continuation metadata.
       def with_continued(continued : Carried?) : Header
         copy = Header.new @game_version, @crystal_version, @seed, @generate,
           @streams, @player, @source, @started_at, @turn, @log, @state,
-          @run, @every, continued, @tester
+          @run, @every, continued, @tester, @amulet_name, @dungeon_name
         copy.format = @format
         copy
       end

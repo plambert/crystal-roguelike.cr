@@ -351,7 +351,7 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   Amulet of Direness, The One, True Amulet, The Amulet of Blatant Plot Device, The Amulet of
   Unspecified Power, The Ancient Amulet of Antiquity, The Extremely Important Amulet, The Amulet
   at the Bottom of the Dungeon, The Legendary Amulet of Legend, or The Amulet of Gosh, Whatever,
-  Sheesh. A saved game keeps its names.
+  Sheesh. A saved game and a replay keep their names.
 * When one command writes more messages than the message pane shows, the game waits for you to
   read them. The line under the map says "Press space to view log", and Space pages the messages.
   Until the last one shows, a key or a click that would act does nothing, and the "newer" label

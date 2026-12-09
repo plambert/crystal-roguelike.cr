@@ -391,7 +391,9 @@ module Roguelike
           run: rebuilt?(state) ? nil : @game.to_json,
           every: @every,
           continued: carried,
-          tester: Tester.current
+          tester: Tester.current,
+          amulet_name: @game.world.amulet_name,
+          dungeon_name: @game.world.dungeon_name
       end
 
       # Whether the seed, the name and the log rebuild the run as it stands.

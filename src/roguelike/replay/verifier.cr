@@ -62,7 +62,9 @@ module Roguelike
         run = header.run
         return Game.from_json run if run
 
-        rebuild header.seed, header.generate?, header.player, header.log
+        game = rebuild header.seed, header.generate?, header.player, header.log
+        game.rename header.amulet_name, header.dungeon_name
+        game
       end
 
       # :ditto:

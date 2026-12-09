@@ -128,6 +128,13 @@ module Roguelike
       @dungeon_name || World.dungeon(@seed)
     end
 
+    # Gives the run *amulet* and *dungeon* as its names. A `nil` keeps the
+    # name it has.
+    def rename(amulet : String?, dungeon : String?) : Nil
+      amulet.try { |name| @amulet_name = name }
+      dungeon.try { |name| @dungeon_name = name }
+    end
+
     # Gives the run the names it has, or the ones its seed gives.
     private def name : Nil
       @amulet_name ||= World.amulet(@seed)

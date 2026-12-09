@@ -4082,15 +4082,16 @@ corner. A trial of the feature needs groups, which arrive with the swarms and sp
   The amulet is a proper name, marked by `ItemFacts#proper`, and the namer gives it no article,
   count or condition words. Each run names it with one of the ten names in `World::AMULETS`, and
   names the dungeon with one of the sixteen in `World::DUNGEONS`. `World.amulet` and
-  `World.dungeon` pick them from the seed, each on a stream of its own, so no other roll moves
-  and all 160 pairs can occur. The save holds both as `World#amulet_name` and
-  `World#dungeon_name`, so a run keeps them if the lists change. A save without them takes the
-  names its seed gives. Neither is in a fingerprint. A replay starts from the seed and shows the
-  names the seed gives. `Game` copies the amulet's name onto its lore for the namer. A new run's
-  log starts with `Game.arrival`, which names both. `Play#start_as` puts "<name> enters the
-  dungeon." after it and shows the opening as one batch. When the batch is taller than the log
-  pane, the pane parks on its first row and the unread log hold waits until the person has paged
-  to the end. A loaded run and a recorded run never hold at the start.
+  `World.dungeon` pick them from the seed, each on a stream of its own, so no other roll moves and
+  all 160 pairs can occur. The save holds both as `World#amulet_name` and `World#dungeon_name`, so
+  a run keeps them if the lists change. A save without them takes the names its seed gives. Neither
+  is in a fingerprint. A replay's header holds both as optional fields, and a rebuild from the
+  header takes them. A header without them gives the names the seed gives. `Game` copies the
+  amulet's name onto its lore for the namer. A new run's log starts with `Game.arrival`, which
+  names both. `Play#start_as` puts "<name> enters the dungeon." after it and shows the opening as
+  one batch. When the batch is taller than the log pane, the pane parks on its first row and the
+  unread log hold waits until the person has paged to the end. A loaded run and a recorded run
+  never hold at the start.
 * The proving ground has no depth. Its down staircase still ends the run as a win, so
   `--no-generate` and every spec written against the shipped floor keep working.
 * The first row of the sidebar reads `D2 Lv 1`. The rule under the map names the floor: `Floor 2`,
