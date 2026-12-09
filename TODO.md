@@ -301,6 +301,67 @@ it, so light removes their bonuses or counteracts their abilities. A torch has a
 these enemies, but a full region of magical light strips them significantly. The wand of light is
 in the light, darkness and burning squares item below.
 
+### Skills
+
+Each weapon has a skill, such as archer for bows, that increases as the character uses it. Time
+equipped also very slowly increases it. Armor types have skills as well.
+
+Arcane knowledge is a skill that increases the chance that the character recognizes a magical item
+as magical upon examining it, close enough to know "masterwork", for example. Maybe a normal
+character has a 1% chance, while a character with high arcane has a 20% chance.
+
+Levels give skill points that can be assigned to skills, which is the fastest way to raise them.
+There has to be a trade-off, with not enough skill points to max more than a few, at the cost of any
+skill in the others.
+
+### An examine action
+
+An examine action lets the character spend a lot of time examining an item, with a chance to
+identify at least some aspects. It triggers curses that come from use, such as a cursed weapon
+ending up stuck in the slot. Prompts make clear the amount of time required. The time scales with
+the arcane knowledge skill in the skills item above. Until skills are implemented, it uses the
+character level.
+
+### Stamina and sleep
+
+A stamina system. The character's actions deplete a stamina bar, which represents a day's worth of
+effort. The primary way to replenish it is to sleep. The character is assumed to have a bedroll, but
+improved bedrolls are allowed, with less time for equal stamina recovery, or some sort of long-lived
+buff. There are also buffs for camping near a campfire or bonfire, in a bed, and so on. The
+campfires and bonfires are in the item above.
+
+Need to implement wandering enemies soon before or after, as in the item below.
+
+### Wandering enemies
+
+Some enemies arrive on a floor randomly, either from a spawner which can be destroyed, such as giant
+ant tunnels or wolf dens, or from the floor below. Those already spawned may wander carefully,
+either dumbly, like jellies, or carefully, like goblins, orcs and werewolves. Golems might have a
+patrol path every 4 hours, for example, especially when part of a set piece like a wizard's
+laboratory. The spawners are in the item below.
+
+Balance is critical here. If the floor below is full of orcs, surrounding the stairs, goblins should
+not appear from it. But for now, until there is much better enemy AI in place, encampments could
+spawn scouts or patrols, for example.
+
+These would affect the ability of the player to sleep. If they see a door closed that was open
+before, they investigate. The character wakes based on perception, or maybe uses an "alarm scroll"
+or "grease potion" to notify them. Or the character sets a noise trap made from bones and coins, or
+something like that.
+
+### Spawners
+
+Spawners have to have mitigations, though they can be difficult to mitigate sometimes. A jelly
+spawner produces one every N turns, on a random bell curve, and might be a "disgusting pond". A
+"swampy patch" might spawn giant frogs. Those can be mitigated by closing a door. Spawners have
+population caps, so they do not necessarily fill the room.
+
+A spawner might be more of a trap. It is dormant until it falls into torchlight, then it spawns an
+unlimited number of annoying little enemies until the player destroys it. It is easy to destroy, but
+hard to reach if the player does not realize it activated for a while. Some spawners are easy to
+destroy, like a dung heap or burial mound being set on fire, or an ant tunnel being collapsed with a
+pickaxe.
+
 ## Considered
 
 ### Sorting the pack
