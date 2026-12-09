@@ -8,6 +8,11 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-09
+
+The dungeon grows to ten floors with new creatures and an orc warlord, and adds hunger, thirst and
+food, new combat rules, magic and unidentified equipment, noise, and pickup and explore settings.
+
 ### Added
 
 * The dungeon has a name, different each game, one of sixteen such as The Infamous Dungeon or The
@@ -1527,7 +1532,8 @@ First release. A seeded roguelike played in the terminal, built over 26 phases r
   `--debug-console` opens a console for commands that change the running game, and a tag builds
   binaries for linux-x86_64, linux-aarch64 and macos-aarch64.
 
-[Unreleased]: https://github.com/plambert/crystal-roguelike.cr/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/plambert/crystal-roguelike.cr/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/plambert/crystal-roguelike.cr/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/plambert/crystal-roguelike.cr/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/plambert/crystal-roguelike.cr/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/plambert/crystal-roguelike.cr/compare/v0.4.3...v0.5.0

@@ -3,6 +3,17 @@
 What changed in each release, for the people playing it. The full record, including build and
 packaging changes, is in [CHANGELOG.md](CHANGELOG.md).
 
+## [0.8.0] - 2026-12-09
+
+The dungeon is ten floors deep, and to reach the amulet at the bottom you now need food and water.
+
+* New creatures fill the deeper floors: undead, imps, golems, werewolves and an orc warlord.
+* You grow hungry and thirsty, so you carry food, fill a waterskin at fountains and eat your kills.
+* Fights are rebuilt with dodges, parries and crits, and gear you find grows stronger with depth.
+* Weapons and armor can be magic, and you learn what a piece does by using it.
+* Fighting and breaking doors make noise that wakes creatures and draws them to you.
+* Saves and replays from earlier versions do not load in this one.
+
 ## [0.7.0] - 2026-10-28
 
 You can choose modern movement and action menus or keep traditional controls, and tune the display
