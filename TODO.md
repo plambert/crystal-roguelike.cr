@@ -369,6 +369,28 @@ get different highlights. Orange marks a miss, a reason why the command cannot b
 against the player. Text in the default theme keeps a contrast of at least 4.5:1. This is separate
 from the colors for buffs and debuffs in the item detail panes.
 
+### A scroll of detect magic
+
+A scroll of detect magic tells the player which carried items are magical. An item detected as
+magical has "(magic?)" in its name. A cursed scroll lies, so the player wastes identifies on non-
+magical items, and it does not say it is cursed. A blessed scroll does the same for every item the
+player can see or remember, including those only seen through item detection.
+
+### A scroll of summon ally
+
+A scroll of summon ally should have variants for which ally comes. The lowest version picks at
+random a goblin warrior, a giant ant, or another very low level enemy to fight for the player. The
+ally stays for a certain number of turns and then disappears. It follows the player, but not too
+closely. Allies are underlined in the map view, to tell them from enemies. The scroll needs the
+teammate maneuvering in the item below.
+
+### Teammate maneuvering
+
+A player, enemy or ally may move through an ally's square when it wants to and has enough movement
+to end up on the other side. If it is interrupted while in the ally's square, the ally moves to the
+square it came from, and the two trade places. The scroll of summon ally in the item above needs
+this.
+
 ## Considered
 
 ### Sorting the pack
