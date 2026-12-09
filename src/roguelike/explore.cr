@@ -42,7 +42,7 @@ module Roguelike
   # and the square underfoot. For them a frontier square is a goal when
   # light falls on an unseen square beside it, or when they have not seen
   # the frontier square itself. Otherwise two dark frontier squares side by
-  # side would have the character step between them for ever, because
+  # side would have the character step between them forever, because
   # standing on either one shows nothing new. The caller says what light
   # falls where, as *shows*. Piles and items left to read are goals in the
   # dark as in the light.

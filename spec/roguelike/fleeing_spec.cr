@@ -273,7 +273,7 @@ Spectator.describe "hurt creatures running" do
     end
 
     # The band has never seen past the shut door, so the door is at the
-    # edge of what it knows. What lies past it might run on for ever.
+    # edge of what it knows. What lies past it might run on forever.
     it "runs for a door into ground it has not seen rather than a corner it has" do
       lines = SIDE_DOOR.dup
       lines[6] = "#######+################"

@@ -41,7 +41,7 @@ module Roguelike
 
     # The walk came back to a square it had stood on. An explore or a travel
     # answers it when it stands there again with nothing learned since,
-    # because from there it would go round the same way for ever, or when it
+    # because from there it would go round the same way forever, or when it
     # has taken as many steps as the floor has squares. A walk in one
     # direction answers it when following a corridor round its bends brings
     # it back to a square it has stood on. That is what makes every such walk

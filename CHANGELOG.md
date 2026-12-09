@@ -512,7 +512,7 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   you have never seen, it fades with nowhere to go, as it does at a wall. Before, it took you
   there whenever the hidden ground was open. A bot may aim it at any square it has seen, not
   only at the creatures the legal actions list.
-* Explore no longer goes round the same squares for ever when it learns nothing. It turns
+* Explore no longer goes round the same squares forever when it learns nothing. It turns
   toward somewhere else, and if it still comes back it stops with "You stop. You keep coming
   back to the same places." Explore is offered again once you move or see something new. Bots
   get the halt as `circling`. Your save keeps where explore stands in this, so a run you save

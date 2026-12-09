@@ -6045,7 +6045,7 @@ click, as moves.
   does. An explore picked no square, so whatever it steps onto is news.
 * **A cycle stops the walk.** The plan is a function of the run, so an explore that stands on a
   square it stood on before, with the knowledge at the same revision, would go round the same way
-  for ever. The walk keeps those pairs and stops with `Halt::Spent`. Cutting rooms by the grid made
+  forever. The walk keeps those pairs and stops with `Halt::Spent`. Cutting rooms by the grid made
   such cycles before `Explore.room` joined the pieces again. The guard is for the dark, where
   walking learns nothing.
 * **Offered while there is something reachable to do.** `Game#legal` offers `Explore` when a
