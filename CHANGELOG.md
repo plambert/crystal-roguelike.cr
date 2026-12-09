@@ -342,6 +342,9 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   any of its meat, and with the new reason `bag_short` when it has room for only some. `cut` still
   cuts a corpse with room for some of its meat, and leaves the rest on the floor. `cut` is
   refused with `bag_full` when there is no room, and `legal` lists it only when there is room.
+* The message pane draws every line your last command wrote in the bright color, however many
+  turns it took. Eating all the food about to turn, a rest, an explore or a walk shows all of its
+  lines bright, not only the last turn's.
 * With the modern controls, Throw is on the Combat page of the action menus as well as the Items
   page, after Fire and Fire at nearest enemy.
 * A named bonus on a cursed item can roll anywhere in its range, as it does on a plain item. It
