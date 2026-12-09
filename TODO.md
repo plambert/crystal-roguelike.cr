@@ -278,6 +278,29 @@ be more types, as they are thought of.
 This is a different type from the segmented enemies and from the gargantuan mimic, in the items
 above. New enemies are held until the combat revamp lands.
 
+### Campfires and bonfires
+
+Campfires and bonfires cast much larger lights than a torch does. Either one can optionally have a
+cooking pot, as in the dwarven cook item below.
+
+### Subterranean forests
+
+Subterranean forests have large, large caverns filled with trees, giant mushrooms, and stalactites
+and stalagmites. A forest is at least a quarter of a floor, and often a lot more. Intelligent
+enemies might intentionally introduce these into a room near their camp. The mushrooms are
+inedible unless cooked. The trees offer wood for crafting and for fueling fires. There is a simple
+mechanic that allows fires to be lit and extinguished easily, to conserve fuel. The fires are the
+campfires and bonfires in the item above.
+
+### Uses for light wands
+
+Light wands have several uses. Some enemies refuse to enter areas of magical light, and creep along
+the boundaries instead. Bands with encampments use light wands to light the area, and take a torch
+or candle only when leaving the magical light. Some enemies attack in darkness and are adapted to
+it, so light removes their bonuses or counteracts their abilities. A torch has a small effect on
+these enemies, but a full region of magical light strips them significantly. The wand of light is
+in the light, darkness and burning squares item below.
+
 ## Considered
 
 ### Sorting the pack
