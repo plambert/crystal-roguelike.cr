@@ -447,4 +447,130 @@ Spectator.describe "the food bag screen" do
       expect(run.turn).to eq 0
     end
   end
+
+  describe "the inventory row it goes back to" do
+    # A dagger in the pack, an apple and a loaf of bread loose in it, and
+    # three rations in the bag.
+    def mixed : Roguelike::Game
+      stocked([food(Kind::Ration, 3)],
+        [Item.new(Kind::Dagger), food(Kind::Apple), food(Kind::Bread)])
+    end
+
+    # The text of the highlighted row.
+    def highlighted(run : Playing::Run) : String?
+      run.menu.list.selected.try { |index| run.menu.entries[index]?.try(&.text) }
+    end
+
+    # Whether the inventory is up on its food page with the food bag row
+    # highlighted.
+    def on_bag_row?(run : Playing::Run) : Bool
+      run.menu.showing? && run.menu.title == Play::INVENTORY &&
+        run.menu.page_name == "food" && !!highlighted(run).try(&.includes?("food bag"))
+    end
+
+    # Opens the inventory, turns to the food page, steps down past the apple
+    # and the bread to the food bag row, and opens the bag.
+    def into_bag(run : Playing::Run) : Nil
+      run.press "i", "Left", "Down", "Down"
+      expect(on_bag_row? run).to be_true
+      run.press "Enter"
+      expect(run.menu.title.to_s).to start_with Play::FOOD_BAG
+    end
+
+    it "is the food bag row after Escape in the modern scheme" do
+      run = modern mixed
+      into_bag run
+      run.press "Escape"
+
+      expect(on_bag_row? run).to be_true
+    end
+
+    it "is the food bag row on the next opening after eating in the modern scheme" do
+      run = modern mixed
+      into_bag run
+      run.press "Enter", "Enter"
+      expect(run.turn).to eq 1
+      expect(run.menu.showing?).to be_false
+
+      run.press "i"
+      expect(on_bag_row? run).to be_true
+    end
+
+    it "is the food bag row on the next opening after dropping in the modern scheme" do
+      run = modern mixed
+      into_bag run
+      run.press "Enter", "Down", "Enter"
+      expect(run.game.here.map &.kind).to eq [Kind::Ration]
+
+      run.press "i"
+      expect(on_bag_row? run).to be_true
+    end
+
+    it "is the food bag row on the next opening after eating what is about to turn" do
+      berries = food(Kind::Berries, age: Roguelike::Food.facts(Kind::Berries).keeps - 10)
+      run = modern stocked([berries], [food(Kind::Apple), food(Kind::Bread)])
+      into_bag run
+      run.press "Down", "Enter"
+      expect(run.turn).to eq 1
+      expect(run.menu.showing?).to be_false
+
+      run.press "i"
+      expect(on_bag_row? run).to be_true
+    end
+
+    it "is the food bag row on the next opening after the rot above it is dropped" do
+      masses = Item.new Kind::PutridMass, blessing_known: true
+      run = modern stocked([food(Kind::Ration)], [food(Kind::Apple), masses])
+      into_bag run
+      run.press "Down", "Down", "Enter"
+      expect(run.game.player.inventory.size).to eq 1
+
+      run.press "i"
+      expect(on_bag_row? run).to be_true
+    end
+
+    it "is the food bag row when an empty bag closes itself in the modern scheme" do
+      run = modern stocked([] of Item, [food(Kind::Apple), food(Kind::Bread)])
+      run.press "i", "Left", "Down", "Down", "Enter"
+
+      expect(run.game.log.lines.last).to contain "food bag is empty"
+      expect(on_bag_row? run).to be_true
+    end
+
+    it "is the food bag row after Escape in the traditional scheme" do
+      run = traditional mixed
+      into_bag run
+      run.press "Escape"
+
+      expect(on_bag_row? run).to be_true
+    end
+
+    it "is the food bag row when an empty bag closes itself in the traditional scheme" do
+      run = traditional stocked([] of Item, [food(Kind::Apple), food(Kind::Bread)])
+      run.press "i", "Left", "Down", "Down", "Enter"
+
+      expect(run.game.log.lines.last).to contain "food bag is empty"
+      expect(on_bag_row? run).to be_true
+    end
+
+    it "is the item's own row after Escape from its actions in the traditional scheme" do
+      run = traditional mixed
+      run.press "i", "Left", "Down", "Enter"
+      run.press "Escape"
+
+      expect(run.menu.page_name).to eq "food"
+      expect(highlighted run).to contain "bread"
+    end
+
+    it "is the row that took a dropped item's place in the modern scheme" do
+      run = modern mixed
+      run.press "i", "Left", "Down"
+      expect(highlighted run).to contain "bread"
+      run.press "Enter", "Enter"
+      expect(run.game.here.map &.kind).to eq [Kind::Bread]
+
+      run.press "i"
+      expect(on_bag_row? run).to be_true
+    end
+  end
 end

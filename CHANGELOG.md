@@ -518,6 +518,13 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Fixed
 
+* The inventory keeps the food bag row highlighted when you come back to it from the food bag,
+  whether you closed the bag, it closed because it was empty, or you ate or dropped something and
+  opened the inventory again. Before, the item above the bag row was highlighted instead.
+* With the modern controls, when you drop or use up an item from the inventory, the next opening
+  highlights the row that took its place, not the first row of the page.
+* With the classic controls, Escape from an item's actions goes back to that item's row in the
+  inventory, not to the first row of the page.
 * Picking up a corpse no longer cuts it when your food bag has no room for the meat. The corpse
   stays where it lies, and the game says there is not enough room in your food bag. When the bag
   has room for only some of the meat, the game says how many pieces fit and asks whether to cut

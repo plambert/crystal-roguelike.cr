@@ -2410,25 +2410,34 @@ module Roguelike::Ui
     # item keeps its own letter on every page. A letter puts up what can be
     # done with that item.
     #
-    # *page* names the page to show first. The menu of actions comes back to
-    # the page it was opened from.
+    # *page* names the page to show first, and *row* the key of the row to
+    # highlight on it. The menu of actions and the food bag come back to the
+    # page and the row they were opened from.
     #
     # The last row on the first page and on the food page is the food bag.
     # Its key puts the bag up.
-    def show_inventory(page : String? = nil) : Nil
+    def show_inventory(page : String? = nil, row : Char? = nil) : Nil
       found = @game.player.inventory.entries
 
       choose_by_class(INVENTORY, listings(found), about(found),
         every: true, page: page, extra: food_bag_entry) do |key|
         back = @menu.page_name || EVERYTHING
         if key == FOOD_BAG_KEY
-          show_food_bag(-> { show_inventory back; nil })
+          show_food_bag(-> { show_inventory back, FOOD_BAG_KEY; nil })
         elsif key
           act_on key, back
         else
           refresh
         end
       end
+      highlight_key row if row
+    end
+
+    # Highlights the row of the showing menu that answers to *key*, if there
+    # is one.
+    private def highlight_key(key : Char) : Nil
+      index = @menu.entries.index { |entry| entry.key == key && !entry.header }
+      @menu.select_index index if index
     end
 
     # The name of the inventory page that holds everything.
@@ -2533,7 +2542,7 @@ module Roguelike::Ui
         if handle
           handle_at handle, letter
         elsif back
-          show_inventory back
+          show_inventory back, letter
         else
           refresh
         end

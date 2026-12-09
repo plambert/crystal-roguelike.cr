@@ -11,6 +11,10 @@ module Roguelike::Ui
     private property modern_inventory_item : Int32? = nil
     private property modern_inventory_page : Int32 = 0
     private property modern_inventory_index : Int32? = nil
+
+    # Whether the food bag row was the inventory row highlighted last. It
+    # counts only while `modern_inventory_item` is `nil`.
+    private property? modern_inventory_bag : Bool = false
     private property modern_cancel_frame : ModernMenuFrame? = nil
     private property modern_cancel_stack : Array(ModernMenuFrame) = [] of ModernMenuFrame
     private property modern_utility_frame : ModernMenuFrame? = nil
@@ -927,6 +931,8 @@ module Roguelike::Ui
 
     private def show_inventory_values : Nil
       wanted_item = @modern_inventory_item
+      wanted_bag = @modern_inventory_bag
+      wanted_index = @modern_inventory_index
       @modern_mode = ModernMenuKind::Inventory
       @menu.column_margin = MENU_MARGIN
       @selection_menu.navigation = Widgets::Navigation.selectable
@@ -951,7 +957,12 @@ module Roguelike::Ui
       @selection_menu.on_choose = ->(choice : ModernChoice) { choose_modern_choice choice }
       @selection_menu.on_back = -> { back_modern_menu; nil }
       @selection_menu.on_highlight = ->(choice : ModernChoice?) do
-        @modern_inventory_item = choice.try(&.item_id) if choice.try(&.kind.item?)
+        if choice.try(&.kind.item?)
+          @modern_inventory_item = choice.try(&.item_id)
+        elsif choice.try(&.kind.food_bag?)
+          @modern_inventory_item = nil
+          @modern_inventory_bag = true
+        end
         @modern_inventory_page = @menu.page
         @modern_inventory_index = @menu.selected_index
         show_modern_detail choice
@@ -959,9 +970,10 @@ module Roguelike::Ui
       end
       @selection_menu.show application, INVENTORY, pages, @modern_inventory_page
       @modern_inventory_item = wanted_item
+      @modern_inventory_bag = wanted_bag
       restored = restore_inventory_selection
       unless restored
-        @selection_menu.select_index [@modern_inventory_index || 0, @menu.entries.size - 1].min
+        @selection_menu.select_index [wanted_index || 0, @menu.entries.size - 1].min
       end
       offer_sort(INVENTORY, ItemSort.carried) { show_inventory_values }
     end
@@ -1036,7 +1048,12 @@ module Roguelike::Ui
 
     private def restore_inventory_selection : Bool
       wanted = @modern_inventory_item
-      return false unless wanted
+      unless wanted
+        return false unless @modern_inventory_bag
+
+        return @selection_menu.restore_value ModernChoice.new(ModernChoiceKind::FoodBag),
+          page: @modern_inventory_page
+      end
       choice = ModernChoice.new(ModernChoiceKind::Item, item_id: wanted,
         slot: selected_inventory_slot(wanted))
       @selection_menu.restore_value choice, page: @modern_inventory_page
@@ -1131,7 +1148,7 @@ module Roguelike::Ui
       in .title?      then show_modern_title
       in .none?       then clear_modern_menu
       end
-      if frame.kind.inventory? && frame.item_id
+      if frame.kind.inventory? && (frame.item_id || @modern_inventory_bag)
         @modern_inventory_page = frame.page
         restore_inventory_selection
       else
