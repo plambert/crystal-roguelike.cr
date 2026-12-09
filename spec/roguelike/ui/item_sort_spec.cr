@@ -69,7 +69,7 @@ Spectator.describe "the sort key in lists of items" do
       run.press "="
 
       expect(run.menu.title).to eq Play::SORT_TITLE
-      expect(run.menu.entries.map &.text).to eq %w[letter name weight class]
+      expect(run.menu.entries.map &.text).to eq %w[inventory name weight class]
       expect(run.menu.entries.map &.mark).to eq ['*', ' ', ' ', ' ']
 
       run.press "Escape"
@@ -96,7 +96,7 @@ Spectator.describe "the sort key in lists of items" do
       expect(keys run).to eq ['a', 'c', 'b', 'd', Play::FOOD_BAG_KEY]
     end
 
-    it "goes back to letter order from the picker" do
+    it "goes back to inventory order from the picker" do
       run = traditional stocked(mixed)
       run.press "i", "=", "d", "=", "a"
 
@@ -141,7 +141,7 @@ Spectator.describe "the sort key in lists of items" do
       run = traditional stocked([] of Item, floor: mixed)
       run.press ","
       run.press "="
-      expect(run.menu.entries.map &.text).to eq %w[letter name class]
+      expect(run.menu.entries.map &.text).to eq ["as found", "name", "class"]
 
       run.press "c"
       expect(run.menu.title).to eq Play::PICK_UP
@@ -177,7 +177,7 @@ Spectator.describe "the sort key in lists of items" do
       run.press "i", "r"
 
       expect(run.menu.title).to eq Play::SORT_TITLE
-      expect(run.menu.entries.map &.text).to eq %w[letter name weight class]
+      expect(run.menu.entries.map &.text).to eq %w[inventory name weight class]
       run.press "s", "s", "s", "f"
 
       expect(run.menu.title).to eq Play::INVENTORY
@@ -212,6 +212,11 @@ Spectator.describe "the sort key in lists of items" do
       expect(headers run).to be_empty
       expect(run.menu.entries.map &.text).to eq found
     end
+  end
+
+  it "calls the default order inventory for carried items and as found for the floor" do
+    expect(Roguelike::Ui::ItemSort.carried.map &.label).to eq %w[inventory name weight class]
+    expect(Roguelike::Ui::ItemSort.floor.map &.label(carried: false)).to eq ["as found", "name", "class"]
   end
 
   it "lists the key in the help for both schemes" do

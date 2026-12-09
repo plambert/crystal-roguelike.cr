@@ -554,7 +554,7 @@ module Roguelike::Ui
       @selection_menu.show application, "#{command_label(command)} — choose a target", rows
       return unless list
 
-      offer_sort(list, orders, letters: false) { show_modern_targets command, targets, reason }
+      offer_sort(list, orders, carried: list != PICK_UP) { show_modern_targets command, targets, reason }
     end
 
     # The name the order of *command*'s list of items is kept under, and the
