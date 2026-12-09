@@ -155,6 +155,15 @@ the keys that a help screen shows.
 The item detail panes use colors to highlight buffs and debuffs. Text in the default theme keeps a
 contrast of at least 4.5:1.
 
+### The food bar shows a detail pane
+
+Hovering the mouse over the food bar shows a detail pane.
+
+### The `/` key searches other floors
+
+The `/` key, in both control modes, searches the seen and remembered items on the current floor and
+on other floors. This includes fountains and the other fittings of a floor.
+
 ## Considered
 
 ### Sorting the pack
