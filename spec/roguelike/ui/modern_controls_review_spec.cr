@@ -597,4 +597,75 @@ Spectator.describe "modern controls reviewed interaction flows" do
     expect(run.play.aiming).to be_nil
     expect(darts_left(run)).to eq 3
   end
+
+  def cursed_dagger_and_darts : Playing::Run
+    dagger = Item.new(Kind::Dagger, blessing: Roguelike::Blessing::Cursed, blessing_known: true)
+    run = run_with [dagger, Item.new(Kind::Dart, count: 4)],
+      ["#######", "#.....#", "#.....#", "#.....#", "#######"]
+    run.game.player.inventory.each do |letter, item|
+      run.game.player.equipment.put Roguelike::Slot::Melee, letter if item.kind.dagger?
+    end
+    run.game.floor.place Roguelike::Monster.new(Roguelike::Species::Goblin, 4, 2, "review-test",
+      hit_points: hp(200))
+    run.game.enroll
+    run.play.refresh
+    run.render
+    run
+  end
+
+  def daggers_left(run : Playing::Run) : Int32
+    run.game.player.inventory.items.sum { |(_letter, item)| item.kind.dagger? ? item.count : 0 }
+  end
+
+  it "keeps the earlier memory when a throw is refused, and T throws the earlier item" do
+    run = cursed_dagger_and_darts
+    run.press "t"
+    pick_entry run, "dart"
+    run.press "f"
+    expect(darts_left(run)).to eq 3
+
+    run.press "t"
+    pick_entry run, "dagger"
+    run.press "f"
+    expect(run.said).to start_with "You cannot let go of"
+    expect(daggers_left(run)).to eq 1
+    turn = run.turn
+
+    run.press "T"
+    expect(run.menu.showing?).to be_false
+    expect(darts_left(run)).to eq 2
+    expect(daggers_left(run)).to eq 1
+    expect(run.turn).to be > turn
+  end
+
+  it "remembers nothing after a refused first throw, so T still asks" do
+    arrows = Item.new(Kind::Arrow, count: 5, blessing: Roguelike::Blessing::Cursed, blessing_known: true)
+    run = cursed_dagger_and_darts
+    letter = run.game.player.inventory.add(arrows) || raise "No room for the arrows"
+    run.game.player.equipment.put Roguelike::Slot::Quiver, letter
+    run.game.enroll
+    run.play.refresh
+
+    run.press "T"
+    pick_entry run, "arrow"
+    expect(run.said).to start_with "You cannot let go of"
+    expect(run.game.player.inventory[letter].try(&.count)).to eq 5
+
+    run.press "T"
+    expect(run.menu.showing?).to be_true
+    expect(run.menu.title).to eq "Throw at nearest enemy — choose a target"
+    run.press "Escape"
+    expect(darts_left(run)).to eq 4
+  end
+
+  it "remembers a throw that went" do
+    run = cursed_dagger_and_darts
+    run.press "T"
+    pick_entry run, "dart"
+    expect(darts_left(run)).to eq 3
+
+    run.press "T"
+    expect(run.menu.showing?).to be_false
+    expect(darts_left(run)).to eq 2
+  end
 end

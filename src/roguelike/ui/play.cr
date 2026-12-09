@@ -2760,13 +2760,18 @@ module Roguelike::Ui
     end
 
     # Throws one of what is under *letter* at *target*, and remembers it
-    # for `T`.
+    # for `T` once it has left the hand.
+    #
+    # A refused throw, such as a cursed weapon or worn armor, keeps the
+    # earlier memory.
     private def throw_item(letter : Char, target : {Int32, Int32}) : Nil
       item = @game.player.inventory[letter]
       return unless item
 
-      @last_thrown = Equipment::Remembered.of item
+      memory = Equipment::Remembered.of item
       @game.perform Action::Throw.new(item.id, target)
+      went = @game.events.any? { |event| event.is_a?(Event::Loosed) && event.thrown? }
+      @last_thrown = memory if went
     end
 
     # Takes the picture of the floor as *missile* leaves the hand.
