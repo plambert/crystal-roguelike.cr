@@ -142,6 +142,14 @@ turn, and the "AC" order is armor class. Both sort from highest to lowest. An or
 when no item in the list has that attribute. Items without the attribute sort after the items that
 have it.
 
+### Every help screen offers the manual
+
+Every help screen also has an option to open the manual. The manual is a reference to everything
+in the game, without spoilers. It has a glossary that explains what each term means, so the first
+time a player sees "heavy dagger" they can see what the heavy modifier means on a weapon. It gives
+no numbers, but it shows the order of crude through superb, for example. The help screens are the
+ones in the item above, where `?` shows the keys for the current context.
+
 ## Considered
 
 ### Sorting the pack
