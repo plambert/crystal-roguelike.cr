@@ -124,21 +124,20 @@ Spectator.describe "UI command catalog" do
       expect(available.map(&.id)).to contain Command::Zap
     end
 
-    it "says the staircase down is not yet found while it is out of sight" do
-      floor = Floor.parse "sealed", ["#######", "#...#>#", "#######"]
-      floor.ambient = 1
-      game = Game.new World.new(SEED, {floor.id => floor}), Player.new(floor.id, 2, 1)
-      game.enroll
+    it "says no staircase down is found yet while part of the floor is unseen" do
+      game = bare_game ambient: 0
+      game.look
 
       expect(Commands.reason(Command::Descend, context(game)))
-        .to eq "You have not yet found the staircase down."
+        .to eq "You have not yet found a staircase down."
     end
 
-    it "says a floor has no staircase down when it has none" do
+    it "says the floor has no staircase down once all of it is seen" do
       game = bare_game
+      game.look
 
       expect(Commands.reason(Command::Descend, context(game)))
-        .to eq "There is no staircase down from this floor."
+        .to eq "There is no staircase down on this floor."
     end
 
     it "does not hide removal of an item with an unknown curse" do

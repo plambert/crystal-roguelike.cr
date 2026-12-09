@@ -2097,20 +2097,26 @@ module Roguelike::Ui
     end
 
     # What the game says when the character neither stands on nor remembers
-    # a *terrain* staircase on *floor*. A floor with no such staircase, such
-    # as the amulet chamber with no way down, says so.
-    def self.stairs_unknown(floor : Floor, terrain : Terrain) : String
+    # a *terrain* staircase. It reads only what the character knows. Once no
+    # known ground borders an unseen square, the floor has no such staircase
+    # they can reach, and the line says so. A character who has not yet seen
+    # the square underfoot has seen nothing, so that is not enough.
+    def self.stairs_unknown(game : Game, terrain : Terrain) : String
       way = terrain.stairs_up? ? "up" : "down"
-      return "There is no staircase #{way} from this floor." unless floor.find terrain
+      floor = game.floor
+      known = game.knowledge
+      if known.seen?(*game.player.at) && !known.chambers(floor.columns, floor.rows).frontier?
+        return "There is no staircase #{way} on this floor."
+      end
 
-      "You have not yet found the staircase #{way}."
+      "You have not yet found a staircase #{way}."
     end
 
     # Previews or follows the route to the remembered staircase.
     private def point_out(terrain : Terrain) : Nil
       spot = @game.remembered_stairs terrain
       unless spot
-        say Play.stairs_unknown(@game.floor, terrain)
+        say Play.stairs_unknown(@game, terrain)
         return
       end
 

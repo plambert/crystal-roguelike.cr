@@ -370,7 +370,7 @@ Spectator.describe "doors, stairs and leaving" do
       run.press ">"
 
       expect(run.game.outcome).to eq Outcome::Playing
-      expect(run.said).to eq "There is no staircase down from this floor."
+      expect(run.said).to eq "There is no staircase down on this floor."
       expect(run.finished?).to be_false
     end
   end
@@ -413,7 +413,7 @@ Spectator.describe "doors, stairs and leaving" do
       run.press "<"
 
       expect(run.prompt.asking?).to be_false
-      expect(run.said).to eq "There is no staircase up from this floor."
+      expect(run.said).to eq "There is no staircase up on this floor."
     end
   end
 
