@@ -90,6 +90,23 @@ Two examples are "explores relatively efficiently" and "only goes long distances
 items, like food known to still be good when food is low or the character is hungry". This is not
 to be started yet.
 
+### A scroll of resizing
+
+The scroll of resizing works like the oil of resizing, but without the metal restriction, so it can
+be used to resize chain mail and other metal armor.
+
+### A greater spread of armor types
+
+The game has a greater spread of armor types, such as iron chain mail, steel chain mail, mithril
+chain mail, leather cap, leather helmet, iron helmet, and the same for boots, gloves and the other
+armor types. Some have different names when they are metal, such as greaves. Most of these do not
+appear in the current ten-floor dungeon yet. They are made ready for when the dungeon grows.
+
+For now the spread goes up to iron, and iron is very rare, perhaps appearing only on floors 9 and
+10. Iron is somewhat overpowered, while leather covers the current range. The current chain mail
+becomes iron chain mail. A very rare steel chain mail appears on floors 9 and 10, and it is
+overpowered for the floors it shows up on.
+
 ## Considered
 
 ### Sorting the pack
