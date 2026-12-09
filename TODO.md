@@ -131,6 +131,13 @@ The `?` key is always accepted, and it shows what keys are currently available. 
 which is the map, it also shows the bindings in the other modes, so it is a complete reference. In
 any other context it shows only the keys available in that context.
 
+### Item lists sort by dps and AC
+
+The sort orders of item lists gain two orders, labeled "dps" and "AC". The "dps" order is damage per
+turn, and the "AC" order is armor class. Both sort from highest to lowest. An order is grayed out
+when no item in the list has that attribute. Items without the attribute sort after the items that
+have it.
+
 ## Considered
 
 ### Sorting the pack
