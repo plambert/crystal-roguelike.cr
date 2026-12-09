@@ -124,6 +124,22 @@ Spectator.describe "UI command catalog" do
       expect(available.map(&.id)).to contain Command::Zap
     end
 
+    it "says no staircase down is found yet while part of the floor is unseen" do
+      game = bare_game ambient: 0
+      game.look
+
+      expect(Commands.reason(Command::Descend, context(game)))
+        .to eq "You have not yet found a staircase down."
+    end
+
+    it "says the floor has no staircase down once all of it is seen" do
+      game = bare_game
+      game.look
+
+      expect(Commands.reason(Command::Descend, context(game)))
+        .to eq "There is no staircase down on this floor."
+    end
+
     it "does not hide removal of an item with an unknown curse" do
       game = bare_game
       cursed = Item.new ItemKind::Dagger,

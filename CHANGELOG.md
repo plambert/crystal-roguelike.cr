@@ -349,6 +349,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * The sort menu for carried items calls its first order "inventory" in place of "letter", with
   both control schemes, and so does the help screen. The pick-up list calls that order "as
   found" with the traditional controls too, as it already did with the modern ones.
+* Pressing `>` or `<` before you have seen a staircase that way now says "You have not yet found
+  a staircase down." or "You have not yet found a staircase up." Once you have seen all of a floor
+  that has none, it says "There is no staircase down on this floor." The command menu gives the
+  same reasons.
 * A corpse stays fresh for 600 turns, twice as long as the meat cut from it, and rots to a
   putrid mass at 1,200. It used to turn stale at 150 and rot at 300. Meat cut from a corpse is
   as far through its fresh time as the corpse was, so a corpse halfway to stale gives meat
