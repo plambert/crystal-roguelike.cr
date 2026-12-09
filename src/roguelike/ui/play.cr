@@ -267,8 +267,8 @@ module Roguelike::Ui
     # for the rest of the run, which goes at `STRIDE`.
     HOLD = 250.milliseconds
 
-    # What an explore walk is doing, for the rule under the map. `nil` when
-    # no explore is walking.
+    # What an explore, a travel or a rest is doing, for the rule under the
+    # map. `nil` when none is going on.
     getter doing : String? = nil
 
     # The step in place that last waited `HOLD`, while the walk is still
@@ -1657,6 +1657,7 @@ module Roguelike::Ui
       stop_trailing
       @rest = rest
       @breaths = 0
+      @doing = rest.filling? ? "Filling your waterskin" : "Resting"
       @interrupt.grab @app
       @pager.deferred = true
 
@@ -1749,6 +1750,7 @@ module Roguelike::Ui
       return unless @rest
 
       @rest = nil
+      @doing = nil
       @interrupt.let_go
       @pager.deferred = false
     end
@@ -4478,6 +4480,7 @@ module Roguelike::Ui
       @walk = walk
       @errand = errand
       @interrupt.grab @app
+      @doing = errand ? going_to(errand) : walking_to(walk)
 
       # The pane piles the walk's messages up and holds once it is over. A page
       # held part way through would take the keyboard from the walk, and two
@@ -4598,6 +4601,64 @@ module Roguelike::Ui
       in .passage?  then "Following the passage"
       in .frontier? then "Exploring unknown areas"
       in .unread?   then "Going to look at #{named}" if named
+      end
+    end
+
+    # What the rule under the map says during a travel *walk*. `nil` for
+    # every other walk, and for a visit.
+    private def walking_to(walk : Game::Walk) : String?
+      goal = walk.goal
+      return if goal.nil? || walk.visiting?
+
+      Play.walking_to @game.knowledge[goal].try(&.terrain)
+    end
+
+    # What the rule under the map says during the walk that carries
+    # *errand*.
+    private def going_to(errand : ContextErrand) : String
+      verb = errand.verb
+      if verb.descend? || verb.ascend?
+        return Play.walking_to @game.knowledge[errand.target].try(&.terrain)
+      end
+
+      names = [] of String
+      if verb.pick_up?
+        memory = @game.knowledge[errand.target]
+        if memory
+          first = memory.shown
+          ahead, rest = memory.items.partition(&.item.same?(first))
+          names = (ahead + rest).map { |remembered| @game.called remembered.item, remembered.regard }
+        end
+      end
+      Play.going_to verb, names
+    end
+
+    # What the rule under the map says during the walk to do *verb*. *names*
+    # are the items a pick up walks to, the one the map draws first. One is
+    # named, and "and more" stands for the rest.
+    def self.going_to(verb : ContextVerb, names : Array(String) = [] of String) : String
+      named = names.first? || "items"
+      named = "#{named} and more" if names.size > 1
+      case verb
+      in .open?            then "Going to open door"
+      in .close?           then "Going to close door"
+      in .spike?           then "Going to spike door"
+      in .drink?           then "Going to drink from fountain"
+      in .fill?            then "Going to fill waterskin"
+      in .pick_up?         then "Going to pick up #{named}"
+      in .descend?         then walking_to Terrain::StairsDown
+      in .ascend?          then walking_to Terrain::StairsUp
+      in .walk?, .examine? then walking_to nil
+      end
+    end
+
+    # What the rule under the map says during a travel to a square the
+    # character remembers as *terrain*.
+    def self.walking_to(terrain : Terrain?) : String
+      case terrain
+      when Terrain::StairsDown then "Walking to stairs down"
+      when Terrain::StairsUp   then "Walking to stairs up"
+      else                          "Walking to chosen location"
       end
     end
 

@@ -10,6 +10,11 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Added
 
+* A walk to the stairs or to a square you picked says where it is going under the map, as `X`
+  does: "Walking to stairs down", "Walking to stairs up" or "Walking to chosen location". A walk
+  started from the right-click menu names its errand, such as "Going to open door" or "Going to
+  pick up a dagger". A rest says "Resting", and filling the waterskin at a fountain says
+  "Filling your waterskin". Each goes away when the walk or the rest ends.
 * With the modern controls, `t` throws something, and `T` throws the item you last threw at the
   nearest enemy with no aiming. If you have none of it left, `T` asks what to throw first. The
   action menus offer Throw at nearest enemy too.
@@ -345,6 +350,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * The message pane draws every line your last command wrote in the bright color, however many
   turns it took. Eating all the food about to turn, a rest, an explore or a walk shows all of its
   lines bright, not only the last turn's.
+* The status pane lists your temporary effects, such as quickened, above the food and water
+  rows instead of below them.
 * With the modern controls, Throw is on the Combat page of the action menus as well as the Items
   page, after Fire and Fire at nearest enemy.
 * A named bonus on a cursed item can roll anywhere in its range, as it does on a plain item. It

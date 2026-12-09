@@ -479,14 +479,15 @@ Spectator.describe Roguelike::Ui::CharacterPane do
       run.play.refresh
       run.render
 
-      water = run.play.character.water.rect.y
-      expect(info_row run, water + 1).to contain "haste 30"
-      first = info_row run, water + 2
+      top = run.play.character.lasting.rect.y
+      expect(info_row run, top).to contain "haste 30"
+      first = info_row run, top + 1
       expect(first).to contain "hungry"
       expect(first).to contain "well fed"
-      expect(info_row run, water + 3).to contain "steady aim"
-      expect(info_row run, water + 4).to contain "steady hand"
+      expect(info_row run, top + 2).to contain "steady aim"
+      expect(info_row run, top + 3).to contain "steady hand"
       expect(run.play.character.pills.rect.height).to eq 3
+      expect(run.play.character.food.rect.y).to eq top + 4
     end
 
     it "takes the pill away when the stage ends" do
@@ -509,7 +510,7 @@ Spectator.describe Roguelike::Ui::CharacterPane do
       expect(info_row run, run.play.character.water.rect.y).to contain "water 7/20"
     end
 
-    it "gives each running effect its own row below the water bar" do
+    it "gives each running effect its own row just above the food bar" do
       run = playing
       player = run.game.player
       player.pace.hurry 30
@@ -517,9 +518,9 @@ Spectator.describe Roguelike::Ui::CharacterPane do
       run.play.refresh
       run.render
 
-      water = run.play.character.water.rect.y
-      haste = info_row run, water + 1
-      blind = info_row run, water + 2
+      food = run.play.character.food.rect.y
+      haste = info_row run, food - 2
+      blind = info_row run, food - 1
       expect(haste).to contain "haste 30"
       expect(blind).to contain "blind 5"
       expect(effect_bar(run, Status::Dragging).hidden?).to be_true

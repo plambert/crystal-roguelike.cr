@@ -265,7 +265,7 @@ module Roguelike::Ui
         width: Layout::Sizing.grow,
         height: Layout::Sizing.fit,
         padding: Layout::Padding.symmetric(horizontal: 1))
-      @vitals.add @who, @health, @magic, @learning, @food, @water, @lasting, @noisy, @fight
+      @vitals.add @who, @health, @magic, @learning, @lasting, @food, @water, @noisy, @fight
 
       @scoring = InfoPanel.section SCORES
       @scoring.body.add @number_names, @numbers, @guard_names, @guards, @score_names, @scores,
