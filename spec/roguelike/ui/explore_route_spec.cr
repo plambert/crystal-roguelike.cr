@@ -35,9 +35,10 @@ Spectator.describe "the way explore is heading" do
   end
 
   # Takes one step of the walk under way. A step in place that wrote
-  # nothing arms the next on `Play::HOLD` rather than `Play::STRIDE`.
+  # nothing arms the next on `Play::HOLD` rather than the frame rate, which
+  # is off in the specs.
   def stride(run : Playing::Run) : Nil
-    run.tick(Play::STRIDE) || run.tick(Play::HOLD)
+    run.tick(Time::Span.zero) || run.tick(Play::HOLD)
   end
 
   # The goal of the drawn trail. `nil` when none is drawn.

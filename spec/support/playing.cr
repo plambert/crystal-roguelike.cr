@@ -298,10 +298,10 @@ module Playing
                 control_options : Roguelike::Options? = nil,
                 options_root : Path? = nil,
                 kitty_keyboard : Bool = false,
-                run_pace : Bool = false) : Run
-    # A run is drawn as fast as it goes unless *run_pace* says otherwise.
+                frame_rate : Bool = false) : Run
+    # A walk is drawn as fast as it goes unless *frame_rate* says otherwise.
     # Each call sets it, so a spec that turns it on does not leave it on.
-    Roguelike::Ui::RunPace.on = run_pace
+    Roguelike::Ui::FrameRate.on = frame_rate
 
     # A spec that builds its own run with `Game.new` has not numbered what is
     # in it. `Game.start`, `Game.dug` and a save read back all call `#enroll`,

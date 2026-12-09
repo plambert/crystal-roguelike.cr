@@ -2778,19 +2778,25 @@ far end of the corridor without having crossed it.
 the last step, and which squares had something on them the character already knew about.
 `Game#stride` takes one step of one. `Game#run` and `Game#follow` build a walk and stride it until
 it stops, which is what a spec and the trial harness want and is what they always did. `Play`
-strides it on a timer instead, one step every `STRIDE`, which is about what holding a movement key
-down gives. A run in one direction is held to `RUN_STRIDE`, 60 ms, about sixteen steps a second, so
-a person can stop it within a square or two of where they meant to. The run's pace is measured on
-`Time.instant` from the moment each step begins. The next step waits only for what is left of
-`RUN_STRIDE` after the step was worked out and drawn, so a dev build and a release build show the
-same pace, and a build slower than the pace waits for nothing. `STRIDE` is a fixed wait armed after
-each step of an explore, a travel, a visit or a route, so their pace is `STRIDE` plus the time a
-step takes. Neither pause depends on the motion option.
+strides it on a timer instead, held to the frame rate: the least time between two moves the person
+did not make one key at a time. A run, an explore, a travel, a visit, a walk to a clicked square, a
+walk to the stairs and an errand's walk all go through `Play#stride`, so one frame rate holds all
+of them. `Play::FRAME_INTERVAL` is 60 ms, about sixteen moves a second, so a person can stop a walk
+within a square or two of where they meant to. `Play#frame_interval` holds the value in use and
+`Play#stride` reads it once a step. A value of zero holds nothing back, reads no clock and waits for
+nothing.
 
-`Ui::RunPace` is the one switch for the run's pace. It is on by default. `--no-run-pace` turns it
-off, for a session nobody watches, such as one driven through a pty. `Playing.open` turns it off
-for every spec unless the spec passes `run_pace: true`, and `Play#clock` takes a clock the spec
-moves by hand, so no spec sleeps. With it off, a run reads no clock and waits on a timer of zero,
+The frame rate is measured on `Time.instant` from the moment each step begins. The next step waits
+only for what is left of the interval after the step was worked out and drawn, so a dev build and a
+release build show the same pace, and a build slower than the frame rate waits for nothing. Neither
+it nor `HOLD` depends on the motion option. `HOLD` is a pause of another kind: 250 ms after an
+explore step in place that wrote nothing, so a person can read what the step did. A rest has its own
+timer, `BREATH`, between batches of rest turns.
+
+`Ui::FrameRate` is the one switch for the frame rate. It is on by default. `--no-frame-rate` turns
+it off, for a session nobody watches, such as one driven through a pty. `Playing.open` turns it off
+for every spec unless the spec passes `frame_rate: true`, and `Play#clock` takes a clock the spec
+moves by hand, so no spec sleeps. With it off, a walk reads no clock and waits on a timer of zero,
 which still lets a key in between two steps. A bot drives `Game` and never reaches `Ui::Play`.
 
 A key during a walk withdraws the timer for the next step, so no step is taken after the key is

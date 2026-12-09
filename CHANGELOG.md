@@ -10,8 +10,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Added
 
-* `--no-run-pace` draws a run as fast as the game can work it out, for a session nobody is
-  watching.
+* `--no-frame-rate` draws runs, explores and travels as fast as the game can work them out, for a
+  session nobody is watching.
 * With the modern controls, `t` throws something, and `T` throws the item you last threw at the
   nearest enemy with no aiming. If you have none of it left, `T` asks what to throw first. The
   action menus offer Throw at nearest enemy too.
@@ -340,8 +340,11 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   stops where the corridor divides or opens into a room. Running beside a wall, you stop level with
   a gap or a door in it, open or shut, so you can go through. A run decides only from what you can
   see or remember, so in the dark it stops at a bend it cannot see round. A run has no limit on its
-  length, and it is drawn at about sixteen steps a second, whatever the speed of the machine, so a
-  key can stop it close to where you want.
+  length.
+* Moves you do not make one key at a time keep to a frame rate of one move every 60 ms, about
+  sixteen a second, whatever the speed of the machine. That covers runs, explores, travels,
+  visits, walks to a clicked square and walks to do something on a far square. You can see where
+  you are going and press a key to stop close to where you want.
 * With the modern controls, Throw is on the Combat page of the action menus as well as the Items
   page, after Fire and Fire at nearest enemy.
 * A named bonus on a cursed item can roll anywhere in its range, as it does on a plain item. It

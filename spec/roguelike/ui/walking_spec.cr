@@ -157,21 +157,21 @@ Spectator.describe "a run drawn a step at a time" do
     end
   end
 
-  describe "pace" do
+  describe "frame rate" do
     alias Play = Roguelike::Ui::Play
-    alias RunPace = Roguelike::Ui::RunPace
+    alias FrameRate = Roguelike::Ui::FrameRate
 
-    # A run on a hall longer than `HALL`, with the run's pace on and a
+    # A run on a hall longer than `HALL`, with the frame rate on and a
     # clock that moves *cost* every time it is read. The clock is read when
     # a step begins and again when it has been drawn, so each step takes
     # *cost*.
-    def paced(cost : Time::Span) : Playing::Run
-      lines = ["#" * 40, "#<" + "." * 37 + "#", "#" * 40]
+    def paced(cost : Time::Span,
+              lines : Array(String) = ["#" * 40, "#<" + "." * 37 + "#", "#" * 40]) : Playing::Run
       floor = Playing.daylight Roguelike::Floor.parse("hall", lines)
       run = Playing.open Game.new(
         Roguelike::World.new(Playing::SEED, {"hall" => floor}),
         Roguelike::Player.new("hall", *Game.entrance(floor),
-          hit_points: hp(40))), 60, 20, clock: true, run_pace: true
+          hit_points: hp(40))), 60, 20, clock: true, frame_rate: true
       run.clear_monsters
 
       now = Time.instant
@@ -182,7 +182,7 @@ Spectator.describe "a run drawn a step at a time" do
     it "is off in the spec harness" do
       run = walking
 
-      expect(RunPace.on?).to be_false
+      expect(FrameRate.on?).to be_false
       run.press "G", "l"
 
       expect(run.armed_for Time::Span.zero).not_to be_empty
@@ -209,12 +209,12 @@ Spectator.describe "a run drawn a step at a time" do
       expect(waits).to eq 103
     end
 
-    it "waits what is left of the pace after a quick step" do
+    it "waits what is left of the frame rate after a quick step" do
       run = paced 15.milliseconds
 
       run.press "G", "l"
 
-      expect(run.armed_for Play::RUN_STRIDE - 15.milliseconds).not_to be_empty
+      expect(run.armed_for Play::FRAME_INTERVAL - 15.milliseconds).not_to be_empty
     end
 
     it "waits the whole pace after a step that took no time" do
@@ -222,11 +222,11 @@ Spectator.describe "a run drawn a step at a time" do
 
       run.press "G", "l"
 
-      expect(run.armed_for Play::RUN_STRIDE).not_to be_empty
+      expect(run.armed_for Play::FRAME_INTERVAL).not_to be_empty
     end
 
-    it "adds no wait after a step slower than the pace" do
-      run = paced Play::RUN_STRIDE + 20.milliseconds
+    it "adds no wait after a step slower than the frame rate" do
+      run = paced Play::FRAME_INTERVAL + 20.milliseconds
 
       run.press "G", "l"
 
@@ -238,7 +238,7 @@ Spectator.describe "a run drawn a step at a time" do
 
       run.press "G", "l"
       5.times do
-        expect(run.armed_for Play::RUN_STRIDE - 15.milliseconds).not_to be_empty
+        expect(run.armed_for Play::FRAME_INTERVAL - 15.milliseconds).not_to be_empty
         run.tick
       end
     end
@@ -246,29 +246,54 @@ Spectator.describe "a run drawn a step at a time" do
     it "is measured from the start of the step" do
       started = Time.instant
 
-      expect(RunPace.wait 60.milliseconds, started, started + 25.milliseconds)
+      expect(FrameRate.wait 60.milliseconds, started, started + 25.milliseconds)
         .to eq 35.milliseconds
-      expect(RunPace.wait 60.milliseconds, started, started + 90.milliseconds)
+      expect(FrameRate.wait 60.milliseconds, started, started + 90.milliseconds)
         .to eq Time::Span.zero
     end
 
-    it "does not touch the pause between the steps of a route" do
+    it "holds a walk to a clicked square to it as well" do
       run = paced 15.milliseconds
       spot = on_screen run, {10, 1}
 
       run.click spot[0], spot[1]
       run.click spot[0], spot[1]
 
-      expect(run.armed_for Play::STRIDE).not_to be_empty
+      expect(run.armed_for Play::FRAME_INTERVAL - 15.milliseconds).not_to be_empty
     end
 
-    it "takes the same turns with the pace on as with it off" do
+    it "holds an explore to it as well" do
+      run = paced 15.milliseconds, ["#" * 40, "#<" + "." * 18 + "+" + "." * 18 + "#", "#" * 40]
+
+      run.press "X"
+
+      expect(run.play.walking?).to be_true
+      expect(run.armed_for Play::FRAME_INTERVAL - 15.milliseconds).not_to be_empty
+    end
+
+    # A frame rate of zero is no limit. The clock is not read and nothing
+    # waits.
+    it "waits for nothing and reads no clock at zero" do
+      run = paced 15.milliseconds
+      reads = 0
+      run.play.clock = -> { reads += 1; Time.instant }
+      run.play.frame_interval = Time::Span.zero
+
+      run.press "G", "l"
+      expect(run.armed_for Time::Span.zero).not_to be_empty
+      run.run_timers
+
+      expect(run.at).to eq({38, 1})
+      expect(reads).to eq 0
+    end
+
+    it "takes the same turns with the frame rate on as with it off" do
       paced_run = paced 15.milliseconds
       paced_run.press "G", "l"
       paced_run.run_timers
 
       quick_run = paced 15.milliseconds
-      RunPace.on = false
+      FrameRate.on = false
       quick_run.press "G", "l"
       quick_run.run_timers
 
