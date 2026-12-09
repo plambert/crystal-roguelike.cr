@@ -54,6 +54,25 @@ Spectator.describe "UI command catalog" do
       expect(entries.all? { |entry| !entry.label.empty? && !entry.description.empty? }).to be_true
     end
 
+    it "lists Throw under Combat as well as its own Items category" do
+      throw = Commands.all.find!(&.id.throw?)
+
+      expect(throw.category).to eq Roguelike::Ui::CommandCategory::Items
+      expect(throw.extra_listings.map(&.category)).to eq [Roguelike::Ui::CommandCategory::Combat]
+      others = Commands.all(debug: true).reject(&.id.throw?)
+      expect(others.all?(&.extra_listings.empty?)).to be_true
+    end
+
+    it "puts an extra listing just after the command it names" do
+      combat = Commands.page(Commands.all, Roguelike::Ui::CommandCategory::Combat)
+      items = Commands.page(Commands.all, Roguelike::Ui::CommandCategory::Items)
+
+      expect(combat.map(&.id)).to eq [Command::Fire, Command::FireNearest, Command::Throw,
+                                      Command::ThrowNearest]
+      expect(items.map(&.id)).to contain Command::Throw
+      expect(items.map(&.id)).not_to contain Command::ThrowNearest
+    end
+
     it "keeps commands with empty targets discoverable in the live catalog" do
       entries = Commands.all
 

@@ -435,4 +435,166 @@ Spectator.describe "modern controls reviewed interaction flows" do
     expect(run.menu.title).to eq "Action catalog"
     expect(run.turn).to eq 0
   end
+
+  def combat_page(run : Playing::Run, key : String) : Array(String)
+    run.press key
+    page = run.menu.pages.find { |found| found[0] == "Combat" } || raise "No Combat category"
+    page[1].map(&.text.split(" — ", 2).first)
+  end
+
+  def turn_to_page(run : Playing::Run, name : String) : Nil
+    run.menu.pages.size.times do
+      break if run.menu.page_name == name
+      run.press "d"
+    end
+    expect(run.menu.page_name).to eq name
+  end
+
+  def archer_with_darts(darts : Int32 = 4) : Playing::Run
+    run = run_with [Item.new(Kind::Bow), Item.new(Kind::Arrow, count: 5), Item.new(Kind::Dart, count: darts)],
+      ["#######", "#.....#", "#.....#", "#.....#", "#######"]
+    run.game.player.inventory.each do |letter, item|
+      slot = Roguelike::Slot.for(item)
+      run.game.player.equipment.put slot, letter if slot && !item.kind.dart?
+    end
+    run.game.floor.place Roguelike::Monster.new(Roguelike::Species::Goblin, 5, 2, "review-test",
+      hit_points: hp(200))
+    run.game.enroll
+    run.play.refresh
+    run.render
+    run
+  end
+
+  it "lists Throw on the Combat page after the two Fire rows in the catalog" do
+    run = run_with
+
+    expect(combat_page(run, "r")).to eq ["Fire", "Fire at nearest enemy", "Throw", "Throw at nearest enemy"]
+  end
+
+  it "offers Throw on the Combat page with an enemy in sight and a dart carried" do
+    run = archer_with_darts
+
+    expect(combat_page(run, "f")).to eq ["Fire", "Fire at nearest enemy", "Throw", "Throw at nearest enemy"]
+    items = run.menu.pages.find { |page| page[0] == "Items" } || raise "No Items category"
+    expect(items[1].map(&.text.split(" — ", 2).first)).to contain "Throw"
+  end
+
+  it "keeps the empty Combat page for a character with nothing to throw" do
+    run = run_with
+
+    expect(combat_page(run, "f")).to eq ["No actions in this category"]
+  end
+
+  it "throws the same way from the Combat page as from the Items page" do
+    runs = {"Items", "Combat"}.map do |name|
+      run = archer_with_darts
+      run.press "f"
+      turn_to_page run, name
+      index = run.menu.entries.index(&.text.starts_with?("Throw — "))
+      wanted = index || raise "No Throw on #{name}"
+      (wanted - (run.menu.selected_index || 0)).times { run.press "s" }
+      run.press "f"
+      {run, run.menu.title, run.menu.entries.map(&.text)}
+    end
+
+    expect(runs[1][1]).to eq runs[0][1]
+    expect(runs[1][2]).to eq runs[0][2]
+    runs.each(&.[0].press("f", "f"))
+    expect(runs[0][0].turn).to be > 0
+    expect(runs[1][0].game.fingerprint).to eq runs[0][0].game.fingerprint
+  end
+
+  def darts_left(run : Playing::Run) : Int32
+    run.game.player.inventory.items.sum { |(_letter, item)| item.kind.dart? ? item.count : 0 }
+  end
+
+  def pick_entry(run : Playing::Run, word : String) : Nil
+    index = run.menu.entries.index(&.text.includes?(word))
+    wanted = index || raise "No entry for #{word}"
+    (wanted - (run.menu.selected_index || 0)).times { run.press "s" }
+    run.press "f"
+  end
+
+  it "opens the Throw item list from t and aims the chosen item" do
+    menu = archer_with_darts
+    choose_command menu, "Throw"
+    run = archer_with_darts
+    run.press "t"
+
+    expect(run.menu.title).to eq menu.menu.title
+    expect(run.menu.entries.map(&.text)).to eq menu.menu.entries.map(&.text)
+    pick_entry run, "dart"
+    expect(run.play.aiming.try(&.throw?)).to be_true
+    expect(run.turn).to eq 0
+  end
+
+  it "throws the remembered item at the nearest enemy from T with no list or cursor" do
+    run = archer_with_darts
+    run.press "t"
+    pick_entry run, "dart"
+    run.press "f"
+    expect(darts_left(run)).to eq 3
+    turn = run.turn
+
+    run.press "T"
+
+    expect(run.menu.showing?).to be_false
+    expect(run.play.aiming).to be_nil
+    expect(darts_left(run)).to eq 2
+    expect(run.turn).to be > turn
+  end
+
+  it "asks what to throw from T when nothing has been thrown, then remembers it" do
+    run = archer_with_darts
+    run.press "T"
+
+    expect(run.menu.title).to eq "Throw at nearest enemy — choose a target"
+    expect(run.turn).to eq 0
+    pick_entry run, "dart"
+    expect(run.play.aiming).to be_nil
+    expect(darts_left(run)).to eq 3
+
+    run.press "T"
+    expect(run.menu.showing?).to be_false
+    expect(darts_left(run)).to eq 2
+  end
+
+  it "asks again from T once the remembered stack is gone, and finds a new one" do
+    run = archer_with_darts 1
+    run.press "T"
+    pick_entry run, "dart"
+    expect(darts_left(run)).to eq 0
+    turn = run.turn
+
+    run.press "T"
+    expect(run.menu.title).to eq "Throw at nearest enemy — choose a target"
+    expect(run.turn).to eq turn
+    run.press "Escape"
+
+    run.game.player.inventory.add Item.new(Kind::Dart, count: 2)
+    run.game.enroll
+    run.press "T"
+    expect(run.menu.showing?).to be_false
+    expect(darts_left(run)).to eq 1
+  end
+
+  it "says there is nothing to throw at from T and spends no turn" do
+    run = run_with [Item.new(Kind::Dart, count: 4)]
+    run.press "T"
+
+    expect(run.menu.showing?).to be_false
+    expect(run.said).to eq "There is nothing to throw at."
+    expect(run.turn).to eq 0
+    expect(darts_left(run)).to eq 4
+  end
+
+  it "throws at the nearest enemy from the menu's Throw at nearest enemy" do
+    run = archer_with_darts
+    choose_command run, "Throw at nearest enemy"
+    pick_entry run, "dart"
+
+    expect(run.menu.showing?).to be_false
+    expect(run.play.aiming).to be_nil
+    expect(darts_left(run)).to eq 3
+  end
 end

@@ -10,6 +10,9 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Added
 
+* With the modern controls, `t` throws something, and `T` throws the item you last threw at the
+  nearest enemy with no aiming. If you have none of it left, `T` asks what to throw first. The
+  action menus offer Throw at nearest enemy too.
 * Pickup rules. A "Pickup rules" row on the options screen opens an ordered list of rules that
   say what you pick up as you walk. Each rule names a sort of item, or anything, and may ask
   whether you put it down, know it is cursed or blessed, have identified it, carry a pile it
@@ -331,6 +334,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Changed
 
+* With the modern controls, Throw is on the Combat page of the action menus as well as the Items
+  page, after Fire and Fire at nearest enemy.
 * A named bonus on a cursed item can roll anywhere in its range, as it does on a plain item. It
   used to roll only in the lower half.
 * Weapons and armor you use but have not identified count as an average piece for the floor you

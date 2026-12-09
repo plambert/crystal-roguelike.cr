@@ -481,6 +481,13 @@ module Roguelike::Ui
     # How far what is being aimed goes.
     @reach : Int32 = 0
 
+    # What the last throw let go, for `T` under the modern controls.
+    #
+    # It names the item the way an emptied quiver does, so it still matches
+    # once the stack it came from is used up and another turns up. It lasts
+    # for the session and is not saved.
+    @last_thrown : Equipment::Remembered? = nil
+
     # Whether the run should end.
     #
     # The person asked to leave, or the game ended, and the final question has
@@ -1015,6 +1022,7 @@ module Roguelike::Ui
       @aiming = nil
       @chosen = nil
       @reach = 0
+      @last_thrown = nil
       @parked = nil
       @detailed = nil
       @listed.clear
@@ -2719,13 +2727,23 @@ module Roguelike::Ui
 
       case command
       in .fire?   then @game.perform Action::Fire.new(target)
-      in .throw?  then @game.perform Action::Throw.new(held, target) if held
+      in .throw?  then throw_item(letter, target) if held && letter
       in .zap?    then @game.perform Action::Zap.new(held, target) if held
       in .read?   then @game.perform Action::Aim.new(target) if scroll
       in .travel? then nil
       end
 
       refresh
+    end
+
+    # Throws one of what is under *letter* at *target*, and remembers it
+    # for `T`.
+    private def throw_item(letter : Char, target : {Int32, Int32}) : Nil
+      item = @game.player.inventory[letter]
+      return unless item
+
+      @last_thrown = Equipment::Remembered.of item
+      @game.perform Action::Throw.new(item.id, target)
     end
 
     # Takes the picture of the floor as *missile* leaves the hand.

@@ -55,6 +55,7 @@ module Roguelike::Ui
     FoodBag
     HoverBox
     ItemSearch
+    ThrowNearest
   end
 
   # The stable catalog grouping for a command.
@@ -70,13 +71,24 @@ module Roguelike::Ui
     Replay
   end
 
+  # A place for a command in a category other than its own. A menu lists
+  # the command there just after *after*, one of that category's own
+  # commands.
+  record CommandListing,
+    category : CommandCategory,
+    after : Command
+
   # Key-free information for one command.
+  #
+  # *category* is the command's own category. *extra_listings* puts the
+  # command in other categories as well.
   record CommandMetadata,
     id : Command,
     label : String,
     category : CommandCategory,
     description : String,
-    order : Int32
+    order : Int32,
+    extra_listings : Array(CommandListing) = [] of CommandListing
 
   # A semantic target. Item identities are model IDs, never inventory letters.
   #
@@ -173,7 +185,8 @@ module Roguelike::Ui
       CommandMetadata.new(Command::Apply, "Apply", CommandCategory::Items,
         "Use a carried light, fixture, or spike.", 17),
       CommandMetadata.new(Command::Throw, "Throw", CommandCategory::Items,
-        "Choose a carried item and aim it.", 18),
+        "Choose a carried item and aim it.", 18,
+        [CommandListing.new(CommandCategory::Combat, Command::FireNearest)]),
       CommandMetadata.new(Command::FoodBag, "Food bag", CommandCategory::Items,
         "Eat, drop or sort food, or eat a corpse here when starving.", 19),
       CommandMetadata.new(Command::OpenDoor, "Open door", CommandCategory::Environment,
@@ -192,54 +205,56 @@ module Roguelike::Ui
         "Aim the readied ranged weapon.", 26),
       CommandMetadata.new(Command::FireNearest, "Fire at nearest enemy", CommandCategory::Combat,
         "Fire at the nearest visible enemy with a clear shot.", 27),
+      CommandMetadata.new(Command::ThrowNearest, "Throw at nearest enemy", CommandCategory::Combat,
+        "Throw what you last threw at the nearest visible enemy.", 28),
       CommandMetadata.new(Command::Examine, "Examine", CommandCategory::View,
-        "Read what is known about a square.", 28),
+        "Read what is known about a square.", 29),
       CommandMetadata.new(Command::PanMap, "Pan map", CommandCategory::View,
-        "Move the map view without taking a turn.", 29),
+        "Move the map view without taking a turn.", 30),
       CommandMetadata.new(Command::Recenter, "Recenter map", CommandCategory::View,
-        "Center the map on the character.", 30),
+        "Center the map on the character.", 31),
       CommandMetadata.new(Command::History, "Message history", CommandCategory::View,
-        "Browse the message history.", 31),
+        "Browse the message history.", 32),
       CommandMetadata.new(Command::FocusNext, "Next panel", CommandCategory::View,
-        "Focus the next visible panel.", 32),
+        "Focus the next visible panel.", 33),
       CommandMetadata.new(Command::FocusPrevious, "Previous panel", CommandCategory::View,
-        "Focus the previous visible panel.", 33),
+        "Focus the previous visible panel.", 34),
       CommandMetadata.new(Command::FocusMap, "Focus map", CommandCategory::View,
-        "Focus the map panel.", 34),
+        "Focus the map panel.", 35),
       CommandMetadata.new(Command::FocusInfo, "Focus information", CommandCategory::View,
-        "Focus the information panel.", 35),
+        "Focus the information panel.", 36),
       CommandMetadata.new(Command::FocusLog, "Focus messages", CommandCategory::View,
-        "Focus the message panel.", 36),
+        "Focus the message panel.", 37),
       CommandMetadata.new(Command::HoverBox, "Hover box", CommandCategory::View,
-        "Show what lies on a square beside the pointer, or in the info panel.", 37),
+        "Show what lies on a square beside the pointer, or in the info panel.", 38),
       CommandMetadata.new(Command::ItemSearch, "Find an item", CommandCategory::View,
-        "List the items you remember on this floor, nearest first.", 38),
+        "List the items you remember on this floor, nearest first.", 39),
       CommandMetadata.new(Command::Options, "Options", CommandCategory::System,
-        "Change application options.", 39),
+        "Change application options.", 40),
       CommandMetadata.new(Command::Theme, "Color theme", CommandCategory::System,
-        "Change the color theme.", 40),
+        "Change the color theme.", 41),
       CommandMetadata.new(Command::ToggleMouse, "Toggle mouse", CommandCategory::System,
-        "Turn mouse reporting on or off.", 41),
+        "Turn mouse reporting on or off.", 42),
       CommandMetadata.new(Command::Help, "Help", CommandCategory::System,
-        "Read help for the current controls.", 42),
+        "Read help for the current controls.", 43),
       CommandMetadata.new(Command::WhatsNew, "What is new", CommandCategory::System,
-        "Read the release notes.", 43),
+        "Read the release notes.", 44),
       CommandMetadata.new(Command::SaveQuit, "Save and quit", CommandCategory::System,
-        "Save the run and leave the game.", 44),
+        "Save the run and leave the game.", 45),
       CommandMetadata.new(Command::DebugConsole, "Debug console", CommandCategory::System,
-        "Open the debug console.", 45),
+        "Open the debug console.", 46),
       CommandMetadata.new(Command::ReplayToggle, "Play or pause", CommandCategory::Replay,
-        "Start or pause replay playback.", 46),
+        "Start or pause replay playback.", 47),
       CommandMetadata.new(Command::ReplayForward, "Step forward", CommandCategory::Replay,
-        "Advance one recorded action.", 47),
+        "Advance one recorded action.", 48),
       CommandMetadata.new(Command::ReplayBack, "Step backward", CommandCategory::Replay,
-        "Go back one recorded action.", 48),
+        "Go back one recorded action.", 49),
       CommandMetadata.new(Command::ReplayFaster, "Increase replay speed", CommandCategory::Replay,
-        "Increase replay playback speed.", 49),
+        "Increase replay playback speed.", 50),
       CommandMetadata.new(Command::ReplaySlower, "Decrease replay speed", CommandCategory::Replay,
-        "Decrease replay playback speed.", 50),
+        "Decrease replay playback speed.", 51),
       CommandMetadata.new(Command::ReplayGoTo, "Go to replay turn", CommandCategory::Replay,
-        "Choose a turn in the recording.", 51),
+        "Choose a turn in the recording.", 52),
     ] of CommandMetadata
 
     private ITEM_ACTIONS = {
@@ -255,12 +270,37 @@ module Roguelike::Ui
       Command::Apply, Command::Throw, Command::OpenDoor, Command::CloseDoor,
       Command::SpikeDoor, Command::BreakDoor, Command::Fire,
       Command::FireNearest, Command::FillSkin, Command::DrinkFountain, Command::FoodBag,
+      Command::ThrowNearest,
     }
 
     private REPLAY = {
       Command::ReplayToggle, Command::ReplayForward, Command::ReplayBack,
       Command::ReplayFaster, Command::ReplaySlower, Command::ReplayGoTo,
     }
+
+    # The commands of *metadata* that a menu lists under *category*, in the
+    # order it lists them.
+    #
+    # The category's own commands come in their order. A command with an
+    # extra listing for the category comes just after the command the
+    # listing names.
+    def self.page(metadata : Array(CommandMetadata),
+                  category : CommandCategory) : Array(CommandMetadata)
+      ranked = metadata.compact_map do |entry|
+        next {entry.order, 0, entry} if entry.category == category
+
+        listing = entry.extra_listings.find(&.category.==(category))
+        next unless listing
+
+        {order_of(listing.after), 1, entry}
+      end
+      ranked.sort_by! { |(order, extra, entry)| {order, extra, entry.order} }
+      ranked.map(&.[2])
+    end
+
+    private def self.order_of(command : Command) : Int32
+      METADATA.find!(&.id.==(command)).order
+    end
 
     # All commands supported in the selected application mode, in stable order.
     def self.all(viewing : Bool = false, debug : Bool = false) : Array(CommandMetadata)
@@ -360,6 +400,7 @@ module Roguelike::Ui
                   in .read?                        then !query.game.cannot_read && !candidates.empty?
                   in .fire?                        then !query.game.cannot_fire
                   in .fire_nearest?                then !query.game.cannot_fire && !candidates.empty?
+                  in .throw_nearest?               then !candidates.empty? && !fire_targets(query).empty?
                   in .fill_skin?, .drink_fountain? then fountain_available?(command, query)
                   in .food_bag?                    then !query.game.over? && query.game.food_at_hand?
                   in .inventory?, .pan_map?, .recenter?, .history?,
@@ -380,7 +421,7 @@ module Roguelike::Ui
       case command
       in .inventory? then carried_targets(query)
       in .pick_up?   then floor_item_targets(query)
-      in .equip?, .remove?, .drop?, .drink?, .read?, .zap?, .throw?
+      in .equip?, .remove?, .drop?, .drink?, .read?, .zap?, .throw?, .throw_nearest?
         item_targets(command, query)
       in .apply?, .spike_door?  then apply_targets(command, query)
       in .open_door?            then door_targets(Terrain::ClosedDoor, query, open: true)
@@ -436,13 +477,13 @@ module Roguelike::Ui
     private def self.item_action_for_group?(command : Command, item : Item,
                                             slot : Slot?) : Bool
       case command
-      in .equip?         then !Slot.for(item).nil?
-      in .remove?        then !slot.nil?
-      in .drink?         then item.kind.item_class.potion?
-      in .read?          then item.kind.item_class.scroll? && item_readable?(item)
-      in .zap?           then item.kind.item_class.wand?
-      in .apply?         then false
-      in .throw?, .drop? then true
+      in .equip?                          then !Slot.for(item).nil?
+      in .remove?                         then !slot.nil?
+      in .drink?                          then item.kind.item_class.potion?
+      in .read?                           then item.kind.item_class.scroll? && item_readable?(item)
+      in .zap?                            then item.kind.item_class.wand?
+      in .apply?                          then false
+      in .throw?, .throw_nearest?, .drop? then true
       in .walk?, .explore?, .travel?, .visit?, .ascend?, .descend?, .wait?, .rest?,
          .drink_water?, .inventory?, .pick_up?, .open_door?, .close_door?, .spike_door?,
          .break_door?, .fire?, .fire_nearest?, .examine?, .pan_map?, .recenter?,
@@ -658,6 +699,8 @@ module Roguelike::Ui
       in .fire?       then query.game.cannot_fire || "There is no usable shot."
       in .fire_nearest?
         fire_nearest_reason query
+      in .throw_nearest?
+        throw_nearest_reason query
       in .rest?        then "You cannot rest now."
       in .explore?     then "There is nothing known to explore."
       in .visit?       then "There is nothing more to walk to."
@@ -689,6 +732,13 @@ module Roguelike::Ui
       return "There is nothing to fire at." if query.game.monsters_in_sight(query.vision).empty?
 
       "There is no clear shot."
+    end
+
+    private def self.throw_nearest_reason(query : Snapshot) : String
+      return "There is nothing to throw at." if query.game.monsters_in_sight(query.vision).empty?
+      return "There is no clear throw." if fire_targets(query).empty?
+
+      "You have nothing to throw."
     end
   end
 end
