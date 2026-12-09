@@ -18,10 +18,10 @@
  qvr  —                 │
  bod✓ leather           │
  hd   —                 │───────────────────────────────────────────────────────
- hnd  —                 │ After many adventures and travels, you arrive at the │
- ft   —                 │ Legendary Dungeon, where you believe you can find The│
- shd  —                 │ Dire Amulet of Direness. Will you survive and return █
- ▼ Pack                 │ in triumph, or die like so many others before you?   █
+ hnd  —                 │ You are in a dungeon with a short sword, leather     │
+ ft   —                 │ armor and a lit torch.                               │
+ shd  —                 │ You carry three spikes and a potion of minor healing.█
+ ▼ Pack                 │ Press ? for the keys.                                █
 
 ................................................................................
 ................................................................................

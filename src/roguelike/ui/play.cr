@@ -1003,8 +1003,24 @@ module Roguelike::Ui
     private def start_as(name : String) : Nil
       @game.player.name = name
       starting_explore fresh: true
-      say "#{name} enters the dungeon."
+      enter name
       keep
+    end
+
+    # Adds the line that names the character after the one that names the
+    # dungeon, and shows the opening lines as one batch.
+    #
+    # A batch taller than the log pane parks it on its first row, and the
+    # hold waits until the person has paged to the end.
+    private def enter(name : String) : Nil
+      line = "#{name} enters the dungeon."
+      log = @game.log
+      at = log.lines.index Game.arrival(@game.world)
+      at ? log.insert(at + 1, line) : log.add(line)
+
+      @shown_written = 0
+      @pager.to_newest
+      refresh
     end
 
     # Plays *game* instead of the one this was built on.
@@ -5471,8 +5487,9 @@ module Roguelike::Ui
 
     # Starts the hold when a batch of lines parks the log's window. The
     # pager parks only a window that was at the end, so a log the person
-    # scrolled back by hand never starts one. A recorded run never holds,
-    # and nor does the log the run opens with.
+    # scrolled back by hand never starts one. A recorded run never holds.
+    # A new run's opening lines hold when they are taller than the pane. A
+    # loaded run's log does not, since it arrives as lines already read.
     private def start_log_hold : Nil
       return if @viewer || @app.nil?
 

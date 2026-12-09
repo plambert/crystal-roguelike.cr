@@ -18,7 +18,7 @@
    staircase up         │
  ▼ Seen                 │
    a torch              │───────────────────────────────────────────────────────
- ▼ Look                 │ After many adventures and travels, you arrive at the │
- 6, 5                   │ Legendary Dungeon, where you believe you can find The│
- staircase up           │ Dire Amulet of Direness. Will you survive and return █
- a staircase leading up │ in triumph, or die like so many others before you?   █
+ ▼ Look                 │ You are in a dungeon with a short sword, leather     │
+ 6, 5                   │ armor and a lit torch.                               │
+ staircase up           │ You carry three spikes and a potion of minor healing.█
+ a staircase leading up │ Press ? for the keys.                                █

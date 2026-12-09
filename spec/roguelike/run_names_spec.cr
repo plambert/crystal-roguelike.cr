@@ -73,7 +73,7 @@ Spectator.describe "the names of the dungeon and the amulet" do
     end
   end
 
-  describe "the line a new run's log ends with" do
+  describe "the line a new run's log starts with" do
     it "keeps fabled before a dungeon of something" do
       expect(Game.fabled "The Dungeon of Doom").to eq "the fabled Dungeon of Doom"
       expect(Game.fabled "The Dungeon of the Depths").to eq "the fabled Dungeon of the Depths"
@@ -96,17 +96,17 @@ Spectator.describe "the names of the dungeon and the amulet" do
                                             "return in triumph, or die like so many others before you?"
     end
 
-    it "is written at turn 0, after the lines about the kit" do
+    it "is written at turn 0, before the lines about the kit" do
       game = Game.start Rng.new(7_u64)
 
       expect(game.turn).to eq 0
       expect(game.log.lines).to eq [
+        Game.arrival(game.world),
         "You are in a dungeon with a short sword, leather armor and a lit torch.",
         "You carry three spikes and a potion of minor healing. Press ? for the keys.",
-        Game.arrival(game.world),
       ]
-      expect(game.log.lines.last).to contain World.amulet(7_u64)
-      expect(game.log.lines.last).to contain World.dungeon(7_u64).lchop("The ")
+      expect(game.log.lines.first).to contain World.amulet(7_u64)
+      expect(game.log.lines.first).to contain World.dungeon(7_u64).lchop("The ")
     end
   end
 

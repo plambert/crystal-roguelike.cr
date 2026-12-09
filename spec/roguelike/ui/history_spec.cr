@@ -37,7 +37,7 @@ Spectator.describe "the box of messages" do
 
       run.press "Ctrl+P"
 
-      expect(box(run).lines.first).to contain "dungeon"
+      expect(box(run).lines.first).to contain "you arrive at"
       expect(box(run).lines.last).to eq "Something number 4 happened."
     end
 

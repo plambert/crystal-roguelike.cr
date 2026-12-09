@@ -11,10 +11,11 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 ### Added
 
 * The dungeon has a name, different each game, one of sixteen such as The Infamous Dungeon or The
-  Dungeon of Doom. A new game's log ends with a line that names the dungeon and the amulet you
+  Dungeon of Doom. A new game's log starts with a line that names the dungeon and the amulet you
   came for: "After many adventures and travels, you arrive at the fabled Dungeon of Doom, where
   you believe you can find The Dire Amulet of Direness. Will you survive and return in triumph,
-  or die like so many others before you?"
+  or die like so many others before you?" On a terminal too small to show the whole opening,
+  the game waits for you to page through it with Space before you play.
 * A walk to the stairs or to a square you picked says where it is going under the map, as `X`
   does: "Walking to stairs down", "Walking to stairs up" or "Walking to chosen location". A walk
   started from the right-click menu names its errand, such as "Going to open door" or "Going to

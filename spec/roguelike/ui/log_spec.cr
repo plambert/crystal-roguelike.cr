@@ -22,7 +22,7 @@ Spectator.describe "the message log" do
     it "greets the person at the start" do
       run = Playing.open
 
-      expect(run.log.first).to contain "dungeon"
+      expect(run.log.first).to contain "you arrive at"
     end
 
     it "names what blocked a step" do
@@ -86,7 +86,7 @@ Spectator.describe "the message log" do
     it "draws the messages" do
       run = Playing.open
 
-      expect(run.rows[23]).to contain "before you?"
+      expect(run.rows[23]).to contain "Press ? for the keys."
     end
 
     it "wraps a message longer than the pane" do

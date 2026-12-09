@@ -143,6 +143,23 @@ module Roguelike
       end
     end
 
+    # Puts *line* before the message at *index*, in the round being written.
+    #
+    # It never gets a count, since it is not the newest line.
+    def insert(index : Int32, line : String) : Nil
+      missing = @lines.size - @rounds.size
+      @rounds = Array.new(missing, -1) + @rounds if missing > 0
+      @rounds = @rounds.last @lines.size if missing < 0
+
+      @lines.insert index, line
+      @rounds.insert index, @round
+      @written += 1
+      return unless @lines.size > LIMIT
+
+      @lines.shift
+      @rounds.shift
+    end
+
     # How many messages there are.
     def size : Int32
       @lines.size

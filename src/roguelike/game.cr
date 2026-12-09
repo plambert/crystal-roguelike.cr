@@ -642,17 +642,16 @@ module Roguelike
       game.enroll
       game.stock rng
       # They go to the log rather than through `#say`. Nothing has happened
-      # yet. The first line names what the character is holding, which the
-      # pack already lists, and the second is about the keyboard. The pane
-      # shows the newest rows, so the story of the run goes last, where a
-      # small screen shows the most of it.
+      # yet. The first line names the dungeon and the amulet. The next names
+      # what the character is holding, and the last is about the keyboard.
+      # `Ui::Play` puts the line that names the character after the first.
+      game.log.add Game.arrival(world)
       game.log.add "You are in a dungeon with a short sword, leather armor and a lit torch."
       game.log.add "You carry three spikes and a potion of minor healing. Press ? for the keys."
-      game.log.add Game.arrival(world)
       game
     end
 
-    # The line a new run's log ends with. It names the dungeon and the
+    # The line a new run's log starts with. It names the dungeon and the
     # amulet.
     def self.arrival(world : World) : String
       "After many adventures and travels, you arrive at #{Game.fabled world.dungeon_name}, " \
