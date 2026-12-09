@@ -103,8 +103,9 @@ Spectator.describe "the messages of the current turn" do
 
     it "draws a line from an earlier turn in the ordinary colour" do
       run = Playing.open
+      run.clear_monsters
       write run, "Something happened before."
-      2.times { run.game.log.next_round }
+      2.times { run.press "." }
       write run, "Something happens now."
 
       expect(drawn run, "Something happened before.").not_to eq Palette.message_new
@@ -123,8 +124,9 @@ Spectator.describe "the messages of the current turn" do
 
     it "keeps the bright colour distinct from the ordinary one" do
       run = Playing.open
+      run.clear_monsters
       write run, "Old news."
-      2.times { run.game.log.next_round }
+      2.times { run.press "." }
       write run, "New news."
 
       old = drawn run, "Old news."
@@ -166,6 +168,129 @@ Spectator.describe "the messages of the current turn" do
 
       expect(run.rows[20]).to contain "Something number 0 happened."
       expect(run.rows[23]).to contain "\u2193 2 newer"
+    end
+  end
+
+  describe "the lines of a command" do
+    alias Item = Roguelike::Item
+    alias Kind = Roguelike::ItemKind
+
+    HALL = [
+      "############",
+      "#<.........#",
+      "#..........#",
+      "############",
+    ]
+
+    after_each { Roguelike::Options.current = nil }
+
+    # A food that turns *left* turns from now.
+    def turning(kind : Kind, left : Int32) : Item
+      Item.new kind, blessing_known: true, age: Roguelike::Food.facts(kind).keeps - left
+    end
+
+    # A hungry character in a lit hall with *bag* in the food bag, played
+    # with the classic controls or the *modern* ones.
+    def stocked(bag : Array(Item), modern : Bool = false) : Playing::Run
+      floor = Playing.daylight Roguelike::Floor.parse("hall", HALL)
+      player = Roguelike::Player.new floor.id, 1, 1
+      player.sustenance.hunger = 2000
+      bag.each { |item| player.food_bag.add item }
+      options = Roguelike::Options.new
+      options.control_scheme = Roguelike::Options::ControlScheme::Modern if modern
+      Roguelike::Options.current = options
+      Playing.open Roguelike::Game.new(Roguelike::World.new(Playing::SEED, {floor.id => floor}), player)
+    end
+
+    # Eats everything in the bag that is about to turn, one turn each.
+    # Answers the lines that wrote.
+    def eat_turning(run : Playing::Run) : Array(String)
+      before = run.game.log.written
+      run.press "E", "+"
+      run.log.last(run.game.log.written - before)
+    end
+
+    # Whether every one of *lines* is drawn bright. The pane may be parked
+    # part way through them, so they are read where it stands and again
+    # from the top and the bottom of the log.
+    def all_bright(run : Playing::Run, lines : Array(String)) : Bool
+      bright = Set(String).new
+      [0, -10_000, 20_000].each do |rows|
+        run.play.pager.scroll_by 0, rows
+        run.render
+        lines.each do |line|
+          next unless run.rows.any? &.includes?(line)
+          return false unless drawn(run, line) == Palette.message_new
+
+          bright << line
+        end
+      end
+      bright.size == lines.uniq.size
+    end
+
+    it "draws every line of a command that took several turns bright" do
+      run = stocked [turning(Kind::Berries, 10), turning(Kind::Bread, 100), turning(Kind::Apple, 50)]
+      lines = eat_turning run
+
+      expect(run.turn).to eq 3
+      expect(run.game.log.current).to be < lines.size
+      expect(run.pager.fresh).to eq lines.size
+      expect(all_bright run, lines).to be_true
+    end
+
+    it "draws every line of a command chosen from a menu bright" do
+      run = stocked [turning(Kind::Berries, 10), turning(Kind::Bread, 100)], modern: true
+      before = run.game.log.written
+      run.press "i", "s", "f"
+      run.press "s", "s", "f"
+      lines = run.log.last(run.game.log.written - before)
+
+      expect(run.turn).to eq 2
+      expect(run.game.log.current).to be < lines.size
+      expect(run.pager.fresh).to eq lines.size
+      expect(all_bright run, lines).to be_true
+    end
+
+    it "draws the lines of a command that took one turn as before" do
+      run = stocked [turning(Kind::Berries, 10), Item.new(Kind::Ration, blessing_known: true)]
+      lines = eat_turning run
+
+      expect(run.turn).to eq 1
+      expect(run.pager.fresh).to eq run.game.log.current
+      expect(all_bright run, lines).to be_true
+    end
+
+    it "keeps the last command's lines bright through a key that does nothing" do
+      run = stocked [turning(Kind::Berries, 10), turning(Kind::Bread, 100), turning(Kind::Apple, 50)]
+      lines = eat_turning run
+      written = run.game.log.written
+      run.press "Space"
+
+      expect(run.game.log.written).to eq written
+      expect(run.pager.fresh).to eq lines.size
+      expect(all_bright run, lines).to be_true
+    end
+
+    it "lets a command's lines fall back as before after a turn that says nothing" do
+      run = stocked [turning(Kind::Berries, 10), turning(Kind::Bread, 100), turning(Kind::Apple, 50)]
+      eat_turning run
+      written = run.game.log.written
+      run.press "."
+
+      expect(run.game.log.written).to eq written
+      expect(run.pager.fresh).to eq run.game.log.current
+    end
+
+    it "draws a refusal and the turn before it as before" do
+      run = stocked [turning(Kind::Berries, 10), turning(Kind::Bread, 100), turning(Kind::Apple, 50)]
+      eat_turning run
+      turn = run.turn
+      run.press "f"
+
+      expect(run.turn).to eq turn
+      expect(run.said).to eq "You have nothing readied to shoot with."
+      expect(run.pager.fresh).to eq run.game.log.current
+      expect(all_bright run, [run.said]).to be_true
     end
   end
 end

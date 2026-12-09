@@ -334,6 +334,9 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Changed
 
+* The message pane draws every line your last command wrote in the bright color, however many
+  turns it took. Eating all the food about to turn, a rest, an explore or a walk shows all of its
+  lines bright, not only the last turn's.
 * With the modern controls, Throw is on the Combat page of the action menus as well as the Items
   page, after Fire and Fire at nearest enemy.
 * A named bonus on a cursed item can roll anywhere in its range, as it does on a plain item. It

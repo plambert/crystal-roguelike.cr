@@ -2837,7 +2837,7 @@ module Roguelike::Ui
 
       behind = @game.log.written - frame.written
       show_log @game.log.lines.size - behind, frame.written
-      @pager.fresh = Math.max @game.log.current - behind, 0
+      @pager.fresh = fresh_lines frame.written
     end
 
     # Takes whatever is in the air off the screen.
@@ -3471,6 +3471,7 @@ module Roguelike::Ui
     # flight still in the air from before is taken off, because the key
     # pressed part way through it has taken a turn of its own.
     def refresh : Nil
+      start_command
       keep_now_and_then
       stop_flying
 
@@ -4316,6 +4317,7 @@ module Roguelike::Ui
     # A key takes the hover box down, whatever the key goes on to do. A
     # button pressed on the mouse moves the focus.
     def delivered(event : TermBuf::Event) : Nil
+      mark_command event
       drop_hover if event.is_a?(TermBuf::Events::Key)
       focus_under event
     end
@@ -5149,10 +5151,88 @@ module Roguelike::Ui
       @map.follow @game.player.x, @game.player.y
     end
 
-    # Shows the log as the run has it, and marks the newest turn's lines.
+    # Shows the log as the run has it, and marks the lines of the last
+    # command.
     private def refresh_log : Nil
       show_log @game.log.lines.size, @game.log.written
-      @pager.fresh = @game.log.current
+      @pager.fresh = fresh_lines @game.log.written
+    end
+
+    # How much the log has written, what turn it is, and its newest line.
+    # A command that changed any of these has done something.
+    private alias LogState = {Int32, Int32, String?}
+
+    # The log as it stood when the person last pressed a key with nothing
+    # under way. `nil` once a command has started from it.
+    @command_mark : LogState? = nil
+
+    # The count of lines written when the last command began.
+    @command_start : Int32 = 0
+
+    # The run `#command_start` counts in. A run loaded or replaced counts
+    # its log from a new start.
+    @command_game : Game? = nil
+
+    # How many of the newest lines to draw bright when the log has taken
+    # *written* lines.
+    #
+    # That is every line the last command wrote, however many turns it
+    # took, and never fewer than the last turn's lines that
+    # `MessageLog#current` counts. A recorded run holds actions and not the
+    # keys that asked for them, so it marks only the last turn's lines.
+    private def fresh_lines(written : Int32) : Int32
+      behind = @game.log.written - written
+      turn = Math.max @game.log.current - behind, 0
+      return turn if @viewer
+
+      Math.max turn, written - @command_start
+    end
+
+    # The log as it stands.
+    private def log_state : LogState
+      {@game.log.written, @game.turn, @game.log.last?}
+    end
+
+    # Whether the game is waiting for a new command.
+    #
+    # A walk, a rest or a flight is a command still going. A question, a
+    # menu, a command waiting for a direction and the aiming cursor all
+    # belong to the command that put them up.
+    private def between_commands? : Bool
+      @walk.nil? && @rest.nil? && @flying.nil? && @frames.empty? &&
+        @pending.nil? && @aiming.nil? && !modal?
+    end
+
+    # Starts counting from the log of a run that was loaded or replaced.
+    private def follow_log : Nil
+      return if @command_game.same? @game
+
+      @command_game = @game
+      @command_start = @game.log.written
+      @command_mark = nil
+    end
+
+    # Notes where the log stands when a key, a click or a paste arrives with
+    # no command under way. `#delivered` calls this.
+    private def mark_command(event : TermBuf::Event) : Nil
+      follow_log
+      return unless between_commands?
+      return unless event.is_a?(TermBuf::Events::Key) || event.is_a?(TermBuf::Events::Mouse) ||
+                    event.is_a?(TermBuf::Events::Paste)
+
+      @command_mark = log_state
+    end
+
+    # Starts the last command's lines at the mark once the log has moved
+    # past it. A key that changed nothing leaves the lines of the command
+    # before it bright.
+    private def start_command : Nil
+      follow_log
+      mark = @command_mark
+      return unless mark && mark != log_state
+
+      @command_start = mark[0]
+      @command_mark = nil
     end
 
     # Sizes the log to a screen *columns* wide, on the screen `#fit` was
