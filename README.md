@@ -2,6 +2,16 @@
 
 TODO: Write a description here
 
+## Terminals
+
+The game is played in a terminal with at least 256 colors. These are supported:
+
+* ghostty, kitty and iTerm2 on macOS and Linux. ghostty is the one the game is
+  developed in.
+* Windows Terminal and WezTerm on Windows.
+
+Apple's Terminal.app is not supported. On a Mac, use ghostty, kitty or iTerm2.
+
 ## Installation
 
 ### Homebrew
