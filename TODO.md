@@ -164,6 +164,27 @@ Hovering the mouse over the food bar shows a detail pane.
 The `/` key, in both control modes, searches the seen and remembered items on the current floor and
 on other floors. This includes fountains and the other fittings of a floor.
 
+### Mimics
+
+Mimics are enemies that come in several tiers. A tiny mimic can appear as a small item that does
+not flex, such as a dagger or a wand. A small mimic can appear as a long sword or a small suit of
+chain mail. A mimic can appear as a treasure chest or a full suit of chain mail. A large mimic can
+appear as a wall. It tends to stay in a 3-way or 4-way intersection, so that the intersection looks
+like a corner or a 3-way from one direction and a dead end from the other. If a large mimic in an
+intersection hears the character coming, it might move so that the character finds an intersection
+and not a dead end. A gargantuan mimic lines an entire small room and leaves a treasure in the
+middle. When the character is near the middle, it begins to close off the exits and traps the
+character, tightening around them.
+
+Mimics move very slowly, and they are sticky. Depending on the size of the mimic and the strength of
+the character, a mimic either moves with the character on its turn and stays with it, or prevents
+the character from moving away. A mimic has relatively high hit points and does acid damage that
+scales with its tier. A regular mimic and the tiers above it also do bludgeoning damage. A mimic
+bigger than large can also do piercing damage. It chooses between piercing and bludgeoning attacks
+and remembers which seems more effective, guessing from the character's obvious armor. Mimics need
+other mechanics that the game does not have yet, so they can be built in part first, and the rest
+added as those mechanics arrive. New enemies are held until the combat revamp lands.
+
 ## Considered
 
 ### Sorting the pack
