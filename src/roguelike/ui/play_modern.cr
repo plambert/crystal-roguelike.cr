@@ -733,16 +733,18 @@ module Roguelike::Ui
     end
 
     private def commit_modern_pick_up(item_id : Int32?, eat : Bool = false) : Nil
-      if item_id && @game.here.any? { |item| item.id == item_id }
-        action = if eat
-                   Action::Eat.new(item_id)
-                 elsif @game.here.size == 1
-                   Action::PickUp.new
-                 else
-                   Action::PickUp.new(item_id)
-                 end
-        @game.perform action
-      end
+      item = @game.here.find { |lying| lying.id == item_id }
+      return refresh unless item_id && item
+      return take_asking(item, Action::PickUp.new(item_id)) if !eat && item.corpse?
+
+      action = if eat
+                 Action::Eat.new(item_id)
+               elsif @game.here.size == 1
+                 Action::PickUp.new
+               else
+                 Action::PickUp.new(item_id)
+               end
+      @game.perform action
       refresh
     end
 

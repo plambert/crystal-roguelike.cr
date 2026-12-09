@@ -620,9 +620,13 @@ module Roguelike
     # whether it was cut.
     #
     # A corpse of each size cuts into `Food::CUTS` pieces, fewer for one
-    # partly eaten. The meat is aged by `Food.cut_age`. What the bag has no
-    # room for stays on the floor.
-    def cut(item : Item) : Bool
+    # partly eaten. The meat is aged by `Food.cut_age`.
+    #
+    # A bag with no room for any of the meat leaves the corpse uncut. A bag
+    # with room for only some of it leaves the corpse uncut too, unless
+    # *partly* is true. Then the meat that fits goes in the bag and the rest
+    # lies on the floor. A refusal spends no turn.
+    def cut(item : Item, partly : Bool = false) : Bool
       noun = the item
       if item.butchery.humanoid?
         say "You will not cut up #{noun}.",
@@ -636,8 +640,18 @@ module Roguelike
         return false
       end
 
-      full = item.full_satiety
-      pieces = Math.max (Food::CUTS[item.size] * item.satiety + full - 1) // full, 1
+      fits, pieces = meat_room item
+      if fits.zero?
+        say "There is not enough room in your food bag for the meat from #{noun}.",
+          Event::Refused.new(:bag_full, item: item.id, name: noun)
+        return false
+      end
+
+      if fits < pieces && !partly
+        say room_line(item), Event::Refused.new(:bag_short, item: item.id, name: noun)
+        return false
+      end
+
       floor.take @player.x, @player.y, item
 
       kept = [] of Int32
@@ -656,19 +670,49 @@ module Roguelike
 
       @pack_moves += 1
       clear_bearers
-      say cut_line(noun, kept.size, left.size),
+      say cut_line(noun, left.size),
         Event::Butchered.new(item.id, noun, kept, left)
       spend_turn
       true
     end
 
-    # What cutting up a corpse says.
-    private def cut_line(noun : String, kept : Int32, left : Int32) : String
+    # How many pieces of meat the corpse *item* cuts into.
+    private def pieces_of(item : Item) : Int32
+      full = item.full_satiety
+      Math.max (Food::CUTS[item.size] * item.satiety + full - 1) // full, 1
+    end
+
+    # How many pieces of meat from the corpse *item* the food bag has room
+    # for, and how many it cuts into. Both are zero for a corpse that does
+    # not cut.
+    #
+    # The interface asks this before it picks a corpse up, so it can ask
+    # the player when only some of the meat fits.
+    def meat_room(item : Item) : {Int32, Int32}
+      return {0, 0} unless butchers? item
+
+      pieces = pieces_of item
+      each = Item.new(ItemKind::FreshMeat).weight
+      return {pieces, pieces} unless each > 0
+
+      spare = Math.max FoodBag::LIMIT - @player.food_bag.weight, 0
+      {Math.min(spare // each, pieces), pieces}
+    end
+
+    # What the game says when the food bag has room for only some of the
+    # meat from the corpse *item*.
+    def room_line(item : Item) : String
+      fits, pieces = meat_room item
+      "Your food bag has room for #{fits} of the #{pieces} pieces of meat from #{the item}."
+    end
+
+    # What cutting up a corpse says. *left* is how many pieces lie on the
+    # floor.
+    private def cut_line(noun : String, left : Int32) : String
       cut = "You cut up #{noun}"
       return "#{cut} and put the meat in your food bag." if left.zero?
-      return "#{cut}, but your food bag has no room for the meat." if kept.zero?
 
-      "#{cut}. Your food bag has no room for some of the meat."
+      "#{cut}. Your food bag has no room for some of the meat, so it lies on the floor."
     end
 
     # Puts *item*, already taken off the floor, in the food bag. Answers
@@ -731,7 +775,7 @@ module Roguelike
         item = cuttable.find &.id.==(action.item)
         return Verdict.refused unless item
 
-        cut item
+        cut item, partly: true
         Verdict.done
       end
     end
@@ -739,7 +783,9 @@ module Roguelike
     # What the food bag and the corpses underfoot offer.
     private def legal_food(found : Array(Action)) : Nil
       edible.each { |item| found << Action::Eat.new item.id }
-      cuttable.each { |item| found << Action::Cut.new item.id }
+      cuttable.each do |item|
+        found << Action::Cut.new item.id if meat_room(item)[0] > 0
+      end
       @player.food_bag.items.each { |item| found << Action::Drop.new item.id }
     end
   end

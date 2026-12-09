@@ -444,6 +444,75 @@ Spectator.describe "food, the food bag and corpses" do
       expect(game.here).to be_empty
     end
 
+    it "leaves a corpse uncut when the food bag has no room for its meat" do
+      game = hall [food(ItemKind::FreshMeat, FoodBag::LIMIT // 4)]
+      game.floor.drop *HERE, Game.remains_of(Kind::Wolf).first
+      game.enroll
+      corpse = game.here.first
+
+      expect(game.meat_room(corpse)).to eq({0, 1})
+      expect(game.legal.any?(Action::Cut)).to be_false
+
+      [Action::PickUp.new, Action::Cut.new(corpse.id)].each do |action|
+        game.perform action
+        expect(game.events.any? { |event| event.is_a?(Event::Refused) && event.reason.bag_full? })
+          .to be_true
+        expect(game.log.last?.to_s)
+          .to start_with "There is not enough room in your food bag for the meat from the wolf corpse."
+      end
+      expect(game.here).to eq [corpse]
+      expect(game.player.food_bag.weight).to eq FoodBag::LIMIT
+      expect(game.turn).to eq 0
+    end
+
+    it "leaves a corpse uncut when the food bag has room for only some of its meat" do
+      game = hall [food(ItemKind::FreshMeat, FoodBag::LIMIT // 4 - 1)]
+      game.floor.drop *HERE, Game.remains_of(Kind::Bear).first
+      game.enroll
+      corpse = game.here.first
+
+      expect(game.meat_room(corpse)).to eq({1, 2})
+      game.perform Action::PickUp.new
+
+      expect(game.events.any? { |event| event.is_a?(Event::Refused) && event.reason.bag_short? })
+        .to be_true
+      expect(game.log.last?.to_s)
+        .to eq "Your food bag has room for 1 of the 2 pieces of meat from the bear corpse."
+      expect(game.here).to eq [corpse]
+      expect(game.turn).to eq 0
+    end
+
+    it "cuts a corpse with a cut when the food bag has room for only some of its meat" do
+      game = hall [food(ItemKind::FreshMeat, FoodBag::LIMIT // 4 - 1)]
+      game.floor.drop *HERE, Game.remains_of(Kind::Bear).first
+      game.enroll
+      corpse = game.here.first
+
+      expect(game.legal.any? { |action| action.is_a?(Action::Cut) && action.item == corpse.id })
+        .to be_true
+      game.perform Action::Cut.new(corpse.id)
+
+      butchered = game.events.select(Event::Butchered).first.as(Event::Butchered)
+      expect(butchered.left.size).to eq 1
+      expect(game.player.food_bag.weight).to eq FoodBag::LIMIT
+      expect(game.here.map(&.kind)).to eq [ItemKind::FreshMeat]
+      expect(game.log.last?).to eq "You cut up the bear corpse. Your food bag has no room for some " \
+                                   "of the meat, so it lies on the floor."
+      expect(game.turn).to eq 1
+    end
+
+    it "leaves a corpse uncut when picking up everything with room for only some of its meat" do
+      game = hall [food(ItemKind::FreshMeat, FoodBag::LIMIT // 4 - 1)]
+      game.floor.drop *HERE, Game.remains_of(Kind::Bear).first
+      game.enroll
+
+      expect(game.pick_up_all).to eq 0
+      expect(game.pick_up_all).to eq 0
+      expect(game.here.map(&.corpse?)).to eq [true]
+      expect(game.events.any?(Event::Butchered)).to be_false
+      expect(game.turn).to eq 0
+    end
+
     it "never cuts a corpse it steps on" do
       game = hall
       game.floor.drop HERE[0] + 1, HERE[1], Game.remains_of(Kind::Wolf).first

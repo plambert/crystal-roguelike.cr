@@ -338,6 +338,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   putrid mass at 1,200. It used to turn stale at 150 and rot at 300. Meat cut from a corpse is
   as far through its fresh time as the corpse was, so a corpse halfway to stale gives meat
   halfway to stale. Before, the meat was always new.
+* For bots, `pickup` of a corpse is refused with `bag_full` when the food bag has no room for
+  any of its meat, and with the new reason `bag_short` when it has room for only some. `cut` still
+  cuts a corpse with room for some of its meat, and leaves the rest on the floor. `cut` is
+  refused with `bag_full` when there is no room, and `legal` lists it only when there is room.
 * With the modern controls, Throw is on the Combat page of the action menus as well as the Items
   page, after Fire and Fire at nearest enemy.
 * A named bonus on a cursed item can roll anywhere in its range, as it does on a plain item. It
@@ -481,6 +485,11 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Fixed
 
+* Picking up a corpse no longer cuts it when your food bag has no room for the meat. The corpse
+  stays where it lies, and the game says there is not enough room in your food bag. When the bag
+  has room for only some of the meat, the game says how many pieces fit and asks whether to cut
+  the corpse up. Yes cuts it, and the meat that does not fit lies on the floor. No leaves the
+  corpse and takes no turn.
 * The "Identify what?" menu says when a weapon or a piece of armor has its stats left to learn,
   as in "(stats unknown)" or "(blessing and stats unknown)". Before, it said "(blessing unknown)"
   even for a blessed dagger.

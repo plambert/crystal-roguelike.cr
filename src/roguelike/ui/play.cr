@@ -2267,8 +2267,7 @@ module Roguelike::Ui
       if rows.empty?
         say "There is nothing here to pick up."
       elsif rows.size == 1 && !rows.first.way.eat?
-        @game.perform Action::PickUp.new
-        refresh
+        take_asking rows.first.item, Action::PickUp.new
       else
         choose_from rows
       end
@@ -2324,7 +2323,29 @@ module Roguelike::Ui
       if row.way.eat?
         @game.perform Action::Eat.new(row.item.id)
       else
-        @game.perform Action::PickUp.new(row.item.id)
+        take_asking row.item, Action::PickUp.new(row.item.id)
+      end
+    end
+
+    # Picks *item* up with *action*.
+    #
+    # A corpse whose meat the food bag has room for only some of asks
+    # first. Yes cuts it with `Action::Cut`, and the meat that does not fit
+    # lies on the floor. No leaves it and spends no turn. Any other corpse
+    # goes to the game, which cuts it or says why not.
+    private def take_asking(item : Item, action : Action) : Nil
+      fits, pieces = @game.meat_room item
+      unless 0 < fits < pieces
+        @game.perform action
+        return refresh
+      end
+
+      ask("#{@game.room_line item} Cut it up and leave the rest on the floor?", "yn",
+        default: 'n') do |key|
+        next unless key == 'y'
+
+        @game.perform Action::Cut.new(item.id)
+        refresh
       end
     end
 
