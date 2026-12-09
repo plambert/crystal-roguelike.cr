@@ -115,6 +115,16 @@ slow, default, fast, very fast and unlimited. Very slow is about 2 moves per sec
 between moves. Slow is 200 ms, default is 60 ms, fast is 45 ms, very fast is 30 ms, and unlimited is
 0 ms.
 
+### An item's name follows its quality
+
+A masterwork item is never worse than a plain one. Today a pair of "blessed masterwork gloves (AC
+0.5)" can have a lower armor class than a pair of "blessed gloves (AC 0.6)". The reason is that the
+condition word in the name and a hidden quality roll are two separate properties, and the hidden
+quality range is wider than the masterwork bonus. For items that have a quality roll, the condition
+stops being a separate multiplier, and the word in the name comes from the quality. The top of the
+range reads "masterwork". The bottom reads "crude" or "damaged". The middle has no word. Each item
+has one property and one word, so the name never contradicts the numbers.
+
 ## Considered
 
 ### Sorting the pack
