@@ -334,6 +334,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Changed
 
+* Running goes on until you have a choice to make. A run follows a corridor round its bends, and
+  stops where the corridor divides or opens into a room. Running beside a wall, you stop level with
+  a gap or a door in it, open or shut, so you can go through. A run decides only from what you can
+  see or remember, so in the dark it stops at a bend it cannot see round.
 * With the modern controls, Throw is on the Combat page of the action menus as well as the Items
   page, after Fire and Fire at nearest enemy.
 * A named bonus on a cursed item can roll anywhere in its range, as it does on a plain item. It
