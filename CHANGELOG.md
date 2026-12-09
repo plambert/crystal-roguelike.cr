@@ -185,7 +185,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   twenty of them, from more to hit, crit, damage and quicker blows to penetration, parry, a
   stun on a parry, AC, DR, dodge, deflect and spikes that cut an attacker you parry. Magic is
   rare on floor 1 and common by floor 10, where more pieces carry two bonuses, the bonuses are
-  larger, and stronger ones such as "razor", "of sundering" and "adamant" turn up. A blessed
+  larger, and stronger ones such as "razor", "of sundering" and "adamant" turn up. A named bonus
+  is rare on the shallowest item level it can appear on and grows common over the next two. Once
+  "razor", "of sundering", "of the wind" or "adamant" is common, its weaker form, "keen", "of
+  piercing", "of the eel" or "tempered", turns up half as often. A blessed
   piece is magic more often and rolls toward the top of each range. What enemies carry is
   magic as often as it would be one floor higher. Each bonus has its own line in the item's
   description. When one piece has more than one source of dodge, parry, deflect or DR
@@ -379,22 +382,27 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * Hit points are kept in hundredths, for you and for every creature. The screen still shows whole
   numbers, rounded up.
 * A creature's hit points are rolled from a range for its type, most often near the middle,
-  instead of from dice. The averages are about as before, and a little less spread out.
-* Every enemy has fixed fighting numbers of its own, the same on every floor. Each enemy fights
-  a typical character on its shallowest floor about as it did before. Your accuracy grows with
-  your level, and so does your armor, so an enemy you meet again deeper down causes damage less
-  often and falls faster. Creatures fight each other more slowly than before.
+  instead of from dice.
+* Every enemy has fixed fighting numbers of its own, the same on every floor. Your accuracy grows
+  with your level, and so does your armor, so an enemy you meet again deeper down causes damage
+  less often and falls faster. Three floors deeper, the same enemy dies in about two thirds as
+  many turns. Creatures fight each other more slowly than before.
+* Enemies below the first floor are retuned. On the shallowest floor where it lives, each one
+  takes a planned number of turns to kill and costs you a planned share of your hit points, by
+  what sort of enemy it is: quick fodder, skirmishers, shooters, tough bruisers, the two golems,
+  and the orc warlord. Deep enemies cause damage far more often than before, and many hit harder.
+  Orcs keep the full damage of their swords, so a group of them is a hard fight.
+* The enemies of the first floor fight as before. The goblin scout aims worse, so that its
+  stronger sling wears you down no faster than it did.
 * Weapons and armor no longer carry a plus. Each piece has an item level from the floor it turns
   up on, and a quality that says how good this one is. Both size its numbers: to hit, damage, AC
-  and DR. A deeper piece is a little better, about a sixth better by floor 10, and quality moves
-  a piece up to a fifth either way. Dodge, parry, deflect and crit stay the same on every piece
-  of a kind.
-* Your weapon, bow or sling adds a flat bonus to your damage that grows with its item level, from
-  nothing at level 1 to 3 from level 6. It stands in for the plus your weapon used to carry. With
-  it, each enemy takes as many of your attacks to kill as before on its shallowest floor, and hurts
-  you as much each attack. A deep enemy that could not touch you causes damage a little more often
-  than before, still rarely, and its attacks are lighter to match, so it takes as long to kill you
-  as before.
+  and DR. A deeper weapon does much more damage, and a level 10 weapon, bow or sling does 2.6
+  times the damage of a level 1 one. To hit, AC and DR grow little, about a sixth by level 10.
+  Quality moves a piece up to a fifth either way. Dodge, parry, deflect and crit stay the same on
+  every piece of a kind.
+* You do 3% more damage for each level after the first, with blows, shots and throws.
+* A plain bow multiplies its arrow's damage by 1.1, and a plain sling its stone's by 1.3, so a
+  shot does most of what a blow does.
 * Arrows, stones, darts and rocks come crude, rough, plain, fine or superb in place of a plus,
   and their name says which. An orc archer's arrows are fine more often the deeper it lives.
 * A cursed piece is from no deeper than the floor and is worse than most. A blessed one is better
@@ -442,6 +450,7 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   turn, and the same for it on you, as "you land 53.7% for 2.11 dps". While its equipment is
   unidentified the figures are worked out with average equipment and say "about". While your own
   weapon or armor is unidentified, the rate that reads it is left out.
+* Goblin scouts are rarer on the first floor.
 * The goblin warrior is now the goblin fighter, a stocky goblin in small chain mail with a mace.
   It strikes more slowly than the warrior did and takes longer to kill, and is about as dangerous.
 * Each item on a square is remembered on its own. An item you looked at closely stays known
