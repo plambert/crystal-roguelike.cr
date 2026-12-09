@@ -391,6 +391,11 @@ to end up on the other side. If it is interrupted while in the ally's square, th
 square it came from, and the two trade places. The scroll of summon ally in the item above needs
 this.
 
+Trading places could let a wounded orc swap with a fresh one. That gives the character a free
+attack, because for one turn neither orc attacks. Enemies that are intelligent might do it, such as
+orcs, werewolves, wolves and goblins. Jellies and ants would not, because they each fight to the
+death. By the same token, trading places lets enemies run away more easily too.
+
 ## Considered
 
 ### Sorting the pack
