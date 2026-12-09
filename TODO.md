@@ -125,6 +125,10 @@ stops being a separate multiplier, and the word in the name comes from the quali
 range reads "masterwork". The bottom reads "crude" or "damaged". The middle has no word. Each item
 has one property and one word, so the name never contradicts the numbers.
 
+A second case is two stacks of arrows, "fine arrows (1.1-6.6)" and "masterwork arrows (1.1-6.6)".
+They have the same damage range and different names, so they do not stack together. With one
+property and one word, two stacks with the same numbers have the same name and merge.
+
 ### `?` always shows which keys are available
 
 The `?` key is always accepted, and it shows what keys are currently available. At the top level,
