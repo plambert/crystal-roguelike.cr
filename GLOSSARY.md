@@ -103,6 +103,12 @@ are not used now.
 | first arrival at a floor | arrival | The moment a character first reaches a floor. |
 | game | run (one game) | One game the bot plays. A "run" is a whole batch of games. |
 
+## Moving about
+
+| Say | Do not say | Meaning |
+| --- | --- | --- |
+| frame rate | stride, run pace | The minimum time between moves that are not the result of player input, such as runs, errands and exploration. Code name `Play::FRAME_INTERVAL`. |
+
 ## Words from the game's screens
 
 These appear in the game, so a reader who has played knows them. Use them as the game does.

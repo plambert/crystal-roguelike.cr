@@ -105,7 +105,8 @@ actually been run rather than reasoned about.
 | Digging a floor | Binary space partition. Joining the two halves of every cut is what leaves every square reachable |
 | A generated door | Where a corridor crosses the ring one square outside a room, and only with a wall on each side of it |
 | Where a run starts | The room with the up staircase holds no creature |
-| What stops a walk | The run ending, a wound, a creature coming into sight, a message, a door underfoot, or a junction |
+| What stops a walk | The run ending, a wound, a creature coming into sight, a message, a door underfoot, a junction, or an opening or a door level with it in a wall beside it |
+| A bend in a corridor | Turns a walk in one direction. Exactly two open squares of the eight around it, the way back and one at a right angle |
 | What counts as a corridor | Two cardinal ways off a square, facing each other. A room corner has two at right angles |
 | Naming a bow's slot | "Ranged weapon", never "launcher". `ItemClass::RangedWeapon` and `Player#ranged_weapon` say the same |
 
@@ -884,6 +885,30 @@ The phase that introduces the type monster bands will use in Phase 19.
   two neighbors as well, at right angles, and counting that would stop a walk along a room wall
   on its first step. Diagonals are not counted, because two squares touching at a corner are not
   a way between rooms and counting them would read every bend in a corridor as a junction.
+
+  A walk in one direction goes on until the person has a choice to make. `Game#onward` settles
+  each step that nothing else stopped, and it decides only from what the character can see or
+  remembers, never from the floor itself. `Game#corridor?` reads the same knowledge.
+
+  + A bend turns the walk. A bend is a square with a known wall ahead and exactly two open squares
+    among all eight around it: the square the walk came from, and one at a right angle. An open
+    square is ground or a door, open or shut. The game lets a character step across a corner, so
+    a diagonal square counts here. A second corridor touching the bend at a corner makes it a
+    choice, and the walk stops. The square across a room corner is open, so a walk along a room
+    wall never turns at the corner. The walk steps onto the bend and turns. It does not cut the
+    corner. A diagonal walk never turns.
+  + An opening stops the walk with `Halt::Branch`, on the square level with it. Each side of the
+    walk is checked. The side square is the one at a right angle on that side. For a diagonal walk
+    it is the diagonal at a right angle and the two squares beside it that touch the walker. An
+    opening has come level when every side square of the square stepped from was a known wall and
+    a side square of the square stepped onto is open. A diagonal walk leaving a straight wall has
+    open floor on that side, so it never counts that wall.
+  + A walk that comes back to a square it has stood on stops with `Halt::Spent`. Only a corridor
+    that goes round in a ring does this. It is also what makes every walk in one direction end:
+    each step that does not stop it lands on a square it has not stood on. A walk in one direction
+    has no limit on its length.
+  + A walk from a room into a corridor with no door goes on down the corridor. There is no choice
+    on the way in.
 
   `G` waits for a direction and the next movement key walks. Nothing is lit up while it waits:
   `o` and `c` light the doors they would act on, and every direction is an answer to `G`. The
@@ -2753,8 +2778,30 @@ far end of the corridor without having crossed it.
 the last step, and which squares had something on them the character already knew about.
 `Game#stride` takes one step of one. `Game#run` and `Game#follow` build a walk and stride it until
 it stops, which is what a spec and the trial harness want and is what they always did. `Play`
-strides it on a timer instead, one step every `STRIDE`, which is about what holding a movement key
-down gives.
+strides it on a timer instead, held to the frame rate: the least time between two moves the person
+did not make one key at a time. A run, an explore, a travel, a visit, a walk to a clicked square, a
+walk to the stairs and an errand's walk all go through `Play#stride`, so one frame rate holds all
+of them. `Play::FRAME_INTERVAL` is 60 ms, about sixteen moves a second, so a person can stop a walk
+within a square or two of where they meant to. `Play#frame_interval` holds the value in use and
+`Play#stride` reads it once a step. A value of zero holds nothing back, reads no clock and waits for
+nothing.
+
+The frame rate is measured on `Time.instant` from the moment each step begins. The next step waits
+only for what is left of the interval after the step was worked out and drawn, so a dev build and a
+release build show the same pace, and a build slower than the frame rate waits for nothing. Neither
+it nor `HOLD` depends on the motion option. `HOLD` is a pause of another kind: 250 ms after an
+explore step in place that wrote nothing, so a person can read what the step did. A rest has its own
+timer, `BREATH`, between batches of rest turns.
+
+`Ui::FrameRate` is the one switch for the frame rate. It is on by default. `--no-frame-rate` turns
+it off, for a session nobody watches, such as one driven through a pty. `Playing.open` turns it off
+for every spec unless the spec passes `frame_rate: true`, and `Play#clock` takes a clock the spec
+moves by hand, so no spec sleeps. With it off, a walk reads no clock and waits on a timer of zero,
+which still lets a key in between two steps. A bot drives `Game` and never reaches `Ui::Play`.
+
+A key during a walk withdraws the timer for the next step, so no step is taken after the key is
+read. A timer and a key travel the same input channel, and a withdrawn timer delivers nothing even
+when it has already gone off. The step being taken when the key arrives is the last one.
 
 A walk carries everything one step needs to know about the step before it, so nothing about a walk
 is kept on the game and a walk abandoned part way leaves nothing behind.

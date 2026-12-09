@@ -249,22 +249,35 @@ module Roguelike::Ui
     # keeps it.
     @flight_deferred : Bool = false
 
-    # How long the character rests on a square while a walk is drawn.
+    # The frame rate: the least wall-clock time between two moves the person
+    # did not make one key at a time, while `FrameRate.on?`. About sixteen
+    # moves a second. Zero holds nothing back and waits for nothing.
     #
-    # About what holding a movement key down gives. A walk drawn all at once
-    # reads as the character jumping from one end of a corridor to the other,
-    # and the squares crossed on the way are what a person is watching for.
-    STRIDE = 45.milliseconds
+    # A walk drawn all at once reads as the character jumping from one end
+    # of a corridor to the other, and the squares crossed on the way are what
+    # a person is watching for. This is slow enough for a person to see where
+    # a walk has got to and press a key within a square or two of where they
+    # meant to stop. `#frame_interval` holds the value in use.
+    FRAME_INTERVAL = 60.milliseconds
+
+    # The frame rate this session holds walks to. `Play#stride` reads it
+    # once for each step, and nothing else reads it.
+    property frame_interval : Time::Span = FRAME_INTERVAL
+
+    # The monotonic clock the frame rate is measured on. A spec puts in one
+    # it moves by hand.
+    property clock : Proc(Time::Instant) = -> { Time.instant }
 
     # How long a walk waits after an explore step taken in place that wrote
     # nothing to the log.
     #
     # The rule under the map says what the step did, and this is about long
     # enough for a person who has not seen it before to read it. A step that
-    # wrote a line waits only `STRIDE`, because the log says what it did.
+    # wrote a line waits only for the frame rate, because the log says what
+    # it did.
     #
     # A run of the same step back to back waits once. The text stays up
-    # for the rest of the run, which goes at `STRIDE`.
+    # for the rest of the run, which goes at the frame rate.
     HOLD = 250.milliseconds
 
     # What an explore, a travel or a rest is doing, for the rule under the
@@ -4510,6 +4523,8 @@ module Roguelike::Ui
         return unless walk
 
         wrote = @game.log.written
+        interval = frame_interval
+        started = @clock.call if FrameRate.on? && interval.positive?
         going = @game.stride walk
         @map.follow @game.player.x, @game.player.y
         follow_trail if walk.exploring?
@@ -4528,9 +4543,25 @@ module Roguelike::Ui
 
         app = @app
         if app
-          return if @walk_timer.after(app, held ? HOLD : STRIDE) { stride }
+          return if @walk_timer.after(app, pause(held, interval, started)) { stride }
         end
       end
+    end
+
+    # How long the character rests on the square a walk just reached.
+    # *held* says whether an explore step in place waits `HOLD`.
+    #
+    # Every other step waits what is left of *interval* since *started*,
+    # the moment the step began. It waits nothing when *started* is `nil`,
+    # because the frame rate is off or is zero. It still waits on a timer,
+    # so a key can stop the walk between any two steps. Motion being off
+    # changes none of this.
+    private def pause(held : Bool, interval : Time::Span,
+                      started : Time::Instant?) : Time::Span
+      return HOLD if held
+      return Time::Span.zero unless started
+
+      FrameRate.wait interval, started, @clock.call
     end
 
     # Sets `#doing` from the explore step *walk* just took. Answers whether

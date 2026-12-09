@@ -27,18 +27,26 @@ module Roguelike
     # The character stepped onto a door.
     Doorway
 
-    # The character stepped off a length of corridor onto a square with more
-    # ways off it. A corridor reaching a junction and a corridor opening into
-    # a room both do this. `Game#corridor?` says what counts as a corridor.
+    # The character reached a square where the way divides. A step off a
+    # length of corridor onto a square with more ways off it does this, so a
+    # corridor reaching a junction and a corridor opening into a room both
+    # do. So does a step that brings an opening or a door level with the
+    # character in a wall they were walking beside. `Game#corridor?` says
+    # what counts as a corridor, and `Game#opening?` what counts as an
+    # opening.
     Branch
 
     # The run ended. The character was killed, or took a staircase.
     Over
 
-    # The walk went `Game::FURTHEST` squares without any of the others. An
-    # explore or a travel answers it when it comes back to a square it has
-    # stood on with nothing learned since, because from there it would go
-    # round the same way for ever.
+    # The walk came back to a square it had stood on. An explore or a travel
+    # answers it when it stands there again with nothing learned since,
+    # because from there it would go round the same way for ever, or when it
+    # has taken as many steps as the floor has squares. A walk in one
+    # direction answers it when following a corridor round its bends brings
+    # it back to a square it has stood on. That is what makes every such walk
+    # end, so it has no limit on its length. A rest answers it after
+    # `Game::LONGEST` turns.
     Spent
 
     # The route ran out. The character is standing on the square they picked.

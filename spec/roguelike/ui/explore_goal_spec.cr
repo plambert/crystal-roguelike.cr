@@ -77,9 +77,10 @@ Spectator.describe "what the rule under the map says during explore" do
   end
 
   # Takes one step of the walk under way. A step in place that wrote
-  # nothing arms the next on `Play::HOLD` rather than `Play::STRIDE`.
+  # nothing arms the next on `Play::HOLD` rather than the frame rate, which
+  # is off in the specs.
   def stride(run : Playing::Run) : Nil
-    run.tick(Play::STRIDE) || run.tick(Play::HOLD)
+    run.tick(Time::Span.zero) || run.tick(Play::HOLD)
   end
 
   # Puts *item* on *spot* and lets the character see it, so the walk does
@@ -268,7 +269,7 @@ Spectator.describe "what the rule under the map says during explore" do
       expect(run.said).to eq "You drink from your waterskin."
       expect(run.game.log.written).to be > written
       expect(run.play.doing).to eq before
-      expect(run.armed_for Play::STRIDE).to_not be_empty
+      expect(run.armed_for Time::Span.zero).to_not be_empty
       expect(run.armed_for Play::HOLD).to be_empty
     end
 
@@ -300,7 +301,7 @@ Spectator.describe "what the rule under the map says during explore" do
       expect(run.play.doing).to eq "Filling your waterskin"
       expect(rule_text run).to eq "Floor 1 - Filling your waterskin"
       expect(run.armed_for Play::HOLD).to_not be_empty
-      expect(run.armed_for Play::STRIDE).to be_empty
+      expect(run.armed_for Time::Span.zero).to be_empty
     end
 
     it "holds once for a run of fill turns and keeps the text up" do
@@ -325,8 +326,8 @@ Spectator.describe "what the rule under the map says during explore" do
       expect(said.uniq).to eq ["Filling your waterskin"]
     end
 
-    it "waits longer than a stride, about long enough to read" do
-      expect(Play::HOLD).to be > Play::STRIDE
+    it "waits longer than the frame rate, about long enough to read" do
+      expect(Play::HOLD).to be > Play::FRAME_INTERVAL
       expect(Play::HOLD).to eq 250.milliseconds
     end
   end

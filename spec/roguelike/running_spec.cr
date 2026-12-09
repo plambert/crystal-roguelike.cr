@@ -374,6 +374,338 @@ Spectator.describe "running" do
     end
   end
 
+  # A corridor running east that bends north at column 5 and ends.
+  BEND = [
+    "#######",
+    "#####.#",
+    "#####.#",
+    "#.....#",
+    "#######",
+  ]
+
+  # A corridor that bends four times between its two ends.
+  WINDING = [
+    "##########",
+    "#...######",
+    "###.######",
+    "###...####",
+    "#####.####",
+    "#####....#",
+    "##########",
+  ]
+
+  # A corridor running east into one that runs north and south.
+  TEE = [
+    "#######",
+    "#####.#",
+    "#.....#",
+    "#####.#",
+    "#######",
+  ]
+
+  # Two corridors crossing at 3,2.
+  CROSSING = [
+    "#######",
+    "###.###",
+    "#.....#",
+    "###.###",
+    "#######",
+  ]
+
+  # A corridor running east into a room with no door between them.
+  MOUTH = [
+    "##########",
+    "#####....#",
+    "#........#",
+    "#####....#",
+    "##########",
+  ]
+
+  # A room with a gap in its north wall at column 4 and another in its south
+  # wall at column 6.
+  GAPS = [
+    "##########",
+    "####.#####",
+    "#........#",
+    "#........#",
+    "#........#",
+    "######.###",
+    "##########",
+  ]
+
+  # `GAPS` with the north gap filled by *door*.
+  def with_door(door : Char) : Array(String)
+    GAPS.map_with_index { |line, row| row == 1 ? line.sub('.', door) : line }
+  end
+
+  # A room whose east side is a wall going down and across in steps, with
+  # a corridor leaving it east from 4,3.
+  SLOPE = [
+    "##########",
+    "#.########",
+    "#..#######",
+    "#.......##",
+    "#....#####",
+    "#.....####",
+    "#......###",
+    "##########",
+  ]
+
+  # `SLOPE` without the corridor.
+  SHEER = [
+    "##########",
+    "#.########",
+    "#..#######",
+    "#...######",
+    "#....#####",
+    "#.....####",
+    "#......###",
+    "##########",
+  ]
+
+  # A corridor that goes round a block of rock and comes back to where it
+  # started.
+  RING = [
+    "#######",
+    "#.....#",
+    "#.###.#",
+    "#.....#",
+    "#######",
+  ]
+
+  # A corridor running east that bends north at column 7 into a long north
+  # length. A creature at the north end is out of sight until the character
+  # stands on the bend, and fifteen squares from it, so it comes into sight
+  # without noticing them.
+  def lookout : Array(String)
+    lines = ["#########"]
+    16.times { lines << "#######.#" }
+    lines << "#.......#"
+    lines << "#########"
+  end
+
+  # A game on *lines* with no light anywhere and none carried, with the
+  # character at *at*.
+  def walking_in_the_dark(lines : Array(String), at : {Int32, Int32}) : Game
+    floor = Roguelike::Floor.parse("run", lines)
+
+    Game.new Roguelike::World.new(SEED, {"run" => floor}),
+      Roguelike::Player.new("run", *at, hit_points: hp(40))
+  end
+
+  describe "following a corridor" do
+    it "turns at a bend and goes on to the end" do
+      game = walking BEND, at: {1, 3}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({5, 1})
+      expect(went.steps).to eq 6
+    end
+
+    it "turns at every bend of a winding corridor" do
+      game = walking WINDING, at: {1, 1}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({8, 5})
+      expect(went.steps).to eq 11
+    end
+
+    it "spends a turn on every step round a bend" do
+      game = walking BEND, at: {1, 3}
+      before = game.turn
+
+      went = game.run EAST
+
+      expect(game.turn).to eq before + went.steps
+    end
+
+    it "stops where a corridor meets one across its end" do
+      game = walking TEE, at: {1, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Branch
+      expect(game.player.at).to eq({5, 2})
+    end
+
+    it "stops where two corridors cross" do
+      game = walking CROSSING, at: {1, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Branch
+      expect(game.player.at).to eq({3, 2})
+    end
+
+    it "stops at a dead end without turning round" do
+      game = walking ["#######", "#.....#", "#######"], at: {1, 1}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({5, 1})
+      expect(went.steps).to eq 4
+    end
+
+    it "stops on the first square of a room a corridor opens into" do
+      game = walking MOUTH, at: {1, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Branch
+      expect(game.player.at).to eq({5, 2})
+    end
+
+    # A walk from the room into the corridor has no choice to make on the
+    # way, so it goes on to the far end.
+    it "goes on from a room into a corridor with no door" do
+      game = walking MOUTH, at: {8, 2}
+      went = game.run Direction::West
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({1, 2})
+    end
+
+    it "stops back where it started when a corridor goes round in a ring" do
+      game = walking RING, at: {1, 1}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Spent
+      expect(game.player.at).to eq({1, 1})
+      expect(went.steps).to eq 12
+    end
+
+    it "stops on a bend when a creature comes into sight round it" do
+      game = walking lookout, at: {1, 17}
+      game.floor.place Monster.new(Species::Goblin, 7, 1, "band-one")
+
+      expect(game.monsters_in_sight).to be_empty
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Creature
+      expect(game.player.at).to eq({7, 17})
+    end
+
+    it "goes round the bend when the creature is not there" do
+      game = walking lookout, at: {1, 17}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({7, 1})
+    end
+
+    # In the dark the character cannot see the way on from the bend, so the
+    # walk does not know it is a bend.
+    it "does not turn at a bend the character cannot see" do
+      game = walking_in_the_dark BEND, at: {1, 3}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({5, 3})
+    end
+
+    # Two corridors meet at 5,3 only at a corner. A character can step across
+    # a corner, so the bend is not the only way on.
+    it "stops at a bend that another corridor touches at a corner" do
+      lines = [
+        "#########",
+        "#####.###",
+        "#####.###",
+        "#.....###",
+        "######..#",
+        "#########",
+      ]
+      game = walking lines, at: {1, 3}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Branch
+      expect(game.player.at).to eq({5, 3})
+    end
+  end
+
+  describe "walking beside a wall" do
+    it "stops level with a gap in the wall on the left" do
+      game = walking GAPS, at: {1, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Branch
+      expect(game.player.at).to eq({4, 2})
+    end
+
+    it "stops level with a gap in the wall on the right" do
+      game = walking GAPS, at: {1, 4}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Branch
+      expect(game.player.at).to eq({6, 4})
+    end
+
+    it "crosses the middle of the room past both gaps" do
+      game = walking GAPS, at: {1, 3}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({8, 3})
+    end
+
+    it "stops level with an open door in the wall" do
+      game = walking with_door('\''), at: {1, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Branch
+      expect(game.player.at).to eq({4, 2})
+    end
+
+    it "stops level with a shut door in the wall and leaves it shut" do
+      game = walking with_door('+'), at: {1, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Branch
+      expect(game.player.at).to eq({4, 2})
+      expect(game.floor.terrain 4, 1).to eq Roguelike::Terrain::ClosedDoor
+    end
+
+    it "walks away from a door beside the start without stopping" do
+      game = walking GAPS, at: {4, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({8, 2})
+    end
+
+    it "stops level with a gap in a wall it walks along on a diagonal" do
+      game = walking SLOPE, at: {1, 1}
+      went = game.run Direction::SouthEast
+
+      expect(went.halt).to eq Halt::Branch
+      expect(game.player.at).to eq({3, 3})
+    end
+
+    it "walks the length of a stepped wall with no gap on a diagonal" do
+      game = walking SHEER, at: {1, 1}
+      went = game.run Direction::SouthEast
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({6, 6})
+    end
+
+    # The wall a diagonal walk leaves behind is not beside it, so the floor
+    # that opens up as the walk leaves it is not an opening.
+    it "walks away from a straight wall on a diagonal without stopping" do
+      game = walking HALL, at: {1, 3}
+      went = game.run Direction::NorthEast
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({3, 1})
+    end
+
+    it "does not turn at the corner of a room" do
+      game = walking HALL, at: {1, 1}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({8, 1})
+    end
+  end
+
   # Two rooms joined by a corridor, with an open door at each end of it and
   # one passage going north from the middle.
   #
@@ -448,19 +780,34 @@ Spectator.describe "running" do
     end
   end
 
-  describe "Game::FURTHEST" do
-    # A walk in one direction reaches the edge of a floor on its own, so this
-    # is a guard rather than a rule anybody meets. The room is longer than
-    # the guard allows.
-    it "stops a walk that would otherwise go on" do
-      long = ["#" * (Game::FURTHEST + 6)]
-      long << "#<" + ("." * (Game::FURTHEST + 3)) + "#"
-      long << "#" * (Game::FURTHEST + 6)
+  describe "length" do
+    # A walk in one direction has no limit on how far it goes. A wall, a
+    # junction or a square it has stood on ends it.
+    it "runs a straight corridor longer than sixty squares end to end" do
+      long = ["#" * 106, "#<" + "." * 103 + "#", "#" * 106]
 
       went = walking(long).run EAST
 
-      expect(went.halt).to eq Halt::Spent
-      expect(went.steps).to eq Game::FURTHEST
+      expect(went.halt).to eq Halt::Blocked
+      expect(went.steps).to eq 103
+    end
+
+    # Twenty lengths of eighty squares, joined end to end by bends. It
+    # ends at 1,39, below the last length's west end.
+    it "follows a long winding corridor to its end" do
+      long = ["#" * 82]
+      20.times do |length|
+        long << "#" + "." * 80 + "#"
+        long << (length.even? ? "#" * 80 + ".#" : "#." + "#" * 80)
+      end
+      long[-1] = "#" * 82
+
+      game = walking long, at: {1, 1}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({1, 39})
+      expect(went.steps).to eq 20 * 80 + 19 - 1
     end
   end
 end

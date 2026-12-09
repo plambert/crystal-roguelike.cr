@@ -1006,13 +1006,6 @@ module Roguelike
 
     # ------------------------------------------------------------- running
 
-    # How many squares one walk crosses before it stops on its own.
-    #
-    # A walk moves in one direction, so it reaches the edge of any floor well
-    # inside this. The number is here so that a bug elsewhere cannot leave a
-    # walk turning the crank forever.
-    FURTHEST = 60
-
     # A walk in progress, and how far it has got.
     #
     # `Game#stride` takes one step of one of these. `#run` and `#follow` build
@@ -1027,8 +1020,9 @@ module Roguelike
       # one direction.
       getter route : Array({Int32, Int32})?
 
-      # Which way a walk in one direction goes. `nil` for a route.
-      getter direction : Direction?
+      # Which way a walk in one direction goes. `nil` for a route. A walk
+      # that follows a bend in a corridor turns this to the new way.
+      property direction : Direction?
 
       # Where a travel is going. `nil` for every other walk.
       getter goal : {Int32, Int32}?
@@ -1065,6 +1059,11 @@ module Roguelike
 
       # Whether the square last stepped from was a length of corridor.
       property? along : Bool = false
+
+      # The squares a walk in one direction has stood on, its first
+      # included. A walk that follows bends can come round to one of them,
+      # and it stops there rather than going round again.
+      getter trail = Set({Int32, Int32}).new
 
       # What the last stride did. `nil` before the first stride, and after
       # one that took no step.
@@ -1109,7 +1108,11 @@ module Roguelike
 
     # A walk in *direction*, ready to be stepped.
     def running(direction : Direction) : Walk
-      Walk.new sight, direction: direction, along: corridor?(@player.at)
+      seen = sight
+      walk = Walk.new seen, direction: direction, along: corridor?(@player.at, seen)
+      walk.trail << @player.at
+
+      walk
     end
 
     # A walk along *route*, ready to be stepped.
@@ -1240,8 +1243,12 @@ module Roguelike
       end
 
       walk.steps += 1
+      earlier = walk.seen
       settle walk, before, along: walk.along?, doors: walk.straight?
-      walk.along = walk.straight? && corridor?(@player.at)
+      if walk.straight?
+        onward walk, direction, earlier unless walk.over?
+        walk.along = corridor?(@player.at, walk.seen)
+      end
 
       !walk.over?
     ensure
@@ -1285,11 +1292,7 @@ module Roguelike
       return planned_heading walk if walk.planned?
 
       route = walk.route
-      unless route
-        walk.halt = Halt::Spent if walk.steps >= FURTHEST
-
-        return walk.over? ? nil : walk.direction
-      end
+      return walk.direction unless route
 
       if walk.steps + 1 >= route.size
         walk.halt = Halt::Arrived
@@ -1700,6 +1703,12 @@ module Roguelike
     # and a walk makes none: it stops in front of a creature or a shut door
     # and leaves the decision to the person.
     #
+    # A walk goes on until the person has a choice to make. It follows a
+    # corridor round a bend, and stops where a corridor divides, where it
+    # opens into a room, and beside an opening or a door in a wall it walks
+    # along. It decides all of this from what the character knows of the
+    # floor.
+    #
     # A walk that takes no step at all says why, the way one press of the
     # movement key against the same square would.
     def run(direction : Direction) : Running
@@ -1863,7 +1872,7 @@ module Roguelike
       return Halt::Item if spotted
       return Halt::Told if told? before, planned
       return Halt::Doorway if doors && standing_on.door?
-      return Halt::Branch if along && ways(@player.at).size > CORRIDOR
+      return Halt::Branch if along && ways(@player.at, seen).size > CORRIDOR
 
       nil
     end
@@ -1961,7 +1970,7 @@ module Roguelike
     # How many ways off a square a length of corridor has.
     CORRIDOR = 2
 
-    # Whether *spot* is a length of corridor.
+    # Whether *spot* is a length of corridor, as far as the character knows.
     #
     # Two ways off it, and the two face each other. The corner of a room also
     # has two ways off it, at right angles to each other, and a walk along the
@@ -1970,24 +1979,133 @@ module Roguelike
     # A walk stops when it steps off a corridor square onto a square with more
     # ways off it. A walk that starts anywhere else goes until something else
     # stops it, so a walk leaves a dead end and crosses a room.
-    private def corridor?(spot : {Int32, Int32}) : Bool
-      found = ways spot
+    private def corridor?(spot : {Int32, Int32}, seen : Vision) : Bool
+      found = ways spot, seen
 
       found.size == CORRIDOR && found.first.opposite == found.last
     end
 
-    # Which of the four squares beside *spot* can be walked onto.
+    # Which of the four squares beside *spot* the character knows to be open.
     #
     # Cardinals only. Two squares that touch at a corner alone are not a way
     # between rooms, and counting them would read every bend in a corridor as
     # a junction.
-    private def ways(spot : {Int32, Int32}) : Array(Direction)
+    private def ways(spot : {Int32, Int32}, seen : Vision) : Array(Direction)
       Direction.values.select do |direction|
-        next false if direction.diagonal?
-
-        where = direction.from spot[0], spot[1]
-        floor.passable? where[0], where[1]
+        !direction.diagonal? && open_square?(direction.from(*spot), seen)
       end
+    end
+
+    # What the character knows *spot* to be. What is there when it is in
+    # *seen*, what they remember of it otherwise, and `nil` when they know
+    # nothing of it.
+    #
+    # A walk in one direction decides by this and never by the floor itself,
+    # so where it stops tells the person nothing they had not seen.
+    private def known_terrain(spot : {Int32, Int32}, seen : Vision) : Terrain?
+      return floor.tile?(*spot).try &.terrain if seen.includes? spot
+
+      knowledge[spot].try &.terrain
+    end
+
+    # Whether the character knows *spot* to be a square they could go on to.
+    # Ground, and a door whether it is open or shut.
+    private def open_square?(spot : {Int32, Int32}, seen : Vision) : Bool
+      found = known_terrain spot, seen
+      !found.nil? && (found.passable? || found.door?)
+    end
+
+    # Whether the character knows *spot* to be a wall. A square they know
+    # nothing of is neither this nor `#open_square?`.
+    private def wall_square?(spot : {Int32, Int32}, seen : Vision) : Bool
+      found = known_terrain spot, seen
+      !found.nil? && !found.passable? && !found.door?
+    end
+
+    # Settles where a walk in one direction goes after the step *direction*
+    # that nothing else stopped.
+    #
+    # A walk that comes back to a square it stood on stops there. This is
+    # what makes every walk in one direction end. Each step that does not
+    # stop it lands on a square it has not stood on, and a floor has only so
+    # many. A walk that meets a bend in a corridor turns and goes on. A walk that comes
+    # level with an opening or a door in a wall beside it stops there.
+    #
+    # *earlier* is what the character could see before the step, from the
+    # square they stepped from.
+    private def onward(walk : Walk, direction : Direction, earlier : Vision) : Nil
+      here = @player.at
+      unless walk.trail.add? here
+        walk.halt = Halt::Spent
+        return
+      end
+
+      from = direction.opposite.from(*here)
+      turn = bend here, direction, walk.seen
+      if turn
+        walk.direction = turn
+        return
+      end
+
+      walk.halt = Halt::Branch if opening? from, here, direction, earlier, walk.seen
+    end
+
+    # The way on from a bend in a corridor at *here*, for a walk that
+    # stepped onto it going *direction*. `nil` when *here* is not one.
+    #
+    # A bend is a square with a wall ahead and exactly two open squares
+    # among all eight around it. One is the square the walk came from. The
+    # other is beside it at a right angle, and that is the way on.
+    #
+    # The game lets a character step across a corner, so a square that
+    # touches *here* only at a corner is a way off it as well. One that is
+    # open means the bend is not the only way on, and the walk stops instead
+    # of turning. The room corner is the same: the square across the corner
+    # is open, so a walk along a room wall never turns at the corner.
+    #
+    # A diagonal walk never turns. A corridor bends at a right angle.
+    private def bend(here : {Int32, Int32}, direction : Direction,
+                     seen : Vision) : Direction?
+      return if direction.diagonal?
+      return unless wall_square? direction.from(*here), seen
+
+      open = Direction.values.select { |way| open_square? way.from(*here), seen }
+      return unless open.size == 2 && open.includes?(direction.opposite)
+
+      open.find { |way| way != direction.opposite && !way.diagonal? }
+    end
+
+    # Whether an opening has come level with a walk going *direction* that
+    # stepped from *from*, where it could see *earlier*, to *here*, where it
+    # can see *seen*.
+    #
+    # Each side of the walk is checked on its own. The side squares of a
+    # square are the one at a right angle to *direction* on that side. For a
+    # diagonal walk they are the diagonal square at a right angle and the
+    # two squares beside it that touch the walker. An opening has come level
+    # when every side square of *from* was a wall and a side square of
+    # *here* is open. An open doorway counts, and so does a door, open or
+    # shut.
+    #
+    # A diagonal walk away from a straight wall has an open square on that
+    # side from its first step, so it never counts the wall as beside it.
+    private def opening?(from : {Int32, Int32}, here : {Int32, Int32},
+                         direction : Direction, earlier : Vision, seen : Vision) : Bool
+      {2, 6}.any? do |turn|
+        side = Direction.new (direction.value + turn) % 8
+        squares = side_squares side, direction
+
+        squares.all? { |way| wall_square? way.from(*from), earlier } &&
+          squares.any? { |way| open_square? way.from(*here), seen }
+      end
+    end
+
+    # The directions of the side squares on *side* of a walk going
+    # *direction*. `#opening?` says what they are.
+    private def side_squares(side : Direction, direction : Direction) : Array(Direction)
+      return [side] unless direction.diagonal?
+
+      [side, Direction.new((side.value + 1) % 8), Direction.new((side.value + 7) % 8)]
     end
 
     # Records what the character has just had their hands on.

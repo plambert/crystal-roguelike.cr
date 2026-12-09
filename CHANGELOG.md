@@ -15,6 +15,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   started from the right-click menu names its errand, such as "Going to open door" or "Going to
   pick up a dagger". A rest says "Resting", and filling the waterskin at a fountain says
   "Filling your waterskin". Each goes away when the walk or the rest ends.
+* `--no-frame-rate` draws runs, explores and travels as fast as the game can work them out, for a
+  session nobody is watching.
 * With the modern controls, `t` throws something, and `T` throws the item you last threw at the
   nearest enemy with no aiming. If you have none of it left, `T` asks what to throw first. The
   action menus offer Throw at nearest enemy too.
@@ -357,6 +359,15 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   lines bright, not only the last turn's.
 * The status pane lists your temporary effects, such as quickened, above the food and water
   rows instead of below them.
+* Running goes on until you have a choice to make. A run follows a corridor round its bends, and
+  stops where the corridor divides or opens into a room. Running beside a wall, you stop level with
+  a gap or a door in it, open or shut, so you can go through. A run decides only from what you can
+  see or remember, so in the dark it stops at a bend it cannot see round. A run has no limit on its
+  length.
+* Moves you do not make one key at a time keep to a frame rate of one move every 60 ms, about
+  sixteen a second, whatever the speed of the machine. That covers runs, explores, travels,
+  visits, walks to a clicked square and walks to do something on a far square. You can see where
+  you are going and press a key to stop close to where you want.
 * With the modern controls, Throw is on the Combat page of the action menus as well as the Items
   page, after Fire and Fire at nearest enemy.
 * A named bonus on a cursed item can roll anywhere in its range, as it does on a plain item. It

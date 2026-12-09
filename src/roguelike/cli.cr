@@ -28,6 +28,9 @@ module Roguelike
     flag motion : Bool = true, "--motion",
       "Animate the panels. --no-motion draws each change at once"
 
+    flag frame_rate : Bool = true, "--frame-rate",
+      "Hold runs, explores and travels to the frame rate. --no-frame-rate draws them as fast as they go"
+
     flag generate : Bool = true, "--generate",
       "Dig a floor from the seed. --no-generate plays the floor that ships"
 
@@ -137,6 +140,7 @@ module Roguelike
       return if run_development_mode
 
       options = arranged_options
+      Ui::FrameRate.on = frame_rate
       tester_root = arranged_tester
       last_run = WhatsNew::LastRun.new(Submit.root)
       news = WhatsNew.since last_run.version
