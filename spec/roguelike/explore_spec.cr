@@ -225,6 +225,27 @@ Spectator.describe "exploring and travelling" do
     knowledge
   end
 
+  # Has *game*'s character read a blessed scroll of item detection, which
+  # writes down every item on the floor where it lies.
+  def detecting(game : Game) : Nil
+    letter = game.player.inventory.add Item.new(Roguelike::ItemKind::DetectionScroll,
+      blessing: Roguelike::Blessing::Blessed)
+    game.read(letter || raise "no room")
+  end
+
+  # Puts a scroll of remove curse in *game*'s pack, so that automatic
+  # pickup takes another.
+  def carrying_scroll(game : Game) : Nil
+    game.player.inventory.add Item.new(Roguelike::ItemKind::RemoveCurseScroll)
+  end
+
+  # How many scrolls of remove curse *game*'s character carries.
+  def scrolls(game : Game) : Int32
+    game.player.inventory.entries.sum do |_, item|
+      item.kind.remove_curse_scroll? ? item.count : 0
+    end
+  end
+
   # The square explore on *game* heads for.
   def heading(game : Game) : {Int32, Int32}?
     ground = game.floor
@@ -357,6 +378,84 @@ Spectator.describe "exploring and travelling" do
       expect(Roguelike::Route.apart(game.player.at, EDGE)).to eq Roguelike::Regards::READING
       expect(game.sighted).to contain dagger.id
       expect(game.log.last?).to eq "A dagger comes into sight."
+    end
+
+    it "walks on to pick up an item seen from too far off to read" do
+      game = played CAVERN
+      carrying_scroll game
+      scroll = Item.new Roguelike::ItemKind::RemoveCurseScroll
+      game.floor.drop *EDGE, scroll
+      game.enroll
+      game.look
+      expect(game.sighted).not_to contain scroll.id
+
+      went = game.explore
+
+      expect(went.halt).not_to eq Halt::Item
+      expect(scrolls(game)).to eq 2
+      expect(game.log.lines.none? &.includes?("into sight")).to be_true
+    end
+
+    it "walks on to pick up an item item detection found out of sight" do
+      game = played SIDE_ROOM
+      knowing_all game
+      carrying_scroll game
+      game.floor.drop *BEND_END, Item.new(Roguelike::ItemKind::RemoveCurseScroll)
+      game.enroll
+      detecting game
+      expect(game.sight.includes?(*BEND_END)).to be_false
+
+      went = game.explore
+
+      expect(went.halt).not_to eq Halt::Item
+      expect(scrolls(game)).to eq 2
+      expect(game.log.lines.none? &.includes?("into sight")).to be_true
+    end
+
+    it "stops for another item that comes into sight with the one it walks to" do
+      game = played SIDE_ROOM
+      knowing_all game
+      carrying_scroll game
+      game.floor.drop *BEND_END, Item.new(Roguelike::ItemKind::RemoveCurseScroll)
+      game.floor.drop *BEND_END, Item.new(Roguelike::ItemKind::Dagger)
+      game.enroll
+      detecting game
+
+      went = game.explore
+
+      expect(went.halt).to eq Halt::Item
+      expect(game.log.last?).to eq "A dagger comes into sight."
+    end
+
+    it "stops for food it went to pick up that has rotted since" do
+      game = played SIDE_ROOM
+      knowing_all game
+      apple = Item.new Roguelike::ItemKind::Apple, blessing_known: true, age: 0
+      game.floor.drop *BEND_END, apple
+      game.enroll
+      detecting game
+      (Roguelike::Food.facts(Roguelike::ItemKind::Apple).keeps * 2).times { apple.ripen }
+
+      went = game.explore
+
+      expect(went.halt).to eq Halt::Item
+      expect(game.log.last?.try &.ends_with?("comes into sight.")).to be_true
+      expect(game.floor.items(*BEND_END).map &.id).to contain apple.id
+    end
+
+    it "stops for a creature that comes into sight on the way to an item" do
+      game = played MEETING
+      knowing_all game
+      carrying_scroll game
+      game.floor.drop *LYING, Item.new(Roguelike::ItemKind::RemoveCurseScroll)
+      game.enroll
+      detecting game
+      game.floor.place Monster.new(Species::Goblin, *FAR, "band-one")
+
+      went = game.explore
+
+      expect(went.halt).to eq Halt::Creature
+      expect(scrolls(game)).to eq 1
     end
 
     it "does not stop for gold coming into sight" do
@@ -1193,6 +1292,34 @@ Spectator.describe "exploring and travelling" do
 
       expect(went.halt).to eq Halt::Item
       expect(game.log.last?).to eq "A dagger comes into sight."
+    end
+
+    it "does not stop for an item it walks to that comes into sight" do
+      game = played SIDE_ROOM
+      knowing_all game
+      game.floor.drop *BEND_END, Item.new(Roguelike::ItemKind::Dagger)
+      game.enroll
+      detecting game
+
+      went = game.travel BEND_END
+
+      expect(went.halt).to eq Halt::Arrived
+      expect(game.player.at).to eq BEND_END
+    end
+
+    it "stops for an item it does not remember on the square it walks to" do
+      game = played SIDE_ROOM
+      knowing_all game
+      game.floor.drop *BEND_END, Item.new(Roguelike::ItemKind::Dagger)
+      game.enroll
+      detecting game
+      game.floor.drop *BEND_END, Item.new(Roguelike::ItemKind::LongSword)
+      game.enroll
+
+      went = game.travel BEND_END
+
+      expect(went.halt).to eq Halt::Item
+      expect(game.log.last?).to eq "A long sword comes into sight."
     end
 
     it "takes one step for one action" do

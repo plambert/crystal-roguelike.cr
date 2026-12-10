@@ -8,6 +8,14 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ## [Unreleased]
 
+### Fixed
+
+* An explore going to pick up an item no longer stops when that item comes into sight, and walks
+  on to pick it up. This happened for an item found by a scroll of item detection, or seen from too
+  far off to read. Walking to a square with the mouse or from the item search no longer stops for
+  the items you are walking to either. A different item, or food that has rotted since you saw it,
+  still stops the walk.
+
 ## [0.8.0] - 2026-12-09
 
 The dungeon grows to ten floors with new creatures and an orc warlord, and adds hunger, thirst and

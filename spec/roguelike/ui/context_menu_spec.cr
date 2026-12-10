@@ -32,6 +32,20 @@ Spectator.describe "the context menu on the map" do
     "#################",
   ]
 
+  # A corridor that turns south and then east. The east end is out of
+  # sight from the start.
+  BEND = [
+    "##########",
+    "#<.....###",
+    "######.###",
+    "######.###",
+    "######...#",
+    "##########",
+  ]
+
+  # The east end of `BEND`.
+  AROUND = {8, 4}
+
   # A run on *lines*, the character at *start*. The mouse is on.
   def room(lines : Array(String) = ROOM, start : {Int32, Int32} = {1, 1},
            carrying : Array(Item) = [] of Item, clock : Bool = false,
@@ -534,6 +548,24 @@ Spectator.describe "the context menu on the map" do
       choose run, "Pick up"
 
       expect(run.at).to eq({8, 2})
+      expect(run.game.player.inventory.entries.map(&.[1].kind)).to contain Kind::Dagger
+    end
+
+    it "walks to an item it knows of out of sight and picks it up" do
+      run = room BEND
+      ground = run.game.floor
+      ground.rows.times { |row| ground.columns.times { |column| run.game.player.knowledge.see ground, column, row } }
+      ground.drop *AROUND, Item.new(Kind::Dagger)
+      run.game.enroll
+      letter = run.game.player.inventory.add Item.new(Kind::DetectionScroll,
+        blessing: Roguelike::Blessing::Blessed)
+      run.game.read(letter || raise "no room")
+      expect(run.game.sight.includes?(*AROUND)).to be_false
+
+      right_click run, AROUND
+      choose run, "Pick up"
+
+      expect(run.at).to eq AROUND
       expect(run.game.player.inventory.entries.map(&.[1].kind)).to contain Kind::Dagger
     end
 

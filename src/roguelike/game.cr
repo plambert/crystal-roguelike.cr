@@ -1386,16 +1386,58 @@ module Roguelike
 
     # Looks after a step of *walk*, and settles whether it goes on.
     #
-    # Only an explore or a travel stops for an item coming into sight.
+    # Only an explore or a travel stops for an item coming into sight. It
+    # does not stop for an item it is walking to.
     #
     # An explore stops for what `#explore_settings` turns on.
     private def settle(walk : Walk, before : Watch, along : Bool, doors : Bool) : Nil
-      spotted = walk.planned? ? @spotted : NOTHING_SPOTTED
+      spotted = walk.planned? ? unexpected(walk) : NOTHING_SPOTTED
       walk.seen = glance walk
       walk.halt = stopped_by before, walk.seen, along: along, doors: doors,
         planned: walk.planned?, spotted: !spotted.empty?,
         stops: walk.exploring? ? explore_settings : nil
       explain walk, before, spotted
+    end
+
+    # The items that came into sight on the step of *walk* just taken, less
+    # those *walk* is walking to.
+    #
+    # The character already knows of an item they set out for, and the
+    # status line names it. An item the character did not remember there
+    # has another id and stays in. So does an item an explore set out to
+    # pick up that automatic pickup no longer takes as it is now, such as
+    # food that has rotted, because the explore turns away from it.
+    private def unexpected(walk : Walk) : Array(Spotted)
+      return @spotted if @spotted.empty?
+
+      aimed = aimed_at walk
+      return @spotted if aimed.empty?
+
+      takes = walk.exploring? ? auto_takes : nil
+      @spotted.reject do |one|
+        aimed.includes?(one.item.id) && (takes.nil? || takes.call(one.item))
+      end
+    end
+
+    # The ids of the items *walk* is walking to, as the character remembers
+    # them.
+    #
+    # A travel walks to every item remembered on its goal. An explore walks
+    # to the items its last plan went to pick up. An explore going to look
+    # at an item too far off to read walks to none, because it stops to
+    # name that item when it can read it.
+    private def aimed_at(walk : Walk) : Array(Int32)
+      goal = walk.goal
+      return knowledge[goal].try(&.items.map(&.id)) || [] of Int32 if goal
+
+      held = @plan
+      return [] of Int32 unless walk.exploring? && held
+
+      key, chosen = held
+      spot = chosen.route.last?
+      return [] of Int32 unless spot && chosen.reason.try(&.pile?) && key.floor == floor.id
+
+      explore_items(spot, Explore::Reason::Pile).map &.id
     end
 
     # An item lying in sight, and where.
