@@ -88,6 +88,35 @@ Spectator.describe "the sort key in lists of items" do
       expect(keys(run).first).to eq 'c'
     end
 
+    # One scroll of repair and two scrolls of blessing. The plural must not
+    # put the one scroll first.
+    it "sorts by name without regard to the count" do
+      game = stocked [
+        Item.new(Kind::RepairScroll, blessing_known: true),
+        Item.new(Kind::BlessingScroll, count: 2, blessing_known: true),
+      ]
+      game.lore.learn Kind::RepairScroll
+      game.lore.learn Kind::BlessingScroll
+      run = traditional game
+      run.press "i", "=", "b"
+
+      expect(keys run).to eq ['b', 'a', Play::FOOD_BAG_KEY]
+    end
+
+    it "sorts the pick-up list by name without regard to the count" do
+      game = stocked [] of Item, floor: [
+        Item.new(Kind::RepairScroll, blessing_known: true),
+        Item.new(Kind::BlessingScroll, count: 2, blessing_known: true),
+      ]
+      game.lore.learn Kind::RepairScroll
+      game.lore.learn Kind::BlessingScroll
+      run = traditional game
+      run.press ",", "=", "b"
+
+      names = run.menu.entries.map &.text
+      expect(names.index!(&.includes?("blessing"))).to be < names.index!(&.includes?("repair"))
+    end
+
     it "puts a heading before each class when sorted by class" do
       run = traditional stocked(mixed)
       run.press "i", "=", "d"

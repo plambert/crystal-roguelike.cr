@@ -210,7 +210,7 @@ Spectator.describe "food, the food bag and corpses" do
       expect(bag.sorted(FoodSort::Weight).first.kind).to eq ItemKind::FreshMeat
       expect(bag.sorted(FoodSort::Value).first.kind).to eq ItemKind::Ration
       expect(bag.sorted(FoodSort::Name).map(&.kind))
-        .to eq [ItemKind::Apple, ItemKind::Nuts, ItemKind::FreshMeat, ItemKind::Ration]
+        .to eq [ItemKind::Apple, ItemKind::FreshMeat, ItemKind::Nuts, ItemKind::Ration]
       expect(bag.sorted(FoodSort::Type).first.kind).to eq ItemKind::FreshMeat
       expect(bag.sorted(FoodSort::Freshness).last.kind).to eq ItemKind::FreshMeat
       expect(bag.sorted(FoodSort::Soonest)).to eq bag.items.sort_by { |item| Game.meal_rank item }

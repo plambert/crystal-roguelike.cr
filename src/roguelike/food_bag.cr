@@ -147,11 +147,16 @@ module Roguelike
     #
     # Weight and value put the most first. Freshness puts fresh food first,
     # and within each stage what turns soonest. Soonest is the order
-    # `Game.meal_rank` gives, so the food `e` eats comes first.
+    # `Game.meal_rank` gives, so the food `e` eats comes first. Name compares
+    # `Lore#sort_key`. Food needs nothing found out, so a bare lore does.
     def sorted(sort : FoodSort) : Array(Item)
       indexed = @items.each_with_index.to_a
       if sort.soonest?
         return indexed.sort_by! { |(item, index)| {Game.meal_rank(item), index} }.map &.[0]
+      end
+      if sort.name?
+        lore = Lore.new
+        return indexed.sort_by! { |(item, index)| {lore.sort_key(item), index} }.map &.[0]
       end
 
       indexed.sort_by! do |(item, index)|

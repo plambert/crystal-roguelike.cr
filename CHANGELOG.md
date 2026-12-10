@@ -47,6 +47,11 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   editor has a new color for that text.
 * The hover box names an enemy you can see on the square, and what it is doing, above the items
   and the terrain. Before, it left the enemy out, and a square with only an enemy showed no box.
+* Sorting a list of items by name puts each item under the word that tells it apart, so a scroll
+  of repair comes after two scrolls of blessing, and a loaf of bread sorts under "bread". The
+  count, the plural, and words such as damaged, fine or keen no longer change the
+  order. Items that are alike put the better one first. This holds in the pack, the pick-up list
+  and the food bag, and for items the same distance away in the item search.
 
 ## [0.8.0] - 2026-12-09
 

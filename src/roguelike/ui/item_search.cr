@@ -18,27 +18,31 @@ module Roguelike::Ui
       age : Int32
 
     # Every item the character remembers on the floor they are on, nearest
-    # first. Items with no known way to them come last.
+    # first. Items with no known way to them come last. Items at the same
+    # distance go by `Lore#sort_key`.
     #
     # One flood from the character gives every distance. It crosses known
     # ground and doors, which is what a walk to the item would cross.
     def self.entries(game : Game) : Array(Entry)
       knowledge = game.knowledge
       flood = Descent.toward knowledge, game.player.at, Route.limit(game.floor), doors: true
-      found = [] of Entry
+      lore = game.lore
+      found = [] of {Entry, {String, String, Int32, Int32, Int32, Int32}}
 
       knowledge.each_item do |column, row, memory|
         steps = flood[column, row]
         memory.items.each do |remembered|
           name = game.name remembered.item, regard: remembered.regard
           age = Math.max game.turn - remembered.turn, 0
-          found << Entry.new({column, row}, remembered.item, name, steps, age)
+          entry = Entry.new({column, row}, remembered.item, name, steps, age)
+          found << {entry, lore.sort_key(remembered.item, remembered.regard)}
         end
       end
 
-      found.sort_by! do |entry|
-        {entry.steps ? 0 : 1, entry.steps || 0, entry.name, entry.spot[1], entry.spot[0], entry.item.id}
+      found.sort_by! do |(entry, key)|
+        {entry.steps ? 0 : 1, entry.steps || 0, key, entry.spot[1], entry.spot[0], entry.item.id}
       end
+      found.map &.[0]
     end
 
     # Whether *name* matches *query*. Case is ignored, and an empty query
