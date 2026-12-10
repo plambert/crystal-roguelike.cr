@@ -34,7 +34,11 @@ module Roguelike
     #
     # Format 7 rolls how many uses identify each item, which moves the
     # item streams, so every older file is refused.
-    FORMAT = 7
+    #
+    # Format 8 makes items of a type that cannot be blessed uncursed with the
+    # blessing known, which changes the run at its start, so every older
+    # file is refused.
+    FORMAT = 8
 
     # The formats this build reads.
     READS = FORMAT..FORMAT

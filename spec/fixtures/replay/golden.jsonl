@@ -1,4 +1,4 @@
-{"type":"header","format":7,"game_version":"0.7.0+gb93f2bb+","crystal_version":"1.22.3","seed":4273,"generate":true,"streams":{"generator":10,"litter":5,"loot":8,"ammunition":3,"lore":1,"combat":1,"handling":1,"use":1,"wander":1,"mend":1,"sizes":2,"stray":1,"split":2,"brawl":1,"pantry":1},"player":"tester","source":"human","started_at":"2026-11-30T06:23:33Z","turn":0,"log":["You are in a dungeon with a short sword, leather armor and a lit torch.","You carry three spikes and a potion of minor healing. Press ? for the keys."],"state":"sha256s:b02e49b435321bc6d5e6cd6c1355767938027d54fcf4c2aba5dc4f2146bcfc7c","every":25}
+{"type":"header","format":8,"game_version":"0.8.0+g837b87e+","crystal_version":"1.22.3","seed":4273,"generate":true,"streams":{"generator":10,"litter":5,"loot":8,"ammunition":3,"lore":1,"combat":1,"handling":1,"use":1,"wander":1,"mend":1,"sizes":2,"stray":1,"split":2,"brawl":1,"pantry":1},"player":"tester","source":"human","started_at":"2026-12-10T00:49:07Z","turn":0,"log":["You are in a dungeon with a short sword, leather armor and a lit torch.","You carry three spikes and a potion of minor healing. Press ? for the keys."],"state":"sha256s:7c42d4f910ec01fed18c0ee64e0cc8024e35132be14a31b741fbaf7dee9eac88","every":25,"amulet_name":"The One, True Amulet","dungeon_name":"The Legendary Dungeon"}
 {"type":"act","turn":1,"action":{"t":"apply","item":359}}
 {"type":"act","turn":2,"action":{"t":"move","dir":"nw"}}
 {"type":"act","turn":3,"action":{"t":"drop","item":362}}
@@ -21,7 +21,7 @@
 {"type":"act","turn":22,"action":{"t":"move","dir":"s"}}
 {"type":"act","turn":23,"action":{"t":"wait"}}
 {"type":"act","turn":26,"action":{"t":"wear","item":358}}
-{"type":"check","turn":26,"state":"sha256s:46ed350ddab2295a2c9dab1085015d053d54d658836f901eebabdc987278f6ac"}
+{"type":"check","turn":26,"state":"sha256s:d1efc4c244a266044fd99f5fd087d8d9abb83e3b6d0199516867c959ab49ddd2"}
 {"type":"act","turn":27,"action":{"t":"move","dir":"s"}}
 {"type":"act","turn":28,"action":{"t":"move","dir":"n"}}
 {"type":"act","turn":29,"action":{"t":"move","dir":"ne"}}
@@ -46,7 +46,7 @@
 {"type":"act","turn":48,"action":{"t":"remove","slot":"melee"}}
 {"type":"act","turn":49,"action":{"t":"drop","item":357}}
 {"type":"act","turn":50,"action":{"t":"move","dir":"w"}}
-{"type":"check","turn":50,"state":"sha256s:b7e12e5dabfc60e810718badf26647202350d05ca16c2b73f596979921dd1b89"}
+{"type":"check","turn":50,"state":"sha256s:11bf380022696557981569e9698a91d25c2481a72d9fa56ae3f1a545510cc2f3"}
 {"type":"act","turn":51,"action":{"t":"wait"}}
 {"type":"act","turn":52,"action":{"t":"move","dir":"w"}}
 {"type":"act","turn":53,"action":{"t":"move","dir":"se"}}
@@ -68,7 +68,7 @@
 {"type":"act","turn":73,"action":{"t":"wear","item":358}}
 {"type":"act","turn":74,"action":{"t":"move","dir":"sw"}}
 {"type":"act","turn":75,"action":{"t":"move","dir":"w"}}
-{"type":"check","turn":75,"state":"sha256s:b0ac3a4477fadb410671c4ecae13df23c126bdc7218694f595b5314520b3c4e8"}
+{"type":"check","turn":75,"state":"sha256s:ecc59fc23072cff2bc58d657ed8b8497ab0a1a0c16cfa4cb566524fc436b306c"}
 {"type":"act","turn":76,"action":{"t":"move","dir":"se"}}
 {"type":"act","turn":77,"action":{"t":"move","dir":"se"}}
 {"type":"act","turn":80,"action":{"t":"remove","slot":"body"}}
@@ -82,4 +82,4 @@
 {"type":"act","turn":88,"action":{"t":"move","dir":"sw"}}
 {"type":"act","turn":88,"action":{"t":"move","dir":"n"}}
 {"type":"act","turn":89,"action":{"t":"drink"}}
-{"type":"footer","turn":89,"outcome":"truncated","ending":"playing","ended_at":"2026-11-30T06:23:33Z"}
+{"type":"footer","turn":89,"outcome":"truncated","ending":"playing","ended_at":"2026-12-10T00:49:07Z"}

@@ -8,6 +8,11 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ## [Unreleased]
 
+### Changed
+
+* Replays recorded by version 0.8.0 and earlier no longer load. The game says which version still
+  plays them. Saved games from 0.8.0 still load.
+
 ### Fixed
 
 * An explore going to pick up an item no longer stops when that item comes into sight, and walks

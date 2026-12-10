@@ -52,8 +52,17 @@ Spectator.describe "the names in a replay's header" do
     expect(game.lore.amulet).to eq amulet
   end
 
+  # The golden recording's header without the names, as a build before
+  # them wrote it.
+  def nameless : Header
+    golden_header do |document|
+      document.delete "amulet_name"
+      document.delete "dungeon_name"
+    end
+  end
+
   it "fall back to the seed's names when the header has none" do
-    header = Recording.read(Recording.golden).header
+    header = nameless
     expect(header.amulet_name).to be_nil
 
     game = Verifier.rebuild header
@@ -64,7 +73,7 @@ Spectator.describe "the names in a replay's header" do
   end
 
   it "leave a header without them written without them" do
-    header = Recording.read(Recording.golden).header
+    header = nameless
 
     expect(header.to_json).not_to contain "amulet_name"
     expect(header.to_json).not_to contain "dungeon_name"

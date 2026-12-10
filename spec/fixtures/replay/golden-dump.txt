@@ -2,7 +2,7 @@
 3	You drop 2 rations.
 4	You drop an uncursed potion of minor healing.
 8	You light an uncursed torch.
-11	You drop 3 uncursed iron spikes.
+11	You drop 3 iron spikes.
 13	You drop an uncursed torch.
 19	You are no longer wearing uncursed leather armor (AC 2.4). You walk a tenth faster now.
 26	You are now wearing uncursed leather armor (AC 2.4). You walk a tenth slower now.
