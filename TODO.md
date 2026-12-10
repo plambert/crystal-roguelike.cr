@@ -11,6 +11,9 @@ words and the date he reported it. A line is removed when its fix lands on main,
 changelog carries it from there. The release procedure reads this section before a tag. Anything
 left moves to the following release or holds the tag, as Paul decides.
 
+* 2026-12-09: "When walking along a wall, stop just before the opening, so it's on a diagonal,
+  not directly in front."
+
 ## Planned
 
 ### Enchantments are learned over time, and only partly at first
