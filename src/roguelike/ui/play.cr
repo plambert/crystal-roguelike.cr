@@ -2676,7 +2676,8 @@ module Roguelike::Ui
 
     # ------------------------------------------------------------- shooting
 
-    # Fires the readied ranged weapon. `f` does this.
+    # Fires the readied ranged weapon, or throws the dart or rock in the
+    # quiver. `f` does this.
     #
     # Pressed while a target is being picked, it puts the cursor away without
     # a shot, the way `Escape` does. `Enter` looses.
@@ -2695,11 +2696,12 @@ module Roguelike::Ui
       start_aiming Aiming::Fire, nil, @game.firing_reach
     end
 
-    # Fires the readied ranged weapon at the nearest monster in sight. `F`
-    # does this.
+    # Fires the readied ranged weapon at the nearest monster in sight, or
+    # throws the dart or rock in the quiver at it. `F` does this.
     #
     # It shoots at what `f` and then `Enter` would shoot at, with no cursor
-    # in between. With nothing to shoot at it says so and spends no turn.
+    # in between. A throw goes at the nearest one within its reach. With
+    # nothing to shoot at it says so and spends no turn.
     # Pressed while a target is being picked, it puts the cursor away the
     # way `f` does.
     def fire_at_nearest : Nil
@@ -2714,19 +2716,41 @@ module Roguelike::Ui
         return
       end
 
-      wanted = targets(only_reachable: true).first?
+      found = targets(only_reachable: true)
+      wanted = found.first?
+      if @game.throwing_from_quiver?
+        reach = @game.firing_reach
+        here = @game.player.at
+        wanted = found.find do |spot|
+          Math.max((spot[0] - here[0]).abs, (spot[1] - here[1]).abs) <= reach
+        end
+      end
       unless wanted
         if @game.monsters_in_sight.empty?
           say "There is nothing to fire at."
-        else
+        elsif found.empty?
           say "There is no clear shot."
+        else
+          say "No enemy in sight is close enough to throw at."
         end
         return
       end
 
       stop_aiming if @aiming
-      @game.perform Action::Fire.new(wanted)
+      fire_at wanted
       refresh
+    end
+
+    # Fires at *target*. A throw from the quiver that goes is remembered
+    # for `T`, as a throw with `t` is.
+    private def fire_at(target : {Int32, Int32}) : Nil
+      thrown = @game.player.quivered if @game.throwing_from_quiver?
+      memory = thrown.try { |item| Equipment::Remembered.of item }
+      @game.perform Action::Fire.new(target)
+      return unless memory
+
+      went = @game.events.any? { |event| event.is_a?(Event::Loosed) && event.thrown? }
+      @last_thrown = memory if went
     end
 
     # Throws a carried item. `t` does this.
@@ -2803,7 +2827,7 @@ module Roguelike::Ui
       held = letter ? id_under(letter) : nil
 
       case command
-      in .fire?   then @game.perform Action::Fire.new(target)
+      in .fire?   then fire_at target
       in .throw?  then throw_item(letter, target) if held && letter
       in .zap?    then @game.perform Action::Zap.new(held, target) if held
       in .read?   then @game.perform Action::Aim.new(target) if scroll

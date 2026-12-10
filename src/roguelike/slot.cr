@@ -154,15 +154,18 @@ module Roguelike
     # other hand, and arrows go in the quiver. A person should not have to
     # remember which key each of those takes.
     #
+    # Darts and rocks go in the quiver too, so `f` throws them and the sword
+    # stays in the hand.
+    #
     # Answers `nil` for anything that is not readied at all. A potion is
     # drunk rather than held.
     def self.for(item : Item) : Slot?
       case item.kind.item_class
-      when .melee?, .thrown? then Melee
-      when .ranged_weapon?   then Ranged
-      when .ammunition?      then Quiver
-      when .armor?           then item.kind.slot.try { |worn| Slot.for worn }
-      else                        nil
+      when .melee?                then Melee
+      when .ranged_weapon?        then Ranged
+      when .ammunition?, .thrown? then Quiver
+      when .armor?                then item.kind.slot.try { |worn| Slot.for worn }
+      else                             nil
       end
     end
 

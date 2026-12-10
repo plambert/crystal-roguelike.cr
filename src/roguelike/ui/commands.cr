@@ -202,9 +202,9 @@ module Roguelike::Ui
       CommandMetadata.new(Command::DrinkFountain, "Drink from the fountain", CommandCategory::Environment,
         "Drink from the fountain here until you are not thirsty.", 25),
       CommandMetadata.new(Command::Fire, "Fire", CommandCategory::Combat,
-        "Aim the readied ranged weapon.", 26),
+        "Aim the readied ranged weapon, or throw the darts or rocks in the quiver.", 26),
       CommandMetadata.new(Command::FireNearest, "Fire at nearest enemy", CommandCategory::Combat,
-        "Fire at the nearest visible enemy with a clear shot.", 27),
+        "Shoot or throw from the quiver at the nearest visible enemy in reach.", 27),
       CommandMetadata.new(Command::ThrowNearest, "Throw at nearest enemy", CommandCategory::Combat,
         "Throw what you last threw at the nearest visible enemy.", 28),
       CommandMetadata.new(Command::Examine, "Examine", CommandCategory::View,
@@ -400,7 +400,7 @@ module Roguelike::Ui
                   in .read?                        then !query.game.cannot_read && !candidates.empty?
                   in .fire?                        then !query.game.cannot_fire
                   in .fire_nearest?                then !query.game.cannot_fire && !candidates.empty?
-                  in .throw_nearest?               then !candidates.empty? && !fire_targets(query).empty?
+                  in .throw_nearest?               then !candidates.empty? && !clear_targets(query).empty?
                   in .fill_skin?, .drink_fountain? then fountain_available?(command, query)
                   in .food_bag?                    then !query.game.over? && query.game.food_at_hand?
                   in .inventory?, .pan_map?, .recenter?, .history?,
@@ -602,6 +602,11 @@ module Roguelike::Ui
     end
 
     private def self.fire_targets(query : Snapshot) : Array(CommandTarget)
+      clear_targets(query).select { |target| in_throwing_reach? query, target.coordinate }
+    end
+
+    # Every enemy in sight with a clear line to it, nearest first.
+    private def self.clear_targets(query : Snapshot) : Array(CommandTarget)
       targets = query.game.monsters_in_sight(query.vision).select do |creature|
         query.game.reachable? creature.at
       end
@@ -729,9 +734,24 @@ module Roguelike::Ui
     private def self.fire_nearest_reason(query : Snapshot) : String
       complaint = query.game.cannot_fire
       return complaint if complaint
-      return "There is nothing to fire at." if query.game.monsters_in_sight(query.vision).empty?
+
+      seen = query.game.monsters_in_sight(query.vision)
+      return "There is nothing to fire at." if seen.empty?
+      if seen.any? { |creature| query.game.reachable? creature.at }
+        return "No enemy in sight is close enough to throw at."
+      end
 
       "There is no clear shot."
+    end
+
+    # Whether *spot* is close enough for a throw from the quiver. A shot
+    # from a ranged weapon is not held to its reach here.
+    private def self.in_throwing_reach?(query : Snapshot, spot : {Int32, Int32}?) : Bool
+      return true unless query.game.throwing_from_quiver?
+      return false unless spot
+
+      here = query.game.player.at
+      Math.max((spot[0] - here[0]).abs, (spot[1] - here[1]).abs) <= query.game.firing_reach
     end
 
     private def self.throw_nearest_reason(query : Snapshot) : String

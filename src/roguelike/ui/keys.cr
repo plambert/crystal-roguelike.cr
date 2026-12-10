@@ -570,7 +570,8 @@ module Roguelike::Ui
       end
     end
 
-    # `f` fires, `F` fires at the nearest monster, and `t` throws. `Tab` aims
+    # `f` shoots or throws from the quiver, `F` does that at the nearest
+    # monster, and `t` throws anything. `Tab` aims
     # at the next monster, and `.panels` binds it. `Enter` looses the shot, or
     # walks to the square `_` picked, and `.map_panel` binds it.
     #
@@ -578,7 +579,7 @@ module Roguelike::Ui
     # targeting cursor the same way it sends them to the examine cursor.
     def self.aiming(play : Play) : Widgets::Bindings
       Widgets::Bindings.build do |map|
-        map.bind TermBuf::Key.parse("f"), "fire the readied ranged weapon",
+        map.bind TermBuf::Key.parse("f"), "shoot, or throw what is in the quiver",
           ->(_context : Widgets::Context) { play.fire; nil }
         map.bind TermBuf::Key.parse("F"), "fire at the nearest monster",
           ->(_context : Widgets::Context) { play.fire_at_nearest; nil }

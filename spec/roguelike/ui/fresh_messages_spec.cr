@@ -309,7 +309,7 @@ Spectator.describe "the messages of the current turn" do
       run.press "f"
 
       expect(run.turn).to eq turn
-      expect(run.said).to eq "You have nothing readied to shoot with."
+      expect(run.said).to eq "You have nothing readied to shoot or throw."
       expect(run.pager.fresh).to eq 1
       expect(all_bright run, [run.said]).to be_true
       expect(dim run, eaten.last).to be_true
@@ -321,7 +321,7 @@ Spectator.describe "the messages of the current turn" do
       run.press "."
       run.press "f"
 
-      expect(run.said).to eq "You have nothing readied to shoot with. (x 2)"
+      expect(run.said).to eq "You have nothing readied to shoot or throw. (x 2)"
       expect(run.pager.fresh).to eq 1
       expect(all_bright run, [run.said]).to be_true
     end

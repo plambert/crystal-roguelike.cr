@@ -84,10 +84,10 @@ Spectator.describe "shooting and throwing" do
   end
 
   describe "Game#cannot_fire" do
-    it "says so when nothing is readied to shoot with" do
+    it "says so when nothing is readied to shoot or throw" do
       game = armed [Item.new(Kind::Arrow, count: 3)]
 
-      expect(game.cannot_fire).to eq "You have nothing readied to shoot with."
+      expect(game.cannot_fire).to eq "You have nothing readied to shoot or throw."
     end
 
     it "says so when the quiver is empty" do
@@ -298,15 +298,15 @@ Spectator.describe "shooting and throwing" do
       expect(game.log.last?.to_s).to contain "take"
     end
 
-    # A person holding a handful of darts throws one of them. Only worn
-    # armor has to come off first.
+    # A person holding a dagger throws it. Only worn armor has to come off
+    # first.
     it "throws what the character is holding" do
-      game = armed [Item.new(Kind::Dart, count: 4)]
+      game = armed [Item.new(Kind::Dagger)]
       game.wield 'a'
 
       expect(game.slot_of 'a').to eq Slot::Melee
       expect(game.throw 'a', EAST).to be_true
-      expect(game.player.inventory['a'].try &.count).to eq 3
+      expect(game.player.inventory['a']).to be_nil
     end
 
     it "rolls against a creature in the way" do

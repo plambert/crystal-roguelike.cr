@@ -39,8 +39,9 @@ Spectator.describe Roguelike::Slot do
       expect(Slot.for Item.new(Kind::LongSword)).to eq Slot::Melee
     end
 
-    it "puts a thrown weapon in the hand too" do
-      expect(Slot.for Item.new(Kind::Dart)).to eq Slot::Melee
+    it "puts a thrown weapon in the quiver" do
+      expect(Slot.for Item.new(Kind::Dart)).to eq Slot::Quiver
+      expect(Slot.for Item.new(Kind::Rock)).to eq Slot::Quiver
     end
 
     it "puts a ranged weapon in the other hand" do

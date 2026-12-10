@@ -12,6 +12,16 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 * Replays recorded by version 0.8.0 and earlier no longer load. The game says which version still
   plays them. Saved games from 0.8.0 still load.
+* Readying darts or rocks puts them in your quiver, and your melee weapon stays in your hand.
+  With darts or rocks in the quiver, `f` aims a throw and `F` throws at the nearest enemy in
+  reach, with no bow or sling needed. A throw this way does a thrown dart's or rock's damage, even
+  with a bow in your other hand, and `T` remembers it. When the stack runs out, the next stack of
+  the same darts is readied. Darts and arrows share the one quiver.
+* With nothing in the quiver and no bow or sling, `f` says "You have nothing readied to shoot or
+  throw." With arrows or stones in the quiver and no launcher, it names the launcher you need.
+* Cursed darts or rocks in the quiver can be thrown, as cursed arrows can be shot.
+* Darts held in the hand from an older save stay there and still work. Readying them again moves
+  them to the quiver, unless a curse holds them in your hand.
 
 ### Fixed
 

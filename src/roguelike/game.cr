@@ -2934,16 +2934,24 @@ module Roguelike
       firing_fault.try &.first
     end
 
-    # Why the character cannot shoot, as a line and as a reason. `nil` when
-    # they can.
+    # Why the character cannot shoot or throw from the quiver, as a line
+    # and as a reason. `nil` when they can.
+    #
+    # A thrown item in the quiver goes by hand, so it needs no launcher.
     private def firing_fault : {String, Event::Refused::Reason}?
-      ranged_weapon = @player.ranged_weapon
-      unless ranged_weapon && ranged_weapon.kind.item_class.ranged_weapon?
-        return {"You have nothing readied to shoot with.",
-                Event::Refused::Reason::NothingReadied}
-      end
+      return if throwing_from_quiver?
 
       ammunition = @player.quivered
+      ranged_weapon = @player.ranged_weapon
+      ranged_weapon = nil unless ranged_weapon && ranged_weapon.kind.item_class.ranged_weapon?
+
+      unless ranged_weapon
+        return {"You have nothing readied to shoot or throw.",
+                Event::Refused::Reason::NothingReadied} unless ammunition
+
+        return {unlaunched(ammunition), Event::Refused::Reason::NothingReadied}
+      end
+
       unless ammunition
         return {"Your quiver is empty.",
                 Event::Refused::Reason::QuiverEmpty}
@@ -2954,8 +2962,36 @@ module Roguelike
        Event::Refused::Reason::WrongAmmunition}
     end
 
-    # How far the readied ranged weapon shoots. Zero when nothing is readied.
+    # What is said when *ammunition* is in the quiver and no launcher is in
+    # hand.
+    private def unlaunched(ammunition : Item) : String
+      plural = ammunition.kind.plural
+      launcher = ammunition.kind.ranged_weapon
+      return "You have nothing to shoot #{plural} with." unless launcher
+
+      "You need #{Lore.article launcher.label} #{launcher.label} to shoot #{plural}."
+    end
+
+    # Whether *item* in *slot* is a dart or a rock in the quiver.
+    def self.quivered_throw?(slot : Slot, item : Item) : Bool
+      slot.quiver? && item.kind.item_class.thrown?
+    end
+
+    # Whether `f` throws what is in the quiver by hand rather than shooting
+    # it. A dart or a rock in the quiver is thrown, whatever is in the other
+    # hand.
+    def throwing_from_quiver? : Bool
+      @player.quivered.try(&.kind.item_class.thrown?) || false
+    end
+
+    # How far `f` sends something. A thrown item in the quiver goes its own
+    # throwing reach, and anything else goes as far as the readied ranged
+    # weapon shoots. Zero when nothing is readied.
     def firing_reach : Int32
+      if throwing_from_quiver?
+        return @player.quivered.try(&.kind.reach) || 0
+      end
+
       found = @player.ranged_weapon
       return 0 unless found && found.kind.item_class.ranged_weapon?
 
@@ -2984,12 +3020,18 @@ module Roguelike
     # Fires the readied ranged weapon at *target*. Answers whether it went.
     #
     # One piece of ammunition leaves the quiver. It lands on the square the
-    # shot stopped on, hit or miss.
+    # shot stopped on, hit or miss. A thrown item in the quiver is thrown by
+    # hand instead, as `#throw` throws it, and no launcher adds to it.
     def fire(target : {Int32, Int32}) : Bool
       fault = firing_fault
       if fault
         say fault[0], Event::Refused.new(fault[1])
         return false
+      end
+
+      if throwing_from_quiver?
+        letter = @player.equipment[Slot::Quiver]
+        return letter ? throw(letter, target) : false
       end
 
       ranged_weapon = @player.ranged_weapon
@@ -3016,12 +3058,16 @@ module Roguelike
     # Throws what is under *letter* at *target*. Answers whether it went.
     #
     # One of a stack goes. A person carrying twenty darts throws one dart.
+    #
+    # A curse holds a readied thing in place. Darts or rocks in the quiver
+    # are the exception, because they are there to be thrown, as cursed
+    # arrows in the quiver are there to be shot.
     def throw(letter : Char, target : {Int32, Int32}) : Bool
       item = @player.inventory[letter]
       return false unless item
 
       slot = slot_of letter
-      if slot && item.sticks?
+      if slot && item.sticks? && !Game.quivered_throw?(slot, item)
         item.reveal_blessing
         say "You cannot let go of #{name item}.",
           Event::Refused.new(:cursed, item: item.id, name: called(item))
@@ -7648,6 +7694,16 @@ module Roguelike
         return false
       end
 
+      # Darts that a curse holds in the hand stay there. A save from before
+      # darts went in the quiver can have them in the hand.
+      held = slot_of letter
+      if held && held != slot && item.sticks?
+        item.reveal_blessing
+        say "You cannot let go of #{name item}.",
+          Event::Refused.new(:cursed, item: item.id, name: called(item))
+        return false
+      end
+
       ready slot, letter, item, slot.readied(name item)
     end
 
@@ -8839,7 +8895,8 @@ module Roguelike
       @player.inventory.entries.each do |letter, item|
         slot = slot_of letter
         found << Action::Drop.new item.id unless slot
-        legal_throwing found, item, aims unless slot && (item.sticks? || slot.armor?)
+        held = slot && ((item.sticks? && !Game.quivered_throw?(slot, item)) || slot.armor?)
+        legal_throwing found, item, aims unless held
         legal_readying found, letter, item
 
         case item.kind.item_class

@@ -395,12 +395,16 @@ module Roguelike
     # Where it would ready *item*. `nil` for anything it would not.
     #
     # A kind that does not `Kind#wields?` readies nothing. Armor cut for
-    # another size does not go on, except a shield. A wand goes in the ranged hand of a kind
+    # another size does not go on, except a shield. A dart or a rock goes in
+    # the hand. A wand goes in the ranged hand of a kind
     # that casts, and nowhere for any other.
     def slot_for(item : Item) : Slot?
       return unless kind.wields?
       return (kind.casts? ? Slot::Ranged : nil) if item.kind.item_class.wand?
       return unless item.fits? kind.size
+
+      # A creature does not throw, so a dart or a rock is swung.
+      return Slot::Melee if item.kind.item_class.thrown?
 
       Slot.for item
     end
