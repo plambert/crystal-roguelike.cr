@@ -4,6 +4,13 @@ What has been asked for and where it stands. An item moves from Considered to Pl
 next up, to Unplanned when it is decided against, and to Completed when it has shipped. Each
 item says what a player would notice, not how it is built.
 
+## Next release
+
+Faults and small changes that Paul has reported and that are not yet on main. Each line gives his
+words and the date he reported it. A line is removed when its fix lands on main, because the
+changelog carries it from there. The release procedure reads this section before a tag. Anything
+left moves to the following release or holds the tag, as Paul decides.
+
 ## Planned
 
 ### Enchantments are learned over time, and only partly at first
@@ -395,6 +402,19 @@ Trading places could let a wounded orc swap with a fresh one. That gives the cha
 attack, because for one turn neither orc attacks. Enemies that are intelligent might do it, such as
 orcs, werewolves, wolves and goblins. Jellies and ants would not, because they each fight to the
 death. By the same token, trading places lets enemies run away more easily too.
+
+### Golems fight other enemies
+
+A golem on its way home attacks whatever blocks its way. Paul saw an iron golem chase the character
+past its leash and turn to walk home. Three orcs stood in the one-square corridor on its way,
+wanting to reach the character. The golem waited for the orcs and the orcs waited for the golem, and
+neither attacked the other. Today a construct fights the character and nothing else, and nothing
+else fights a construct. The player should be able to pit golems and other enemies against each
+other.
+
+A golem attacks any enemy that triggers it, not only the character. It attacks the closest creature,
+and prefers the character in a tie. Intelligent enemies such as orcs know to avoid the squares
+around a golem.
 
 ## Considered
 
