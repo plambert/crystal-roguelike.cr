@@ -221,7 +221,7 @@ module Roguelike
       # that stood at *here* back.
       private def ahead_of(here : Int32, ahead : Int32) : Nil
         held = @game
-        @game = Game.from_json held.to_json
+        @game = Viewer.copied held
         while @at < ahead
           forward
         end
@@ -288,7 +288,7 @@ module Roguelike
         return unless keeps?
         return if @kept.includes? @at
 
-        File.write Viewer.file_at(@at), @game.to_json
+        File.open(Viewer.file_at(@at), "w") { |file| @game.to_json file }
         @kept << @at
       rescue error : ::File::Error
         STDERR.puts "replay viewer: #{error.message}"
@@ -299,7 +299,7 @@ module Roguelike
         found = @kept.select { |index| index <= target }.max?
 
         if found
-          @game = Game.from_json File.read(Viewer.file_at found)
+          @game = File.open(Viewer.file_at found) { |file| Game.from_json file }
           @at = found
           return
         end
@@ -323,6 +323,20 @@ module Roguelike
       def close : Nil
         @kept.each { |index| File.delete? Viewer.file_at index }
         @kept.clear
+      end
+
+      # A copy of *game*, made through a temporary file.
+      #
+      # A late run is many megabytes of JSON, and a copy made through a
+      # string would hold all of it at once.
+      def self.copied(game : Game) : Game
+        path = File.tempname "roguelike-copy-", SUFFIX
+        begin
+          File.open(path, "w") { |file| game.to_json file }
+          File.open(path) { |file| Game.from_json file }
+        ensure
+          File.delete? path
+        end
       end
 
       # Where the snapshot of *index* actions goes.

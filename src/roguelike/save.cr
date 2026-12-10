@@ -506,7 +506,7 @@ module Roguelike
       Dir.mkdir_p wanted.parent
       temporary = Path["#{wanted}.writing"]
       begin
-        File.write temporary, Held.unmarked(game).to_pretty_json
+        File.open(temporary, "w") { |file| Held.unmarked(game).to_pretty_json file }
         File.rename temporary, wanted
       rescue error : IO::Error
         File.delete? temporary

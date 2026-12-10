@@ -45,7 +45,7 @@ module Roguelike
               refusal(name, store, viewer.reading.header.player)
         raise Refused.new why if why
 
-        copy = Game.from_json viewer.game.to_json
+        copy = Viewer.copied viewer.game
         copy.player.name = name
         copy.disqualify
         Save.copy copy, store.path(name)

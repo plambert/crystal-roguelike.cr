@@ -910,6 +910,67 @@ Spectator.describe Roguelike::Submit do
       end
     end
 
+    it "ends a run carried on from a replay's save without reading its long header back" do
+      where = root
+      logs = where / "logs"
+      Dir.mkdir_p logs
+      store = Save::Store.under where / "store"
+      size = 32 * 1024 * 1024
+
+      viewer = Replay::Viewer.open Recording.golden, keeps: false
+      Replay::Saving.write viewer, "rewound", store
+      viewer.close
+
+      sending where do |outbox|
+        # The save names no log, so the first action opens one whose header
+        # holds the whole run.
+        Recording.recording logs.to_s do
+          held = store.held("rewound") || raise "the save was not written"
+          game = held.carried store.path("rewound")
+          game.perform Roguelike::Action::Wait.new
+          store.write game
+          game
+        end
+
+        # The header's run is made as long as a long game's.
+        log = log_in logs
+        lines = File.read_lines log
+        header = JSON.parse(lines.first).as_h
+        expect(header["run"]?).not_to be_nil
+        expect(header["disqualified"]?).to eq(JSON::Any.new(true))
+        header.delete "run"
+        lines[0] = header.to_json
+        with_long_run log, lines, size
+
+        Recording.recording logs.to_s do
+          held = store.held("rewound") || raise "the save was not written"
+          game = held.carried store.path("rewound")
+          game.perform Roguelike::Action::Wait.new
+          expect(game.log_id).to eq(Submit.log_id log)
+
+          used = allocated do
+            game.perform Roguelike::Action::Ascend.new
+            store.write game
+          end
+          expect(game.over?).to be_true
+          expect(used).to be < size // 2
+
+          ending = outbox.parcels.last
+          expect(ending.meta.log).to eq(game.log_id)
+          expect(ending.meta.disqualified?).to be_true
+          sent = File.open(ending.directory / "replay.jsonl.gz") do |file|
+            Compress::Gzip::Reader.open(file) { |packed| Replay::HeaderFields.read packed }
+          end
+          expect(sent.try(&.fields["disqualified"]?)).to eq("true")
+          expect(sent.try(&.fields["continued"]?)).to contain(%("save":"save.json"))
+          expect(ending.pieces.map(&.kind)).to eq(["replay", "save", "events", "meta"])
+          expect(File.size log).to be > size
+
+          game
+        end
+      end
+    end
+
     it "ends a run whose log header is many megabytes long without reading it back" do
       where = root
       logs = where / "logs"

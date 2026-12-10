@@ -57,10 +57,9 @@ module Roguelike
       # Raises when the file does not read, or is a save in a format this
       # build does not load.
       def self.read(path : Path) : Game
-        text = File.open(path) do |file|
-          Compress::Gzip::Reader.open(file, &.gets_to_end)
+        game = File.open(path) do |file|
+          Compress::Gzip::Reader.open(file) { |packed| Save::Held.from_json(packed).game }
         end
-        game = Save::Held.from_json(text).game
         game.look
         game
       end
