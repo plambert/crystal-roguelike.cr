@@ -11,12 +11,6 @@ words and the date he reported it. A line is removed when its fix lands on main,
 changelog carries it from there. The release procedure reads this section before a tag. Anything
 left moves to the following release or holds the tag, as Paul decides.
 
-* 2026-12-09: "When walking along a wall, stop just before the opening, so it's on a diagonal,
-  not directly in front."
-* 2026-12-09: "When picking up ammo similar to what is in my quiver, keep track of previous things
-  in the quiver and use the best. Meaning, I have 7 blessed masterwork fine arrows, and 500+
-  blessed fine arrows. When I use all the masterwork arrows I switch automatically to the
-  non-masterwork. When I pick up the masterwork arrows again, I want to switch back."
 * 2026-12-09: "Ideally, a replay option to save a new, valid save-game file would be pretty
   awesome. Then I could use the interactive replay to find the right point, create the save file,
   and go from there." Then: "Call the cheating flag "disqualified". If the release could load
