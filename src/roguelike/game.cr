@@ -1267,6 +1267,7 @@ module Roguelike
       # An explore and a travel go through their own actions, so a replay
       # holds what the person asked for and plans each step again.
       before = watching walk
+      foreseen = walk.straight? ? coming(@player.at, direction, walk.seen) : NO_SIDES
       taken = perform(stepping(walk, direction)).step.as(Step)
       walk.taken = taken
 
@@ -1289,16 +1290,26 @@ module Roguelike
       end
 
       walk.steps += 1
-      earlier = walk.seen
-      settle walk, before, along: walk.along?, doors: walk.straight?
-      if walk.straight?
-        onward walk, direction, earlier unless walk.over?
-        walk.along = corridor?(@player.at, walk.seen)
-      end
+      stepped walk, direction, before, foreseen
 
       !walk.over?
     ensure
       clear_step
+    end
+
+    # Settles *walk* after a step *direction* that moved the character.
+    #
+    # *foreseen* is the sides on which an opening was diagonally ahead
+    # before the step. A walk in one direction goes past those, so a step
+    # off a corridor beside one does not stop it.
+    private def stepped(walk : Walk, direction : Direction, before : Watch,
+                        foreseen : Array(Direction)) : Nil
+      earlier = walk.seen
+      settle walk, before, along: walk.along? && foreseen.empty?, doors: walk.straight?
+      return unless walk.straight?
+
+      onward walk, direction, earlier, foreseen unless walk.over?
+      walk.along = corridor?(@player.at, walk.seen)
     end
 
     # What a stride of *walk* comes to before any step. `false` when the
@@ -1792,10 +1803,11 @@ module Roguelike
     # and leaves the decision to the person.
     #
     # A walk goes on until the person has a choice to make. It follows a
-    # corridor round a bend, and stops where a corridor divides, where it
-    # opens into a room, and beside an opening or a door in a wall it walks
-    # along. It decides all of this from what the character knows of the
-    # floor.
+    # corridor round a bend. It stops one square before a corridor divides,
+    # before it opens into a room, and before an opening or a door in a wall
+    # it walks along, with the opening diagonally ahead. A walk started there
+    # goes on past it. It decides all of this from what the character knows
+    # of the floor.
     #
     # A walk that takes no step at all says why, the way one press of the
     # movement key against the same square would.
@@ -2116,12 +2128,17 @@ module Roguelike
     # A walk that comes back to a square it stood on stops there. This is
     # what makes every walk in one direction end. Each step that does not
     # stop it lands on a square it has not stood on, and a floor has only so
-    # many. A walk that meets a bend in a corridor turns and goes on. A walk that comes
-    # level with an opening or a door in a wall beside it stops there.
+    # many. A walk that meets a bend in a corridor turns and goes on.
+    #
+    # A walk along a wall stops one square before an opening or a door in
+    # it, with the opening diagonally ahead. `#coming` says when. A walk
+    # that could not see the opening from there stops level with it instead.
     #
     # *earlier* is what the character could see before the step, from the
-    # square they stepped from.
-    private def onward(walk : Walk, direction : Direction, earlier : Vision) : Nil
+    # square they stepped from. *foreseen* is the sides on which an opening
+    # was already diagonally ahead there. The walk goes past those.
+    private def onward(walk : Walk, direction : Direction, earlier : Vision,
+                       foreseen : Array(Direction) = NO_SIDES) : Nil
       here = @player.at
       unless walk.trail.add? here
         walk.halt = Halt::Spent
@@ -2132,10 +2149,42 @@ module Roguelike
       turn = bend here, direction, walk.seen
       if turn
         walk.direction = turn
+      elsif opening? from, here, direction, earlier, walk.seen, foreseen
+        walk.halt = Halt::Branch
         return
       end
 
-      walk.halt = Halt::Branch if opening? from, here, direction, earlier, walk.seen
+      walk.halt = Halt::Branch unless coming(here, turn || direction, walk.seen).empty?
+    end
+
+    # No sides at all, for `#coming` and `#onward`.
+    NO_SIDES = [] of Direction
+
+    # The sides of a walk going *direction* from *here* on which an opening
+    # is diagonally ahead, as the character knows the floor from *seen*.
+    #
+    # On such a side every side square of *here* is a wall and a side square
+    # of the square ahead is open. The square ahead has to be open too, or
+    # the walk would not reach it. A bend ahead is no opening, because the
+    # walk turns there and goes on. `#opening?` says what the side squares
+    # are and what counts as open.
+    private def coming(here : {Int32, Int32}, direction : Direction,
+                       seen : Vision) : Array(Direction)
+      ahead = direction.from(*here)
+      return NO_SIDES unless open_square? ahead, seen
+      return NO_SIDES if bend ahead, direction, seen
+
+      sides(direction).select do |side|
+        squares = side_squares side, direction
+
+        squares.all? { |way| wall_square? way.from(*here), seen } &&
+          squares.any? { |way| open_square? way.from(*ahead), seen }
+      end
+    end
+
+    # The two sides of a walk going *direction*, left and right.
+    private def sides(direction : Direction) : Array(Direction)
+      [2, 6].map { |turn| Direction.new (direction.value + turn) % 8 }
     end
 
     # The way on from a bend in a corridor at *here*, for a walk that
@@ -2165,7 +2214,7 @@ module Roguelike
 
     # Whether an opening has come level with a walk going *direction* that
     # stepped from *from*, where it could see *earlier*, to *here*, where it
-    # can see *seen*.
+    # can see *seen*. Sides in *foreseen* are left out.
     #
     # Each side of the walk is checked on its own. The side squares of a
     # square are the one at a right angle to *direction* on that side. For a
@@ -2178,9 +2227,11 @@ module Roguelike
     # A diagonal walk away from a straight wall has an open square on that
     # side from its first step, so it never counts the wall as beside it.
     private def opening?(from : {Int32, Int32}, here : {Int32, Int32},
-                         direction : Direction, earlier : Vision, seen : Vision) : Bool
-      {2, 6}.any? do |turn|
-        side = Direction.new (direction.value + turn) % 8
+                         direction : Direction, earlier : Vision, seen : Vision,
+                         foreseen : Array(Direction) = NO_SIDES) : Bool
+      sides(direction).any? do |side|
+        next false if foreseen.includes? side
+
         squares = side_squares side, direction
 
         squares.all? { |way| wall_square? way.from(*from), earlier } &&

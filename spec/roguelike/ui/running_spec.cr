@@ -42,7 +42,7 @@ Spectator.describe "running from the keyboard" do
       run.press "G", "l"
 
       expect(run.play.pending).to be_nil
-      expect(run.at).to eq({8, 2})
+      expect(run.at).to eq({7, 2})
     end
 
     # Every direction is an answer, so there is nothing to choose between and
@@ -61,7 +61,7 @@ Spectator.describe "running from the keyboard" do
 
       run.press "G", "l"
 
-      expect(run.turn).to eq before + 7
+      expect(run.turn).to eq before + 6
     end
 
     it "cancels an interrupted step before starting one walk chain again" do
@@ -138,7 +138,7 @@ Spectator.describe "running from the keyboard" do
       run.press "x"
       run.press "G", "l"
 
-      expect(run.at).to eq({8, 2})
+      expect(run.at).to eq({7, 2})
     end
 
     it "says why a walk that goes nowhere went nowhere" do

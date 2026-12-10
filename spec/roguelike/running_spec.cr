@@ -118,13 +118,21 @@ Spectator.describe "running" do
   end
 
   describe "Game#run" do
-    it "stops where a corridor branches" do
+    it "stops where a corridor branches, with the branch diagonally ahead" do
       game = walking
       went = game.run EAST
 
       expect(went.halt).to eq Halt::Branch
-      expect(game.player.at).to eq({8, 2})
-      expect(went.steps).to eq 7
+      expect(game.player.at).to eq({7, 2})
+      expect(went.steps).to eq 6
+    end
+
+    it "goes on past a branch it was stopped in front of" do
+      game = walking SIDE, at: {7, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({13, 2})
     end
 
     it "stops on the door into a room" do
@@ -136,10 +144,13 @@ Spectator.describe "running" do
       expect(game.standing_on.open_door?).to be_true
     end
 
+    # The first walk stops short of the junction, out of line with the east
+    # corridor. The second steps into the junction and sees the creature.
     it "stops when a creature comes into sight" do
       game = walking MEETING
       game.floor.place Monster.new(Species::Goblin, *FAR, "band-one")
 
+      expect(game.run(Direction::North).halt).to eq Halt::Branch
       expect(game.monsters_in_sight).to be_empty
       went = game.run Direction::North
 
@@ -148,13 +159,18 @@ Spectator.describe "running" do
       expect(game.monsters_in_sight.map &.species).to eq [Species::Goblin]
     end
 
-    # The junction is the same square the creature is seen from, so this is
-    # what the same walk does with nothing standing there.
-    it "stops at that junction for the junction when nothing is in sight" do
-      went = walking(MEETING).run Direction::North
+    # This is what the same two walks do with nothing standing there.
+    it "stops before that junction, then on it, when nothing is in sight" do
+      game = walking MEETING
+      went = game.run Direction::North
 
       expect(went.halt).to eq Halt::Branch
-      expect(went.steps).to eq 3
+      expect(went.steps).to eq 2
+
+      went = game.run Direction::North
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq JUNCTION
     end
 
     # A creature announces itself on the turn it notices the character, and
@@ -463,6 +479,19 @@ Spectator.describe "running" do
     "##########",
   ]
 
+  # A room with a gap in its north wall at 4,4 and a corridor going north
+  # from it.
+  LIT_GAP = [
+    "#########",
+    "####.####",
+    "####.####",
+    "####.####",
+    "####.####",
+    "#.......#",
+    "#.......#",
+    "#########",
+  ]
+
   # A corridor that goes round a block of rock and comes back to where it
   # started.
   RING = [
@@ -521,20 +550,28 @@ Spectator.describe "running" do
       expect(game.turn).to eq before + went.steps
     end
 
-    it "stops where a corridor meets one across its end" do
+    it "stops before a corridor that meets one across its end" do
       game = walking TEE, at: {1, 2}
       went = game.run EAST
 
       expect(went.halt).to eq Halt::Branch
-      expect(game.player.at).to eq({5, 2})
+      expect(game.player.at).to eq({4, 2})
     end
 
-    it "stops where two corridors cross" do
+    it "stops before two corridors cross" do
       game = walking CROSSING, at: {1, 2}
       went = game.run EAST
 
       expect(went.halt).to eq Halt::Branch
-      expect(game.player.at).to eq({3, 2})
+      expect(game.player.at).to eq({2, 2})
+    end
+
+    it "goes on across a crossing it was stopped in front of" do
+      game = walking CROSSING, at: {2, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({5, 2})
     end
 
     it "stops at a dead end without turning round" do
@@ -546,12 +583,20 @@ Spectator.describe "running" do
       expect(went.steps).to eq 4
     end
 
-    it "stops on the first square of a room a corridor opens into" do
+    it "stops on the last square of a corridor before the room it opens into" do
       game = walking MOUTH, at: {1, 2}
       went = game.run EAST
 
       expect(went.halt).to eq Halt::Branch
-      expect(game.player.at).to eq({5, 2})
+      expect(game.player.at).to eq({4, 2})
+    end
+
+    it "crosses the room from the end of the corridor" do
+      game = walking MOUTH, at: {4, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({8, 2})
     end
 
     # A walk from the room into the corridor has no choice to make on the
@@ -604,7 +649,7 @@ Spectator.describe "running" do
 
     # Two corridors meet at 5,3 only at a corner. A character can step across
     # a corner, so the bend is not the only way on.
-    it "stops at a bend that another corridor touches at a corner" do
+    it "stops before a bend that another corridor touches at a corner" do
       lines = [
         "#########",
         "#####.###",
@@ -617,25 +662,25 @@ Spectator.describe "running" do
       went = game.run EAST
 
       expect(went.halt).to eq Halt::Branch
-      expect(game.player.at).to eq({5, 3})
+      expect(game.player.at).to eq({4, 3})
     end
   end
 
   describe "walking beside a wall" do
-    it "stops level with a gap in the wall on the left" do
+    it "stops with a gap in the wall on the left diagonally ahead" do
       game = walking GAPS, at: {1, 2}
       went = game.run EAST
 
       expect(went.halt).to eq Halt::Branch
-      expect(game.player.at).to eq({4, 2})
+      expect(game.player.at).to eq({3, 2})
     end
 
-    it "stops level with a gap in the wall on the right" do
+    it "stops with a gap in the wall on the right diagonally ahead" do
       game = walking GAPS, at: {1, 4}
       went = game.run EAST
 
       expect(went.halt).to eq Halt::Branch
-      expect(game.player.at).to eq({6, 4})
+      expect(game.player.at).to eq({5, 4})
     end
 
     it "crosses the middle of the room past both gaps" do
@@ -646,21 +691,81 @@ Spectator.describe "running" do
       expect(game.player.at).to eq({8, 3})
     end
 
-    it "stops level with an open door in the wall" do
+    it "stops with an open door in the wall diagonally ahead" do
       game = walking with_door('\''), at: {1, 2}
       went = game.run EAST
 
       expect(went.halt).to eq Halt::Branch
-      expect(game.player.at).to eq({4, 2})
+      expect(game.player.at).to eq({3, 2})
     end
 
-    it "stops level with a shut door in the wall and leaves it shut" do
+    it "stops with a shut door in the wall diagonally ahead and leaves it shut" do
       game = walking with_door('+'), at: {1, 2}
       went = game.run EAST
 
       expect(went.halt).to eq Halt::Branch
-      expect(game.player.at).to eq({4, 2})
+      expect(game.player.at).to eq({3, 2})
       expect(game.floor.terrain 4, 1).to eq Roguelike::Terrain::ClosedDoor
+    end
+
+    it "stops with a broken door in the wall diagonally ahead" do
+      game = walking with_door('/'), at: {1, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Branch
+      expect(game.player.at).to eq({3, 2})
+    end
+
+    it "goes on past a gap it was stopped in front of" do
+      game = walking GAPS, at: {3, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({8, 2})
+    end
+
+    it "goes on past a shut door it was stopped in front of" do
+      game = walking with_door('+'), at: {3, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({8, 2})
+    end
+
+    it "walks away from a gap behind the start without stopping" do
+      game = walking GAPS, at: {5, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({8, 2})
+    end
+
+    it "walks toward a gap beside the start and past it without stopping" do
+      game = walking GAPS, at: {4, 2}
+      went = game.run Direction::West
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({1, 2})
+    end
+
+    # A gap on each side of a corridor, the north one first. Each walk stops
+    # with the next one diagonally ahead.
+    it "stops before each of two gaps on opposite sides in turn" do
+      lines = [
+        "#########",
+        "###.#####",
+        "#.......#",
+        "#####.###",
+        "#########",
+      ]
+      game = walking lines, at: {1, 2}
+
+      expect(game.run(EAST).halt).to eq Halt::Branch
+      expect(game.player.at).to eq({2, 2})
+      expect(game.run(EAST).halt).to eq Halt::Branch
+      expect(game.player.at).to eq({4, 2})
+      expect(game.run(EAST).halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({7, 2})
     end
 
     it "walks away from a door beside the start without stopping" do
@@ -671,12 +776,42 @@ Spectator.describe "running" do
       expect(game.player.at).to eq({8, 2})
     end
 
-    it "stops level with a gap in a wall it walks along on a diagonal" do
+    it "stops one square before a gap in a wall it walks along on a diagonal" do
       game = walking SLOPE, at: {1, 1}
       went = game.run Direction::SouthEast
 
       expect(went.halt).to eq Halt::Branch
-      expect(game.player.at).to eq({3, 3})
+      expect(game.player.at).to eq({2, 2})
+    end
+
+    it "goes on past a gap on a diagonal it was stopped before" do
+      game = walking SLOPE, at: {2, 2}
+      went = game.run Direction::SouthEast
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({6, 6})
+    end
+
+    # The room is dark. A candle up the corridor lights the gap at 4,4 and
+    # not the floor in front of it, and the character remembers the wall.
+    # From 3,5 they cannot see the square ahead, so the walk stops level
+    # with the gap instead.
+    it "stops level with a gap it could not see from the square before" do
+      game = walking_in_the_dark LIT_GAP, at: {1, 5}
+      game.floor.drop 4, 1, Item.new(Kind::Candle, lit: true)
+      (1..3).each { |column| game.player.knowledge.touch game.floor, column, 4 }
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Branch
+      expect(game.player.at).to eq({4, 5})
+    end
+
+    it "stops before the same gap in daylight" do
+      game = walking LIT_GAP, at: {1, 5}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Branch
+      expect(game.player.at).to eq({3, 5})
     end
 
     it "walks the length of a stepped wall with no gap on a diagonal" do

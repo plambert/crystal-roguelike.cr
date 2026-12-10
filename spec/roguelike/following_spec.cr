@@ -197,7 +197,7 @@ Spectator.describe "walking a route" do
       went = game.run Direction::East
 
       expect(went.halt).to eq Halt::Branch
-      expect(game.player.at).to eq({8, 2})
+      expect(game.player.at).to eq({7, 2})
     end
 
     it "still says what is underfoot" do

@@ -29,6 +29,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   the better ones again puts them back in the quiver, and the lesser stack goes back to your pack.
   This takes no extra turn. Readying ammunition or emptying the quiver yourself stops it, so the
   quiver keeps what you chose. Cursed ammunition is never readied this way.
+* A run along a wall stops one square before an opening or a door in the wall, so the opening is
+  diagonally ahead and you are not yet in line with what is beyond it. The same goes for a side
+  corridor, a junction, and a corridor opening into a room. Run again to go on past it. In the
+  dark, a run still stops level with an opening it could not see from the square before.
 
 ### Fixed
 

@@ -105,7 +105,7 @@ actually been run rather than reasoned about.
 | Digging a floor | Binary space partition. Joining the two halves of every cut is what leaves every square reachable |
 | A generated door | Where a corridor crosses the ring one square outside a room, and only with a wall on each side of it |
 | Where a run starts | The room with the up staircase holds no creature |
-| What stops a walk | The run ending, a wound, a creature coming into sight, a message, a door underfoot, a junction, or an opening or a door level with it in a wall beside it |
+| What stops a walk | The run ending, a wound, a creature coming into sight, a message, a door underfoot, a junction, or an opening or a door diagonally ahead in a wall beside it |
 | A bend in a corridor | Turns a walk in one direction. Exactly two open squares of the eight around it, the way back and one at a right angle |
 | What counts as a corridor | Two cardinal ways off a square, facing each other. A room corner has two at right angles |
 | Naming a bow's slot | "Ranged weapon", never "launcher". `ItemClass::RangedWeapon` and `Player#ranged_weapon` say the same |
@@ -897,12 +897,19 @@ The phase that introduces the type monster bands will use in Phase 19.
     choice, and the walk stops. The square across a room corner is open, so a walk along a room
     wall never turns at the corner. The walk steps onto the bend and turns. It does not cut the
     corner. A diagonal walk never turns.
-  + An opening stops the walk with `Halt::Branch`, on the square level with it. Each side of the
-    walk is checked. The side square is the one at a right angle on that side. For a diagonal walk
-    it is the diagonal at a right angle and the two squares beside it that touch the walker. An
-    opening has come level when every side square of the square stepped from was a known wall and
-    a side square of the square stepped onto is open. A diagonal walk leaving a straight wall has
-    open floor on that side, so it never counts that wall.
+  + An opening stops the walk with `Halt::Branch`, one square before it, with the opening
+    diagonally ahead. On that side every side square of the square stepped onto is a known wall,
+    the square ahead is open and is not a bend, and a side square of the square ahead is open. A
+    junction and a corridor opening into a room are openings on both sides. A walk that starts
+    with an opening diagonally ahead goes on past it, because the step from there stops neither
+    for that side nor for the junction. When the character cannot see the opening from the
+    square before it, the walk stops level with it as a fallback, by the rule below.
+  + An opening level with the walk stops it as that fallback. Each side of the walk is checked.
+    The side square is the one at a right angle on that side. For a diagonal walk it is the
+    diagonal at a right angle and the two squares beside it that touch the walker. An opening has
+    come level when every side square of the square stepped from was a known wall and a side
+    square of the square stepped onto is open. A diagonal walk leaving a straight wall has open
+    floor on that side, so it never counts that wall.
   + A walk that comes back to a square it has stood on stops with `Halt::Spent`. Only a corridor
     that goes round in a ring does this. It is also what makes every walk in one direction end:
     each step that does not stop it lands on a square it has not stood on. A walk in one direction

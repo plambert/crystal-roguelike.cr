@@ -27,12 +27,15 @@ module Roguelike
     # The character stepped onto a door.
     Doorway
 
-    # The character reached a square where the way divides. A step off a
-    # length of corridor onto a square with more ways off it does this, so a
-    # corridor reaching a junction and a corridor opening into a room both
-    # do. So does a step that brings an opening or a door level with the
-    # character in a wall they were walking beside. `Game#corridor?` says
-    # what counts as a corridor, and `Game#opening?` what counts as an
+    # The character reached the square before one where the way divides,
+    # with the opening diagonally ahead. A junction, a corridor opening into
+    # a room, and an opening or a door in a wall they walk beside all do
+    # this. `Game#coming` says when. Where the character could not see the
+    # opening from that square, the walk stops on the square level with it.
+    # A step off a length of corridor onto a square with more ways off it
+    # does this, and so does a step that brings an opening level with them.
+    # `Game#corridor?`
+    # says what counts as a corridor, and `Game#opening?` what counts as an
     # opening.
     Branch
 
