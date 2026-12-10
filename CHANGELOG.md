@@ -36,6 +36,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   until you work out that they are uncursed.
 * A saved game that holds blessed or cursed items of these types loads them as plain, and puts
   stacks that are then alike back together. In the pack, the stack keeps the first letter.
+* A grayed-out row in a menu, such as a corpse in the pick-up list that you are not hungry enough
+  to eat, now shows the highlight when you move onto it. The row keeps its gray text on a dark
+  blue bar, so you can see both that it is highlighted and that it cannot be chosen. The theme
+  editor has a new color for that text.
 
 ## [0.8.0] - 2026-12-09
 

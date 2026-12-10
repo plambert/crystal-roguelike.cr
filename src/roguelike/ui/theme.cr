@@ -157,6 +157,7 @@ module Roguelike::Ui
     color noise_bar, 0xC080FF
     color buff_pill, 0x66CC88
     color debuff_pill, 0xFF8A80
+    color dimmed_selected, 0xA8AEBA
 
     # Every color in display order, with its heading and its label.
     ENTRIES = [
@@ -232,6 +233,7 @@ module Roguelike::Ui
       Entry.new("plain", "Text", "Plain"),
       Entry.new("faint", "Text", "Faint"),
       Entry.new("dimmed", "Text", "Menu choice you cannot take"),
+      Entry.new("dimmed_selected", "Text", "Selected menu choice you cannot take"),
       Entry.new("strong", "Text", "Strong"),
       Entry.new("vacant", "Text", "Empty slot"),
       Entry.new("message_new", "Text", "New message"),

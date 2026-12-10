@@ -169,6 +169,11 @@ module TermBuf::Widgets
     # What a row that cannot be picked is drawn in.
     property disabled_style : Style = Style::DEFAULT.faint
 
+    # What the text of a row drawn in `#disabled_style` is drawn in while the
+    # highlight is on it. It has to look highlighted and still look like a
+    # row that cannot be picked.
+    property disabled_highlight_style : Style = Style::DEFAULT.faint.reverse
+
     # What the key at the start of a row is drawn in.
     property key_style : Style = Style::DEFAULT.bold
 
@@ -513,7 +518,7 @@ module TermBuf::Widgets
       place
 
       @list.on_draw = ->(view : View, _index : Int32, entry : Entry, chosen : Bool, lit : Bool) do
-        draw_entry view, entry, chosen && lit && entry.enabled
+        draw_entry view, entry, chosen && lit
         nil
       end
 
@@ -845,7 +850,7 @@ module TermBuf::Widgets
       plain = entry.enabled && !entry.faint ? Style::DEFAULT : @disabled_style
 
       gutter = row_gutter
-      view.write gutter - @offset, 0, entry.text, lit ? plain.reverse : plain
+      view.write gutter - @offset, 0, entry.text, lit ? highlight_for(entry) : plain
 
       view.write 0, 0, " " * gutter, plain
       mark = entry.mark || SEPARATOR
@@ -859,6 +864,11 @@ module TermBuf::Widgets
       end
 
       draw_marks view, entry, lit, plain
+    end
+
+    # What the text of *entry* is drawn in while the highlight is on it.
+    private def highlight_for(entry : Entry) : Style
+      entry.enabled && !entry.faint ? Style::DEFAULT.reverse : @disabled_highlight_style
     end
 
     # Draws a heading from the key's column, over the gutter.

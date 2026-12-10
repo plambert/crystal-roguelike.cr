@@ -195,6 +195,82 @@ Spectator.describe TermBuf::Widgets::Menu do
     end
   end
 
+  describe "the highlight on a row that cannot be picked" do
+    LIT_GRAYED = TermBuf::Style::DEFAULT
+      .fg(TermBuf::Color.rgb(0x112233))
+      .bg(TermBuf::Color.rgb(0x445566))
+
+    # A menu of a row that can be picked, one that cannot, and a faint one,
+    # with the highlight on the row at *index*.
+    def grayed(index : Int32) : Shown
+      menu = Widgets::Menu.new
+      menu.disabled_highlight_style = LIT_GRAYED
+      chosen = [] of Char?
+      menu.on_choose = ->(key : Char?) { chosen << key; nil }
+      root = Widgets::Panel.new(
+        width: Widgets::Layout::Sizing.grow,
+        height: Widgets::Layout::Sizing.grow)
+      root.add menu
+
+      session = Headless.open root, 60, 20
+      menu.show session.app, "Pick up what?", [Entry.new('a', "a torch"),
+                                               Entry.new('b', "an orc corpse", enabled: false),
+                                               Entry.new('c', "an old save", faint: true)]
+      session.render
+      menu.select_index index
+      session.render
+
+      Shown.new menu, session, chosen
+    end
+
+    # The style the cell at *x*, *y* of the screen is drawn in.
+    def style_at(run : Shown, x : Int32, y : Int32) : TermBuf::Style
+      found = run.session.buffer.hit x, y
+      raise "nothing is drawn at #{x},#{y}" unless found
+
+      run.session.buffer.styles[found.cell.style]
+    end
+
+    it "rests on the row" do
+      run = grayed 0
+      run.session.press "Down"
+      run.session.render
+
+      expect(run.menu.list.selected).to eq 1
+    end
+
+    it "puts both marks on the row" do
+      run = grayed 1
+
+      expect(row(run, 1)).to start_with "⟪ b"
+      expect(row(run, 1).rstrip).to end_with "⟫"
+      expect(row(run, 0)).to start_with "  a"
+    end
+
+    it "draws the text in the disabled highlight style" do
+      run = grayed 1
+      x, y = first_row run
+
+      expect(style_at(run, x + Widgets::Menu::GUTTER, y + 1)).to eq LIT_GRAYED
+      expect(style_at(run, x + Widgets::Menu::GUTTER, y + 2)).to eq run.menu.disabled_style
+    end
+
+    it "draws a highlighted faint row the same way" do
+      run = grayed 2
+      x, y = first_row run
+
+      expect(style_at(run, x + Widgets::Menu::GUTTER, y + 2)).to eq LIT_GRAYED
+    end
+
+    it "picks nothing on Enter" do
+      run = grayed 1
+      run.session.press "Enter"
+
+      expect(run.chosen).to be_empty
+      expect(run.menu.showing?).to be_true
+    end
+  end
+
   describe "the width of the box" do
     it "grows to hold its widest row" do
       run = shown ["a torch", "a blessed masterwork +3 chain mail"], columns: 80

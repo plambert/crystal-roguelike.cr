@@ -171,6 +171,15 @@ module Roguelike::Ui
     # black.
     drawn dimmed : Style = Style::DEFAULT.fg(theme.dimmed)
 
+    # What the text of a menu row that cannot be chosen is drawn in while
+    # the highlight is on it.
+    #
+    # The ground is `selected_row`, a dark blue, so the row reads as
+    # highlighted and differs from the reversed bar of a row that can be
+    # chosen. The text is a gray, about 5 to 1 on that ground, where
+    # `plain` is about 8.5 to 1.
+    drawn dimmed_selected : Style = Style::DEFAULT.fg(theme.dimmed_selected).bg(theme.selected_row)
+
     # ------------------------------------------------------------- focus
 
     # The ground of a focused info or log panel once its fade has settled.

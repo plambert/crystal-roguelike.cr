@@ -606,6 +606,7 @@ module Roguelike::Ui
       @news_page = NewsPage.new
       @options_screen = OptionsScreen.new
       @menu.disabled_style = Palette.dimmed
+      @menu.disabled_highlight_style = Palette.dimmed_selected
       @history = HistoryPane.new
       @history.control_scheme = control_scheme
       @history.accents = ->BlessingWords.accents(String)
@@ -853,6 +854,7 @@ module Roguelike::Ui
       @map.retheme
       @menu.pointer_style = Palette.pointer_mark
       @menu.disabled_style = Palette.dimmed
+      @menu.disabled_highlight_style = Palette.dimmed_selected
       @pager.fresh_style = Palette.message_new
       @pager.badge_style = resting_badge
       @screen.banner.try &.style=(Palette.strong)

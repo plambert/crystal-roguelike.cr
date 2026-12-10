@@ -30,6 +30,7 @@ module Roguelike::Ui
     ON_OTHERS = [
       {"plain", "focus_ground"}, {"faint", "focus_ground"}, {"strong", "focus_ground"},
       {"plain", "selected_row"}, {"faint", "selected_row"},
+      {"dimmed_selected", "selected_row"},
       {"header_text", "header_ground"}, {"header_text", "selected_header"},
       {"badge_text", "badge_ground"}, {"empty_text", "empty"}, {"ground", "spotlight"},
       {"noise_text", "noise_near"}, {"noise_text", "noise_far"},
@@ -116,6 +117,7 @@ module Roguelike::Ui
       "plain"             => 0xF2F2F2,
       "faint"             => 0xB4B4BC,
       "dimmed"            => 0x9C9CA4,
+      "dimmed_selected"   => 0xB0B0B8,
       "strong"            => 0xFFFFFF,
       "vacant"            => 0x9C9CA4,
       "message_new"       => 0xFFF040,
@@ -219,6 +221,7 @@ module Roguelike::Ui
       "plain"             => 0x1C1C20,
       "faint"             => 0x505460,
       "dimmed"            => 0x646872,
+      "dimmed_selected"   => 0x50545E,
       "strong"            => 0x000000,
       "vacant"            => 0x646872,
       "message_new"       => 0xA03000,

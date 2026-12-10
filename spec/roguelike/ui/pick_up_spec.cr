@@ -31,6 +31,39 @@ Spectator.describe "the pick-up menu and corpses" do
     game
   end
 
+  # A game over an orc corpse that the character is not hungry enough to
+  # eat, with a torch beside it, so the list has a row that can be chosen
+  # and one that cannot.
+  def corpse_and_torch : Roguelike::Game
+    game = over_corpse(Kind::Orc)
+    game.floor.drop 1, 1, Playing.torch
+    game
+  end
+
+  # Presses *down* until the menu's highlight is on the row whose text ends
+  # with *text*.
+  def highlight(run : Playing::Run, text : String, down : String) : Nil
+    wanted = run.menu.entries.index(&.text.ends_with?(text)) || raise "no row ends with #{text}"
+    run.menu.entries.size.times do
+      break if run.menu.list.selected == wanted
+
+      run.press down
+    end
+    raise "the highlight did not reach #{text}" unless run.menu.list.selected == wanted
+  end
+
+  # The screen row that shows *text*, and the style of the cell *text*
+  # starts in.
+  def drawn(run : Playing::Run, text : String) : {String, TermBuf::Style}
+    rows = run.rows
+    y = rows.index(&.includes?(text)) || raise "no row shows #{text}"
+    x = rows[y].index(text) || 0
+    found = run.buffer.hit x, y
+    raise "nothing is drawn at #{x},#{y}" unless found
+
+    {rows[y], run.buffer.styles[found.cell.style]}
+  end
+
   def traditional(game : Roguelike::Game) : Playing::Run
     Options.current = Options.new
     Playing.open game
@@ -160,6 +193,27 @@ Spectator.describe "the pick-up menu and corpses" do
         .to end_with "orc corpse - eat some (starving!) (cannibalism)"
     end
 
+    it "shows the highlight on a dimmed row" do
+      run = traditional corpse_and_torch
+      run.press ","
+      highlight run, "orc corpse (eat when starving)", "Down"
+
+      line, style = drawn run, "orc corpse"
+      expect(line).to contain "\u27EA"
+      expect(style).to eq Roguelike::Ui::Palette.dimmed_selected
+    end
+
+    it "does nothing on Enter on a dimmed row" do
+      run = traditional corpse_and_torch
+      run.press ","
+      highlight run, "orc corpse (eat when starving)", "Down"
+      run.press "Enter"
+
+      expect(run.menu.showing?).to be_true
+      expect(run.game.here.size).to eq 2
+      expect(run.turn).to eq 0
+    end
+
     it "draws a dimmed row in the dimmed menu color" do
       run = traditional over_corpse(Kind::Orc)
       run.press ","
@@ -177,6 +231,27 @@ Spectator.describe "the pick-up menu and corpses" do
       row = run.menu.entries.first
       expect(row.text).to end_with "orc corpse (eat when starving)"
       expect(row.enabled).to be_false
+    end
+
+    it "shows the highlight on a dimmed target" do
+      run = modern corpse_and_torch
+      run.press "g"
+      highlight run, "orc corpse (eat when starving)", "s"
+
+      line, style = drawn run, "orc corpse"
+      expect(line).to contain "\u27EA"
+      expect(style).to eq Roguelike::Ui::Palette.dimmed_selected
+    end
+
+    it "does nothing on f on a dimmed target" do
+      run = modern corpse_and_torch
+      run.press "g"
+      highlight run, "orc corpse (eat when starving)", "s"
+      run.press "f"
+
+      expect(run.menu.showing?).to be_true
+      expect(run.game.here.size).to eq 2
+      expect(run.turn).to eq 0
     end
 
     it "eats a corpse from its target while starving" do
