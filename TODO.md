@@ -393,9 +393,9 @@ from the colors for buffs and debuffs in the item detail panes.
 ### A scroll of detect magic
 
 A scroll of detect magic tells the player which carried items are magical. An item detected as
-magical has "(magic?)" in its name. A cursed scroll lies, so the player wastes identifies on non-
-magical items, and it does not say it is cursed. A blessed scroll does the same for every item the
-player can see or remember, including those only seen through item detection.
+magical has "(magic?)" in its name. A cursed scroll lies, so the player wastes identifies on
+non-magical items, and it does not say it is cursed. A blessed scroll does the same for every
+item the player can see or remember, including those only seen through item detection.
 
 ### A scroll of summon ally
 
