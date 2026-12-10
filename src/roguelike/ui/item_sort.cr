@@ -51,26 +51,22 @@ module Roguelike::Ui
     # The positions of *items* in the order *list* is sorted in. Items that
     # sort the same keep the order they came in.
     #
-    # The name order compares `Lore#sort_key`. Weight and class break ties by
-    # the name as the list shows it.
+    # The name order compares `Lore#sort_key`, and weight and class break
+    # their ties with it.
     private def sort_order(list : String, items : Array(Item)) : Array(Int32)
       order = (0...items.size).to_a
       sort = @sorts[list]?
       return order if sort.nil? || sort.letter?
 
       lore = @game.lore
-      case sort
-      in .name?
-        order.sort_by { |index| {lore.sort_key(items[index]), index} }
-      in .weight?, .class?, .letter?
-        order.sort_by do |index|
-          item = items[index]
-          name = Naming.listed(lore, item).downcase
-          case sort
-          when .weight? then {-item.weight, name, index}
-          when .class?  then {Play.class_rank(item), name, index}
-          else               {0, "", index}
-          end
+      order.sort_by do |index|
+        item = items[index]
+        key = lore.sort_key item
+        case sort
+        in .name?   then {0, key, index}
+        in .weight? then {-item.weight, key, index}
+        in .class?  then {Play.class_rank(item), key, index}
+        in .letter? then {0, key, index}
         end
       end
     end

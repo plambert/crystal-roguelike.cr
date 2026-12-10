@@ -103,6 +103,21 @@ Spectator.describe "the sort key in lists of items" do
       expect(keys run).to eq ['b', 'a', Play::FOOD_BAG_KEY]
     end
 
+    it "breaks ties in the class order without regard to the count" do
+      game = stocked [
+        Item.new(Kind::Dagger, blessing_known: true),
+        Item.new(Kind::RepairScroll, blessing_known: true),
+        Item.new(Kind::BlessingScroll, count: 2, blessing_known: true),
+      ]
+      game.lore.learn Kind::RepairScroll
+      game.lore.learn Kind::BlessingScroll
+      run = traditional game
+      run.press "i", "=", "d"
+
+      expect(headers run).to eq %w[Weapons Scrolls]
+      expect(keys run).to eq ['a', 'c', 'b', Play::FOOD_BAG_KEY]
+    end
+
     it "sorts the pick-up list by name without regard to the count" do
       game = stocked [] of Item, floor: [
         Item.new(Kind::RepairScroll, blessing_known: true),

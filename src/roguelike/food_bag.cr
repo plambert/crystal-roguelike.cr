@@ -142,32 +142,33 @@ module Roguelike
       @items.size
     end
 
+    # The sort key of an order that keeps ties in the order they went in.
+    UNKEYED = {"", "", 0, 0, 0, 0}
+
     # What is in the bag, in the order *sort* puts it in. Ties stay in the
     # order they went in.
     #
     # Weight and value put the most first. Freshness puts fresh food first,
     # and within each stage what turns soonest. Soonest is the order
     # `Game.meal_rank` gives, so the food `e` eats comes first. Name compares
-    # `Lore#sort_key`. Food needs nothing found out, so a bare lore does.
+    # `Lore#sort_key`, and weight, type and value break their ties with it.
+    # Food needs nothing found out, so a bare lore does.
     def sorted(sort : FoodSort) : Array(Item)
       indexed = @items.each_with_index.to_a
       if sort.soonest?
         return indexed.sort_by! { |(item, index)| {Game.meal_rank(item), index} }.map &.[0]
       end
-      if sort.name?
-        lore = Lore.new
-        return indexed.sort_by! { |(item, index)| {lore.sort_key(item), index} }.map &.[0]
-      end
 
+      lore = Lore.new
       indexed.sort_by! do |(item, index)|
-        noun = Lore.food_noun item, false
+        key = sort.freshness? ? UNKEYED : lore.sort_key(item)
         case sort
-        in .weight?    then {-item.weight, 0, noun, index}
-        in .type?      then {item.category.value, 0, noun, index}
-        in .value?     then {-item.food_facts.value, 0, noun, index}
-        in .name?      then {0, 0, noun, index}
-        in .freshness? then {item.freshness.value, -FoodBag.ripeness(item), "", index}
-        in .soonest?   then {0, 0, "", index}
+        in .weight?    then {-item.weight, 0, key, index}
+        in .type?      then {item.category.value, 0, key, index}
+        in .value?     then {-item.food_facts.value, 0, key, index}
+        in .name?      then {0, 0, key, index}
+        in .freshness? then {item.freshness.value, -FoodBag.ripeness(item), key, index}
+        in .soonest?   then {0, 0, key, index}
         end
       end
       indexed.map &.[0]

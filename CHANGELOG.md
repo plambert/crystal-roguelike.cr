@@ -51,7 +51,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   of repair comes after two scrolls of blessing, and a loaf of bread sorts under "bread". The
   count, the plural, and words such as damaged, fine or keen no longer change the
   order. Items that are alike put the better one first. This holds in the pack, the pick-up list
-  and the food bag, and for items the same distance away in the item search.
+  and the food bag, and for items the same distance away in the item search. Sorting by weight,
+  by class or by type puts items that tie in the same order.
 
 ## [0.8.0] - 2026-12-09
 
