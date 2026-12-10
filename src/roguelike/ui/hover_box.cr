@@ -1,8 +1,8 @@
 require "../../crystal-roguelike"
 
 module Roguelike::Ui
-  # What stands on one map square and the items lying there, in a box beside
-  # the pointer.
+  # The enemy on one map square, what stands there and the items lying there,
+  # in a box beside the pointer.
   #
   # Hover mode puts it up in place of the list in the info panel. `Play`
   # decides when it goes up and when it comes down. This class decides what
@@ -35,28 +35,52 @@ module Roguelike::Ui
     # down for good. So it does not come back when the modal box goes.
     property held_back : Proc(Bool)? = nil
 
-    # The lines for *feature* and *items*. The feature comes first, then a
-    # heading and one item to a line. The heading is left out when there are
-    # no items. Empty when there is neither, which puts no box up.
+    # How hurt the enemy is, on the row under its name. Hidden when there is
+    # no enemy or it is not hurt.
+    getter bar : HealthBar
+
+    def initialize
+      super
+      @bar = HealthBar.new
+      @bar.hidden = true
+
+      # The bar goes under the first row, so the rows after it are added
+      # again behind it.
+      later = rows[1..]
+      later.each { |row| remove row }
+      add @bar
+      later.each { |row| add row }
+    end
+
+    # The lines for *enemy*, *feature* and *items*. The enemy comes first,
+    # then the feature, then a heading and one item to a line. The heading is
+    # left out when there are no items. Empty when there is nothing, which
+    # puts no box up.
     #
-    # The lines fit in `MOST_LINES`, the feature line among them. A pile too
-    # long for the rest names one fewer item and says how many are left.
-    def self.lines(items : Array(String), feature : String? = nil) : Array(String)
-      top = feature ? [feature] : [] of String
+    # The lines fit in `MOST_LINES`, with the enemy and feature lines among
+    # them and a row kept for the bar when *bar* is set. A pile too long for
+    # the rest names one fewer item and says how many are left.
+    def self.lines(items : Array(String), feature : String? = nil,
+                   enemy : String? = nil, bar : Bool = false) : Array(String)
+      top = [enemy, feature].compact_map(&.as(String?))
       return top if items.empty?
 
-      room = MOST_LINES - top.size - 1
+      room = MOST_LINES - top.size - (bar ? 1 : 0) - 1
       return top + [HEADING] + items if items.size <= room
 
       named = room - 1
       top + [HEADING] + items.first(named) + ["and #{items.size - named} more"]
     end
 
-    # The width and height of a box holding *lines*.
+    # The width and height of a box holding *lines*, and the bar when *bar*
+    # is set.
     def self.size(lines : Array(String),
-                  policy : TermBuf::Unicode::WidthPolicy = TermBuf::Unicode.policy) : {Int32, Int32}
+                  policy : TermBuf::Unicode::WidthPolicy = TermBuf::Unicode.policy,
+                  bar : Bool = false) : {Int32, Int32}
       widest = lines.max_of? { |line| TermBuf::Unicode.string_width line, policy } || 0
-      {(widest + CHROME[0]).clamp(LEAST_WIDTH, WIDTH), lines.size + CHROME[1]}
+      widest = Math.max widest, Meter::LABEL + HealthBar::STEPS if bar
+      extra = bar ? 1 : 0
+      {(widest + CHROME[0]).clamp(LEAST_WIDTH, WIDTH), lines.size + extra + CHROME[1]}
     end
 
     # Where the top left corner of a box of *size* goes beside *cell*, on
@@ -85,14 +109,26 @@ module Roguelike::Ui
       Math.max top, screen.y
     end
 
-    # Puts *feature* and *items* up beside *cell*, pinned to *map*. Takes the
-    # box down when there is neither.
+    # Puts *enemy*, *feature* and *items* up beside *cell*, pinned to *map*.
+    # Takes the box down when there is nothing.
+    #
+    # *wound* is the enemy's hit points left and its most, while it is hurt.
+    # The bar shows it under the enemy's name.
     def show_at(app : Widgets::App, map : Widgets::Widget, cell : {Int32, Int32},
-                items : Array(String), feature : String? = nil) : Nil
-      lines = HoverBox.lines items, feature
+                items : Array(String), feature : String? = nil,
+                enemy : String? = nil, wound : {Fixed, Fixed}? = nil) : Nil
+      hurt = wound if enemy
+      lines = HoverBox.lines items, feature, enemy, !hurt.nil?
       return hide if lines.empty?
 
-      @size = HoverBox.size lines, app.tree.policy
+      if hurt
+        @bar.show *hurt
+        @bar.hidden = false
+      else
+        @bar.hidden = true
+      end
+
+      @size = HoverBox.size lines, app.tree.policy, !hurt.nil?
       at = HoverBox.place app.tree.screen, cell, @size
       box = map.rect
       dx = at[0] - box.x

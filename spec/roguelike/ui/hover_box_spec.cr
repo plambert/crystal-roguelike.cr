@@ -341,6 +341,138 @@ Spectator.describe "the hover box" do
     end
   end
 
+  describe "a square with an enemy" do
+    # The character stands at (1, 1). A goblin stands at (5, 2), in sight.
+    # The wall at column 8 hides (12, 2) from the character.
+    DEN = [
+      "###################",
+      "#.......#.........#",
+      "#.......#.........#",
+      "#.......#.........#",
+      "###################",
+    ]
+
+    # A run on `DEN` in hover mode. *hurt* takes three tenths of the goblin's
+    # hit points. *pile* puts more items under it than the box can name.
+    def den(hurt : Bool = false, pile : Bool = false) : Playing::Run
+      Options.current = Options.new
+      floor = Playing.daylight Roguelike::Floor.parse("den", DEN)
+      player = Roguelike::Player.new "den", 1, 1, hit_points: hp(40)
+      game = Roguelike::Game.new Roguelike::World.new(Playing::SEED, {"den" => floor}), player
+
+      run = Playing.open game, clock: true
+      run.clear_monsters
+      goblin = Roguelike::Monster.new Roguelike::Species::Goblin, 5, 2, "band-one"
+      goblin.hurt Roguelike::Fixed.new(goblin.max_hit_points.value * 3 // 10) if hurt
+      run.game.floor.place goblin
+      run.game.floor.place Roguelike::Monster.new(Roguelike::Species::Goblin, 12, 2, "band-two")
+      if pile
+        9.times { run.game.floor.drop 5, 2, Item.new(Kind::Dagger) }
+      end
+      run.play.mousing = true
+      run.press Keys::HOVER
+      run.render
+      run
+    end
+
+    # The bar's cells as drawn, without its label.
+    def bar_cells(run : Playing::Run) : String
+      bar = run.play.hover_box.bar.rect
+      row = run.text.lines[bar.y]
+      row[bar.x + Roguelike::Ui::Meter::LABEL, Roguelike::Ui::HealthBar::STEPS]
+    end
+
+    it "names the enemy and what it is doing, as the panel does" do
+      run = den
+
+      rest run, {5, 2}
+
+      expect(up? run).to be_true
+      expect(written run).to eq ["a goblin fighter, asleep"]
+      expect(run.examine.what.text).to eq "goblin fighter"
+      expect(run.examine.doing.text).to eq "It is asleep."
+    end
+
+    it "puts the enemy above the items" do
+      run = den
+      run.game.floor.drop 5, 2, Item.new(Kind::Dagger)
+
+      rest run, {5, 2}
+
+      expect(written run).to eq ["a goblin fighter, asleep", "Here", "a dagger (+1.5, 3.3dps)"]
+    end
+
+    it "leaves out an enemy the character cannot see" do
+      run = den
+
+      rest run, {12, 2}
+
+      expect(up? run).to be_false
+      expect(written(run).join).not_to contain "goblin"
+    end
+
+    it "shows no bar for an enemy that is not hurt" do
+      run = den
+
+      rest run, {5, 2}
+
+      expect(run.play.hover_box.bar.hidden?).to be_true
+    end
+
+    it "shows a bar with no numbers under the name of a hurt enemy" do
+      run = den hurt: true
+
+      rest run, {5, 2}
+
+      bar = run.play.hover_box.bar
+      expect(bar.hidden?).to be_false
+      expect(bar.rect.y).to eq run.play.hover_box.rows[0].rect.y + 1
+      expect(bar_cells run).to eq "███████░░░"
+      box = run.play.hover_box.rect
+      expect(run.text.lines[bar.rect.y][box.x, box.width]).not_to match /\d/
+    end
+
+    it "shows an empty cell for a scratch and a full cell near death" do
+      expect(Roguelike::Ui::HealthBar.cells(hp(99), hp(100))).to eq 9
+      expect(Roguelike::Ui::HealthBar.cells(hp(1), hp(100))).to eq 1
+      expect(Roguelike::Ui::HealthBar.cells(hp(50), hp(100))).to eq 5
+      expect(Roguelike::Ui::HealthBar.cells(hp(100), hp(100))).to eq 10
+    end
+
+    it "counts the bar against the rows" do
+      items = (1..9).map { |count| "#{count} arrows" }
+
+      lines = HoverBox.lines(items, enemy: "a goblin fighter, asleep", bar: true)
+      expect(lines).to eq ["a goblin fighter, asleep", "Here"] + items.first(4) + ["and 5 more"]
+      expect(lines.size + 1).to eq HoverBox::MOST_LINES
+    end
+
+    it "fits on an 80 by 24 screen over an enemy on a pile" do
+      run = den hurt: true, pile: true
+
+      rest run, {5, 2}
+
+      box = run.play.hover_box.rect
+      screen = run.session.app.tree.screen
+      cell = on_screen run, {5, 2}
+      expect({screen.width, screen.height}).to eq({80, 24})
+      expect(box.contains? cell[0], cell[1]).to be_false
+      expect(box.right).to be <= screen.right
+      expect(box.bottom).to be <= screen.bottom
+      expect(box.height).to eq HoverBox::MOST_LINES + HoverBox::CHROME[1]
+      expect(written(run).last).to eq "and 5 more"
+    end
+
+    it "draws the bar beside the pointer" do
+      run = den hurt: true
+
+      rest run, {5, 2}
+
+      drawn = run.text
+      expect(drawn).to eq Fixture.expected("screen/hover-box-enemy.txt", drawn)
+    end
+  end
+
   describe "where the box goes" do
     it "never covers the square and stays on the screen" do
       run = room

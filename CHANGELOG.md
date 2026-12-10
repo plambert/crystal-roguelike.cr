@@ -8,6 +8,11 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ## [Unreleased]
 
+### Added
+
+* The hover box shows a bar under a hurt enemy's name, with ten cells and no numbers. The full
+  cells are solid blocks and the lost ones are light shade, so the bar reads without color.
+
 ### Changed
 
 * Replays recorded by version 0.8.0 and earlier no longer load. The game says which version still
@@ -40,6 +45,8 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   to eat, now shows the highlight when you move onto it. The row keeps its gray text on a dark
   blue bar, so you can see both that it is highlighted and that it cannot be chosen. The theme
   editor has a new color for that text.
+* The hover box names an enemy you can see on the square, and what it is doing, above the items
+  and the terrain. Before, it left the enemy out, and a square with only an enemy showed no box.
 
 ## [0.8.0] - 2026-12-09
 

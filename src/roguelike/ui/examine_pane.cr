@@ -72,6 +72,15 @@ module Roguelike::Ui
     # square never seen and a shape against the light.
     getter feature : String? = nil
 
+    # The enemy the character sees on the square, as the hover box writes it:
+    # its name with its article and what it is doing. `nil` for a square with
+    # none in sight, and for a shape against the light.
+    getter enemy : String? = nil
+
+    # The hit points left and the most the enemy has, while it is hurt. `nil`
+    # when there is no enemy in sight or it has lost none.
+    getter wound : {Fixed, Fixed}? = nil
+
     # Whether the list of items is kept out of the pane. The hover box shows
     # it beside the pointer instead.
     getter? items_away : Bool = false
@@ -182,11 +191,16 @@ module Roguelike::Ui
       @arms.text = armed || ""
       @arms.hidden = armed.nil?
 
+      @enemy = nil
+      @wound = nil
       if creature
+        doing = floor.doing creature
         @what.text = creature.label
         @what.style = Palette[creature].style
         @detail.text = creature.description
-        @doing.text = "It is #{floor.doing creature}."
+        @doing.text = "It is #{doing}."
+        @enemy = "#{Lore.article creature.label} #{creature.label}, #{doing}"
+        @wound = {creature.hit_points, creature.max_hit_points} if creature.hurt?
         game.try { |playing| sized ExaminePane.measure(playing, creature) }
       elsif fitting
         @what.text = fitting.label
@@ -222,6 +236,8 @@ module Roguelike::Ui
       @arms.text = ""
       @arms.hidden = true
       @feature = nil
+      @enemy = nil
+      @wound = nil
       unlist
     end
 
@@ -236,6 +252,8 @@ module Roguelike::Ui
       @arms.text = ""
       @arms.hidden = true
       @feature = nil
+      @enemy = nil
+      @wound = nil
       unlist
 
       unless memory
@@ -412,6 +430,8 @@ module Roguelike::Ui
       @arms.text = ""
       @arms.hidden = true
       @feature = nil
+      @enemy = nil
+      @wound = nil
       unlist
       self.aiming = nil
     end
