@@ -220,44 +220,6 @@ Spectator.describe "throwing from the quiver" do
     end
   end
 
-  describe "darts in the hand from an older save" do
-    def holding_darts(blessing : Blessing = Blessing::Uncursed) : Game
-      game = carrying [Item.new(Kind::Dart, count: 4, blessing: blessing, blessing_known: true)]
-      game.player.equipment.put Slot::Melee, 'a'
-      Game.from_json game.to_json
-    end
-
-    it "keeps them in the hand after loading" do
-      game = holding_darts
-
-      expect(game.slot_of 'a').to eq Slot::Melee
-      expect(game.player.wielded.try &.count).to eq 4
-    end
-
-    it "throws them with t" do
-      game = holding_darts
-
-      expect(game.throw 'a', EAST).to be_true
-      expect(count game, 'a').to eq 3
-    end
-
-    it "moves them to the quiver when they are readied again" do
-      game = holding_darts
-
-      expect(game.wield 'a').to be_true
-      expect(game.slot_of 'a').to eq Slot::Quiver
-      expect(game.player.wielded).to be_nil
-    end
-
-    it "keeps cursed darts in the hand" do
-      game = holding_darts Blessing::Cursed
-
-      expect(game.wield 'a').to be_false
-      expect(game.slot_of 'a').to eq Slot::Melee
-      expect(game.log.last?.to_s).to start_with "You cannot let go of"
-    end
-  end
-
   describe "the actions a client is offered" do
     it "offers fire with darts in the quiver and no launcher" do
       game = carrying [Item.new(Kind::Dart, count: 3)]

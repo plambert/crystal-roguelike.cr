@@ -20,8 +20,6 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * With nothing in the quiver and no bow or sling, `f` says "You have nothing readied to shoot or
   throw." With arrows or stones in the quiver and no launcher, it names the launcher you need.
 * Cursed darts or rocks in the quiver can be thrown, as cursed arrows can be shot.
-* Darts held in the hand from an older save stay there and still work. Readying them again moves
-  them to the quiver, unless a curse holds them in your hand.
 
 ### Fixed
 

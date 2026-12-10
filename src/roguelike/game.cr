@@ -7694,16 +7694,6 @@ module Roguelike
         return false
       end
 
-      # Darts that a curse holds in the hand stay there. A save from before
-      # darts went in the quiver can have them in the hand.
-      held = slot_of letter
-      if held && held != slot && item.sticks?
-        item.reveal_blessing
-        say "You cannot let go of #{name item}.",
-          Event::Refused.new(:cursed, item: item.id, name: called(item))
-        return false
-      end
-
       ready slot, letter, item, slot.readied(name item)
     end
 
