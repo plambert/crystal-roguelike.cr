@@ -13,6 +13,10 @@ left moves to the following release or holds the tag, as Paul decides.
 
 * 2026-12-09: "When walking along a wall, stop just before the opening, so it's on a diagonal,
   not directly in front."
+* 2026-12-09: "When picking up ammo similar to what is in my quiver, keep track of previous things
+  in the quiver and use the best. Meaning, I have 7 blessed masterwork fine arrows, and 500+
+  blessed fine arrows. When I use all the masterwork arrows I switch automatically to the non-
+  masterwork. When I pick up the masterwork arrows again, I want to switch back."
 
 ## Planned
 
