@@ -190,6 +190,13 @@ module Roguelike
       # When recording began.
       getter started_at : Time
 
+      # The identity of the file for the upload server. See `Submit.log_id`.
+      #
+      # It is taken from the header once, as the file is opened. The header
+      # of a run carried on from a save holds the whole run and can be many
+      # megabytes long, so nothing reads it back to find this.
+      getter id : String
+
       # The turn the next checkpoint is due on.
       @due : Int32
 
@@ -223,11 +230,12 @@ module Roguelike
         @file = File.new @path, "w"
         @every = Log.every
         @due = @game.turn + @every
+        @id = Submit.log_id @started_at, @game.world.seed, @game.player.name
 
         @game.look
         made = header(carried)
         write made
-        @events = Events::Writer.started @game, @path, Submit.log_id(made)
+        @events = Events::Writer.started @game, @path, @id
         @@open << self
       end
 
@@ -239,6 +247,7 @@ module Roguelike
       def initialize(@game : Game, @path : Path, pause : Int32)
         read = Reading.read @path, fingerprints: false
         @started_at = read.header.started_at
+        @id = Submit.log_id read.header
         @every = read.header.every || Log.every
         @pauses = read.pauses
         @due = read.header.turn + @every
@@ -252,8 +261,7 @@ module Roguelike
         @game.look
         write Resume.new pause, @game.turn, @game.fingerprint(Log.scheme),
           Log.resumed_at || Time.utc, "#{VERSION}+g#{BUILD}"
-        @events = Events::Writer.resumed @game, @path,
-          Submit.log_id(read.header), pause
+        @events = Events::Writer.resumed @game, @path, @id, pause
         @@open << self
       end
 
@@ -370,7 +378,7 @@ module Roguelike
         @open = false
         @@open.delete self
 
-        Submit.closed @game, @path, @pauses if footer
+        Submit.closed @game, @path, @id, @pauses if footer
       end
 
       # The header, which says how the run this records began.

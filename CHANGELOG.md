@@ -61,6 +61,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   order. Items that are alike put the better one first. This holds in the pack, the pick-up list
   and the food bag, and for items the same distance away in the item search. Sorting by weight,
   by class or by type puts items that tie in the same order.
+* The game no longer hangs when a long game ends or is saved for sending. This happened to a game
+  carried on from a save that names no replay, whose replay begins with the whole game written
+  out. Saving that game read the whole replay back, and the game could stop there for good.
+  Saving a large game also uses far less memory.
 
 ## [0.8.0] - 2026-12-09
 

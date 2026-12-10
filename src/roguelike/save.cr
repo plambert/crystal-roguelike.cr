@@ -309,7 +309,7 @@ module Roguelike
         packed = send && (game.unsent? || !game.ending.nil?)
         temporary = Path["#{wanted}.writing"]
         held = Held.of game, send
-        File.write temporary, held.to_pretty_json
+        File.open(temporary, "w") { |file| held.to_pretty_json file }
         File.rename temporary, wanted
 
         Submit.saved game, held.replay || game.ending, wanted if packed

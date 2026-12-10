@@ -483,8 +483,7 @@ module Roguelike
 
       private def self.validate_save(path : Path) : Nil
         File.open(path) do |file|
-          contents = Compress::Gzip::Reader.open(file, &.gets_to_end)
-          Save::Held.from_json contents
+          Compress::Gzip::Reader.open(file) { |packed| Save::Held.from_json packed }
         end
       rescue error : File::Error | IO::Error | JSON::Error | GzipError | Save::Refused
         raise IO::Error.new("#{path} is not a valid save: #{error.message}")
@@ -597,9 +596,77 @@ module Roguelike
         File.open source do |input|
           File.open target, "w" do |output|
             Compress::Gzip::Writer.open(output) do |packed|
+              first_line input, packed
               input.each_line(chomp: false) { |line| packed << replay_line(line) }
             end
           end
+        end
+      end
+
+      # Copies the first line of *input* to *packed*, sanitized when it is a
+      # header that names where the run was carried on from.
+      #
+      # The header of such a run holds the whole run, and it can be many
+      # megabytes long. The line is read twice, once for its small fields and
+      # once to copy it, and the run itself is copied without being held.
+      private def self.first_line(input : File, packed : IO) : Nil
+        fields = Replay::HeaderFields.read input
+        input.rewind
+        unless fields
+          copy_line input, packed
+          return
+        end
+
+        sanitized = sanitized_header fields
+        unless sanitized
+          IO.copy input, packed, fields.size
+          return
+        end
+
+        written = sanitized.to_json
+        if run = fields.run
+          stand_in, at = run_stand_in(written)
+          packed.write written.to_slice[0, at]
+          input.pos = run[0]
+          IO.copy input, packed, run[1]
+          packed.write written.to_slice[(at + stand_in.bytesize)..]
+        else
+          packed << written
+        end
+        packed << '\n' if fields.newline?
+        input.pos = fields.size
+      end
+
+      # The header *fields* stand for, with its continuation metadata
+      # replaced by logical names. `nil` when the line is not a header, or is
+      # one that names no save. The run in the answer is a stand-in.
+      private def self.sanitized_header(fields : Replay::HeaderFields) : Replay::Header?
+        return unless fields.header?
+
+        carried = fields.fields["continued"]?.try { |text| Replay::Carried?.from_json text }
+        return unless carried
+
+        header = Replay::Header.from_json fields.with_run(RUN_STAND_IN.to_json)
+        continued = Replay::Carried.new UPLOAD_SAVE, carried.saved_at, carried.turn,
+          carried.log ? UPLOAD_REPLAY : nil, carried.pause
+        header.with_continued continued
+      end
+
+      # What a header's run is while the rest of it is rewritten.
+      RUN_STAND_IN = "run-stand-in-6f1d0c2a9e4b4f7c"
+
+      # The stand-in for the run as *written* holds it, and where it starts.
+      private def self.run_stand_in(written : String) : {String, Int32}
+        stand_in = RUN_STAND_IN.to_json
+        at = written.byte_index(stand_in) || raise IO::Error.new("the header lost its run")
+        {stand_in, at}
+      end
+
+      # Copies one line of *input* to *packed*, a piece at a time.
+      private def self.copy_line(input : IO, packed : IO) : Nil
+        while piece = input.gets('\n', 1 << 16)
+          packed << piece
+          break if piece.ends_with?('\n')
         end
       end
 
@@ -614,7 +681,7 @@ module Roguelike
           held.level, held.outcome, held.game, replay
 
         File.open target, "w" do |output|
-          Compress::Gzip::Writer.open(output) { |packed| packed << saved.to_pretty_json }
+          Compress::Gzip::Writer.open(output) { |packed| saved.to_pretty_json packed }
         end
       end
 

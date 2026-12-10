@@ -8326,6 +8326,12 @@ module Roguelike
       @recorder.try &.ending
     end
 
+    # The identity of this run's log for the upload server, or `nil` when
+    # nothing records the run.
+    def log_id : String?
+      @recorder.try &.id
+    end
+
     # Whether the log holds actions no parcel has carried yet.
     def unsent? : Bool
       @recorder.try(&.acted?) || false

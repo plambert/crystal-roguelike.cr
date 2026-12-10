@@ -87,7 +87,7 @@ module Roguelike
 
       log = Path[mark.log]
       events = Submit.events_of game
-      meta = Meta.of game, Submit.log_id(log), !events.nil?
+      meta = Meta.of game, (game.log_id || Submit.log_id(log)), !events.nil?
       outbox.pack meta, mark.pause, log, save, events
     rescue error : File::Error | IO::Error | JSON::Error | Replay::Error
       STDERR.puts "replay upload: #{error.message}"
@@ -96,13 +96,14 @@ module Roguelike
     # Puts a log that has just been closed in the outbox.
     #
     # The sequence number is one past the last pause, so the parcel for the
-    # end of a run sorts after every save in it.
-    def self.closed(game : Game, log : Path, pauses : Int32) : Nil
+    # end of a run sorts after every save in it. *id* is the log's identity.
+    # See `.log_id`.
+    def self.closed(game : Game, log : Path, id : String, pauses : Int32) : Nil
       outbox = @@outbox
       return unless outbox
 
       events = Submit.events_of game
-      meta = Meta.of game, Submit.log_id(log), !events.nil?
+      meta = Meta.of game, id, !events.nil?
       outbox.pack meta, pauses + 1, log, nil, events
     rescue error : File::Error | IO::Error | JSON::Error | Replay::Error
       STDERR.puts "replay upload: #{error.message}"
@@ -131,19 +132,26 @@ module Roguelike
     #
     # It is 32 hex digits taken from the header, so a run carried on from a
     # save in another process keeps the identity of the file it goes on in.
+    #
+    # The header is the first line. Only its small fields are read, because
+    # the header of a run carried on from a save holds the whole run. A
+    # running game asks `Game#log_id`, which the log worked out as it opened.
     def self.log_id(path : Path) : String
-      File.each_line path do |line|
-        next unless line.includes? %("type":"header")
+      fields = File.open(path) { |file| Replay::HeaderFields.read file }
+      raise Replay::Error.new "#{path} has no header" unless fields && fields.header?
 
-        return log_id Replay::Header.from_json(line)
-      end
-
-      raise Replay::Error.new "#{path} has no header"
+      log_id Time.from_json(fields["started_at"]), UInt64.from_json(fields["seed"]),
+        String.from_json(fields["player"])
     end
 
     # :ditto:
     def self.log_id(header : Replay::Header) : String
-      Digest::SHA256.hexdigest("#{header.started_at.to_utc.to_rfc3339}|#{header.seed}|#{header.player}")[0, 32]
+      log_id header.started_at, header.seed, header.player
+    end
+
+    # :ditto:
+    def self.log_id(started_at : Time, seed : UInt64, player : String) : String
+      Digest::SHA256.hexdigest("#{started_at.to_utc.to_rfc3339}|#{seed}|#{player}")[0, 32]
     end
   end
 end

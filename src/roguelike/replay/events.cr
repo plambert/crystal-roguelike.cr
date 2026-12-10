@@ -59,7 +59,7 @@ module Roguelike
       # It writes no replay log. `#act` commits the action's lines to the
       # events file, which is all the live log does with them.
       class Sink < Log
-        def initialize(@game : Game, @events : Events::Writer?)
+        def initialize(@game : Game, @events : Events::Writer?, @id : String)
           @path = Path[::File::NULL]
           @started_at = Time.utc
           @every = Int32::MAX
@@ -271,7 +271,7 @@ module Roguelike
         private def attach(game : Game, writer : Events::Writer?) : Nil
           raise ::File::Error.new("the events file did not open", file: @work.to_s) unless writer
 
-          sink = Sink.new game, writer
+          sink = Sink.new game, writer, @id
           game.record_into sink
           @sink = sink
         end

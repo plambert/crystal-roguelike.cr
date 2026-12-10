@@ -1,6 +1,7 @@
 require "../roguelike"
 require "./replay/streams"
 require "./replay/lines"
+require "./replay/header_fields"
 require "./replay/naming"
 require "./replay/reading"
 require "./replay/bookmarks"

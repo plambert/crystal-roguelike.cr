@@ -189,6 +189,29 @@ Spectator.describe Roguelike::Submit do
     end.to_h
   end
 
+  # Writes *lines* to *path* with *size* bytes of filler put in the header
+  # as its run. The header of a run carried on from a save holds the whole
+  # run there, and the run of a long game is many megabytes. Nothing that
+  # reads the file here parses the run.
+  def with_long_run(path : Path, lines : Array(String), size : Int32) : Nil
+    header = lines.first
+    at = header.index(%(,"every":)) || raise "the header has no every"
+    File.open(path, "w") do |file|
+      file << header[0, at] << %(,"run":")
+      chunk = "a" * 4096
+      (size // chunk.bytesize).times { file << chunk }
+      file << '"' << header[at..] << '\n'
+      lines[1..].each { |line| file << line << '\n' }
+    end
+  end
+
+  # How many bytes the collector handed out while *block* ran.
+  def allocated(& : ->) : UInt64
+    before = GC.stats.total_bytes
+    yield
+    GC.stats.total_bytes - before
+  end
+
   # A replay header with its type field last.
   def type_last(header : Replay::Header) : String
     header.to_json.sub(%({"type":"header",), "{")
@@ -212,6 +235,28 @@ Spectator.describe Roguelike::Submit do
       Recording.played (where / "b").tap { |dir| Dir.mkdir_p dir }.to_s, turns: 3, seed: 99_u64
 
       expect(Submit.log_id log_in(where / "a")).not_to eq(Submit.log_id log_in(where / "b"))
+    end
+
+    it "reads a header many megabytes long without holding it" do
+      where = root
+      Recording.played (where / "logs").tap { |dir| Dir.mkdir_p dir }.to_s, turns: 3
+      lines = File.read_lines log_in(where / "logs")
+      log = where / "long.jsonl"
+      with_long_run log, lines, 32 * 1024 * 1024
+
+      id = ""
+      used = allocated { id = Submit.log_id log }
+
+      expect(id).to eq(Submit.log_id Replay::Header.from_json(lines.first))
+      expect(used).to be < 1_000_000
+    end
+
+    it "refuses a file whose first line is not a header" do
+      where = root
+      log = where / "headless.jsonl"
+      File.write log, %({"type":"act","turn":1,"action":{"t":"wait"}}\n)
+
+      expect_raises(Replay::Error, /has no header/) { Submit.log_id log }
     end
   end
 
@@ -715,6 +760,37 @@ Spectator.describe Roguelike::Submit do
       expect(Replay::Verifier.check(parcel.directory / "replay.jsonl.gz").trouble).to be_nil
     end
 
+    it "packs a carried-on header many megabytes long without holding it" do
+      where = root
+      logs = where / "logs"
+      Dir.mkdir_p logs
+      game = Recording.played logs.to_s, turns: 3, player: "long"
+      lines = File.read_lines log_in(logs)
+      header = Replay::Header.from_json lines.first
+      continued = Replay::Carried.new(
+        "/Users/private-account/saves/hero.json", Time.utc, game.turn,
+        "/Users/private-account/logs/run.jsonl", 1)
+      lines[0] = header.with_continued(continued).to_json
+      log = where / "long.jsonl"
+      size = 32 * 1024 * 1024
+      with_long_run log, lines, size
+      meta = Submit::Meta.new "0.0.1", "test-x", "playing", game.turn,
+        game.world.seed, game.player.name, Submit.log_id(log)
+
+      parcel = nil
+      used = allocated { parcel = Submit::Parcel.pack where / "long-parcel", meta, 1, log, nil }
+      expect(used).to be < 4_000_000
+
+      packed = parcel.try(&.directory) || raise "nothing was packed"
+      uploaded = unpack(packed / "replay.jsonl.gz").lines
+      sent = Replay::Header.from_json uploaded.first
+      expect(uploaded.first).not_to contain("private-account")
+      expect(sent.continued.try(&.save)).to eq("save.json")
+      expect(sent.continued.try(&.log)).to eq("replay.jsonl")
+      expect(sent.run.try(&.bytesize)).to eq(size)
+      expect(uploaded[1..]).to eq(lines[1..])
+    end
+
     it "refuses a path-bearing header it cannot decode" do
       where = root
       logs = where / "logs"
@@ -828,6 +904,50 @@ Spectator.describe Roguelike::Submit do
           expect(outbox.parcels.map(&.seq)).to eq([1, 2])
           expect(outbox.parcels.last.pieces.map(&.kind)).to eq(["replay", "save", "events", "meta"])
           expect(outbox.parcels.last.meta.outcome).to eq("left")
+
+          game
+        end
+      end
+    end
+
+    it "ends a run whose log header is many megabytes long without reading it back" do
+      where = root
+      logs = where / "logs"
+      Dir.mkdir_p logs
+      store = Save::Store.under where / "store"
+      size = 32 * 1024 * 1024
+
+      sending where do |outbox|
+        Recording.recording logs.to_s do
+          game = Roguelike::Game.dug Roguelike::Rng.new(Recording::SEED)
+          game.player.name = "carrier"
+          2.times { game.perform Roguelike::Action::Wait.new }
+          store.write game
+          game
+        end
+
+        # The header now carries a run as long as a long game's. The save
+        # names the file, so the next action carries the run on in it.
+        log = log_in logs
+        with_long_run log, File.read_lines(log), size
+
+        Recording.recording logs.to_s do
+          held = store.held("carrier") || raise "the save was not written"
+          game = held.carried store.path("carrier")
+          game.perform Roguelike::Action::Wait.new
+          expect(game.log_id).to eq(Submit.log_id log)
+
+          used = allocated do
+            game.perform Roguelike::Action::Ascend.new
+            store.write game
+          end
+          expect(game.over?).to be_true
+          expect(used).to be < size // 2
+
+          ending = outbox.parcels.last
+          expect(ending.meta.log).to eq(game.log_id)
+          expect(ending.pieces.map(&.kind)).to eq(["replay", "save", "events", "meta"])
+          expect(File.size log).to be > size
 
           game
         end
