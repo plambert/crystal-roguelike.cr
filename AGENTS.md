@@ -30,6 +30,13 @@ processes. Arguments go to `crystal build`, and arguments after `--` go to the s
 `crystal spec` still works and runs the same examples in one process. Without a POSIX shell, run
 `crystal run script/spec-parallel.cr -- ARGS`.
 
+Each process runs on one thread. The processes are balanced by the seconds each part of a spec
+file took, where a part is the examples under one of the file's outer groups. The seconds are in
+`script/spec-times.tsv`. A new file counts as the median file until the table is refreshed.
+Refresh it with `script/spec-parallel -j 1 --save-times` on an idle machine, and commit the
+table when a new spec file or group is slow. A slow part whose examples share nothing can be
+listed in `SPLIT` in the script, and parts that share something built once in `TOGETHER`.
+
 On Linux, the specs need `--link-flags=-Wl,--no-export-dynamic` (32,767 version limit), for
 `script/spec-parallel` and `crystal spec` alike.
 

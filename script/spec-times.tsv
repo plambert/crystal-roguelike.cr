@@ -1,234 +1,1365 @@
-# Seconds each spec file takes, read by script/spec-parallel.
+# Seconds each part of a spec file takes, read by script/spec-parallel.
 # Refresh with script/spec-parallel --save-times.
-0.013	spec/roguelike/achievement_spec.cr
-0.07	spec/roguelike/action_spec.cr
-0.0	spec/roguelike/advancement_spec.cr
-1.138	spec/roguelike/ammunition_spec.cr
-0.034	spec/roguelike/armor_pace_spec.cr
-0.0	spec/roguelike/attributes_spec.cr
-0.002	spec/roguelike/audit_spec.cr
-0.059	spec/roguelike/blessing_spec.cr
-3.813	spec/roguelike/chambers_spec.cr
-0.078	spec/roguelike/chase_spec.cr
-0.001	spec/roguelike/cli_spec.cr
-0.003	spec/roguelike/combat_spec.cr
-12.326	spec/roguelike/conpty_spec.cr
-0.024	spec/roguelike/consumables_spec.cr
-0.008	spec/roguelike/crowding_spec.cr
-0.007	spec/roguelike/cursed_wand_spec.cr
-0.0	spec/roguelike/damage_rate_spec.cr
-0.213	spec/roguelike/debug/console_spec.cr
-0.008	spec/roguelike/debug/naming_spec.cr
-0.017	spec/roguelike/descent_spec.cr
-0.018	spec/roguelike/detection_spec.cr
-0.001	spec/roguelike/dice_spec.cr
-0.0	spec/roguelike/direction_spec.cr
-0.014	spec/roguelike/doors_spec.cr
-0.22	spec/roguelike/drop_rot_spec.cr
-0.005	spec/roguelike/drops_spec.cr
-0.0	spec/roguelike/equipment_spec.cr
-0.692	spec/roguelike/event_spec.cr
-1.032	spec/roguelike/events_spec.cr
-0.824	spec/roguelike/explore_circling_spec.cr
-23.65	spec/roguelike/explore_settings_spec.cr
-1.6	spec/roguelike/explore_spec.cr
-1.136	spec/roguelike/factions_spec.cr
-0.019	spec/roguelike/field_of_view_spec.cr
-0.014	spec/roguelike/fighting_spec.cr
-20.965	spec/roguelike/fingerprint_spec.cr
-0.003	spec/roguelike/fixture_spec.cr
-1.999	spec/roguelike/fleeing_spec.cr
-0.001	spec/roguelike/flight_spec.cr
-0.012	spec/roguelike/floor_items_spec.cr
-0.003	spec/roguelike/floor_monsters_spec.cr
-0.011	spec/roguelike/floor_spec.cr
-0.007	spec/roguelike/following_spec.cr
-0.004	spec/roguelike/food_chores_spec.cr
-0.398	spec/roguelike/food_spec.cr
-16.839	spec/roguelike/fountain_spec.cr
-0.125	spec/roguelike/game_spec.cr
-1.483	spec/roguelike/gear_spec.cr
-50.424	spec/roguelike/generator_spec.cr
-0.165	spec/roguelike/handling_spec.cr
-0.009	spec/roguelike/hearing_spec.cr
-0.009	spec/roguelike/hunger_thirst_spec.cr
-2.277	spec/roguelike/ids_spec.cr
-0.002	spec/roguelike/inventory_spec.cr
-0.021	spec/roguelike/isolated_wait_spec.cr
-0.003	spec/roguelike/item_memory_spec.cr
-0.002	spec/roguelike/item_spec.cr
-0.381	spec/roguelike/items_spec.cr
-0.003	spec/roguelike/kinds_spec.cr
-0.004	spec/roguelike/knowledge_spec.cr
-13.023	spec/roguelike/levels_spec.cr
-0.018	spec/roguelike/lighting_spec.cr
-0.0	spec/roguelike/line_spec.cr
-6.911	spec/roguelike/loot_spec.cr
-0.055	spec/roguelike/lore_spec.cr
-2.996	spec/roguelike/matchup_spec.cr
-0.0	spec/roguelike/meal_spec.cr
-0.002	spec/roguelike/message_log_spec.cr
-0.068	spec/roguelike/missile_wear_spec.cr
-0.001	spec/roguelike/monster_spec.cr
-0.007	spec/roguelike/names_spec.cr
-0.001	spec/roguelike/noise_spec.cr
-0.003	spec/roguelike/notice_spec.cr
-0.25	spec/roguelike/observation_spec.cr
-0.001	spec/roguelike/options_control_scheme_spec.cr
-0.002	spec/roguelike/options_spec.cr
-0.001	spec/roguelike/pace_spec.cr
-0.019	spec/roguelike/parts_spec.cr
-0.075	spec/roguelike/pathing_spec.cr
-0.001	spec/roguelike/player_spec.cr
-0.004	spec/roguelike/pursuit_spec.cr
-0.004	spec/roguelike/quiver_memory_spec.cr
-0.077	spec/roguelike/ranged_spec.cr
-0.013	spec/roguelike/regard_spec.cr
-0.033	spec/roguelike/regeneration_spec.cr
-0.001	spec/roguelike/repair_spec.cr
-5.522	spec/roguelike/replay_carry_spec.cr
-0.004	spec/roguelike/replay_display_preferences_spec.cr
-2.015	spec/roguelike/replay_dump_spec.cr
-4.311	spec/roguelike/replay_events_spec.cr
-6.038	spec/roguelike/replay_export_spec.cr
-0.149	spec/roguelike/replay_gzip_spec.cr
-5.164	spec/roguelike/replay_playback_spec.cr
-6.77	spec/roguelike/replay_spec.cr
-4.891	spec/roguelike/replay_upgrade_spec.cr
-5.584	spec/roguelike/replay_view_spec.cr
-0.11	spec/roguelike/restack_spec.cr
-0.291	spec/roguelike/resting_spec.cr
-0.0	spec/roguelike/rng_spec.cr
-0.004	spec/roguelike/route_spec.cr
-0.033	spec/roguelike/running_spec.cr
-0.011	spec/roguelike/save_spec.cr
-0.256	spec/roguelike/schedule_spec.cr
-0.026	spec/roguelike/scrolls_spec.cr
-0.811	spec/roguelike/session_focus_spec.cr
-1.092	spec/roguelike/session_size_spec.cr
-0.015	spec/roguelike/shooting_spec.cr
-0.001	spec/roguelike/sight_cache_spec.cr
-0.001	spec/roguelike/silhouette_spec.cr
-0.001	spec/roguelike/slot_spec.cr
-0.015	spec/roguelike/speed_items_spec.cr
-0.179	spec/roguelike/stat_events_spec.cr
-0.0	spec/roguelike/state_isolation_spec.cr
-0.0	spec/roguelike/submit/progress_spec.cr
-4.307	spec/roguelike/submit_spec.cr
-0.001	spec/roguelike/sustenance_spec.cr
-0.001	spec/roguelike/sustenance_time_spec.cr
-0.293	spec/roguelike/swap_spec.cr
-3.08	spec/roguelike/swarms_spec.cr
-0.129	spec/roguelike/swing_cost_spec.cr
-0.145	spec/roguelike/termbuf_ext/cell_grid_spec.cr
-0.0	spec/roguelike/termbuf_ext/cells_spec.cr
-0.0	spec/roguelike/termbuf_ext/eased_scroll_spec.cr
-0.013	spec/roguelike/termbuf_ext/entry_spec.cr
-0.006	spec/roguelike/termbuf_ext/menu_navigation_spec.cr
-0.061	spec/roguelike/termbuf_ext/menu_spec.cr
-0.004	spec/roguelike/termbuf_ext/pager_spec.cr
-0.001	spec/roguelike/termbuf_ext/pills_spec.cr
-0.012	spec/roguelike/termbuf_ext/prompt_navigation_spec.cr
-0.007	spec/roguelike/termbuf_ext/prompt_spec.cr
-0.001	spec/roguelike/termbuf_ext/ramp_spec.cr
-0.0	spec/roguelike/termbuf_ext/recurring_timer_spec.cr
-0.0	spec/roguelike/termbuf_ext/rule_bar_spec.cr
-0.0	spec/roguelike/termbuf_ext/sampled_scroll_spec.cr
-0.001	spec/roguelike/termbuf_ext/section_spec.cr
-0.0	spec/roguelike/termbuf_ext/tint_spec.cr
-0.0	spec/roguelike/termbuf_ext/value_menu_spec.cr
-0.142	spec/roguelike/terminal_info_spec.cr
-0.0	spec/roguelike/terrain_spec.cr
-0.582	spec/roguelike/tester_spec.cr
-0.068	spec/roguelike/threat_spec.cr
-0.017	spec/roguelike/tls_spec.cr
-4.122	spec/roguelike/trial_spec.cr
-0.921	spec/roguelike/ui/aiming_spec.cr
-1.087	spec/roguelike/ui/autosave_spec.cr
-0.145	spec/roguelike/ui/blessing_spec.cr
-0.234	spec/roguelike/ui/blessing_words_spec.cr
-0.16	spec/roguelike/ui/budget_lines_spec.cr
-0.754	spec/roguelike/ui/character_pane_spec.cr
-0.001	spec/roguelike/ui/commands_spec.cr
-0.452	spec/roguelike/ui/console_spec.cr
-1.413	spec/roguelike/ui/context_menu_spec.cr
-0.011	spec/roguelike/ui/control_scheme_picker_spec.cr
-0.001	spec/roguelike/ui/control_scheme_setup_spec.cr
-0.0	spec/roguelike/ui/controls_spec.cr
-0.07	spec/roguelike/ui/death_spec.cr
-2.302	spec/roguelike/ui/doors_spec.cr
-1.075	spec/roguelike/ui/drag_pan_spec.cr
-0.841	spec/roguelike/ui/ending_spec.cr
-0.548	spec/roguelike/ui/equipment_spec.cr
-0.001	spec/roguelike/ui/examine_pane_spec.cr
-2.604	spec/roguelike/ui/examiner_spec.cr
-1.179	spec/roguelike/ui/explore_goal_spec.cr
-0.294	spec/roguelike/ui/explore_page_spec.cr
-1.181	spec/roguelike/ui/explore_route_spec.cr
-0.343	spec/roguelike/ui/exploring_spec.cr
-0.688	spec/roguelike/ui/flame_spec.cr
-0.003	spec/roguelike/ui/flicker_spec.cr
-0.488	spec/roguelike/ui/focus_ring_spec.cr
-0.632	spec/roguelike/ui/food_bag_spec.cr
-0.081	spec/roguelike/ui/food_bag_times_spec.cr
-0.282	spec/roguelike/ui/fresh_messages_spec.cr
-1.35	spec/roguelike/ui/help_spec.cr
-0.475	spec/roguelike/ui/history_spec.cr
-0.472	spec/roguelike/ui/hover_box_spec.cr
-0.127	spec/roguelike/ui/idle_map_spec.cr
-0.187	spec/roguelike/ui/info_panel_spec.cr
-1.08	spec/roguelike/ui/info_select_spec.cr
-0.265	spec/roguelike/ui/inventory_spec.cr
-0.56	spec/roguelike/ui/item_search_spec.cr
-0.326	spec/roguelike/ui/item_sort_spec.cr
-0.004	spec/roguelike/ui/keys_spec.cr
-0.259	spec/roguelike/ui/landing_spec.cr
-0.239	spec/roguelike/ui/light_spec.cr
-0.011	spec/roguelike/ui/line_spec.cr
-0.973	spec/roguelike/ui/log_panel_spec.cr
-0.95	spec/roguelike/ui/log_spec.cr
-0.242	spec/roguelike/ui/made_out_spec.cr
-0.101	spec/roguelike/ui/map_pane_spec.cr
-0.332	spec/roguelike/ui/marks_spec.cr
-0.033	spec/roguelike/ui/melee_spec.cr
-0.436	spec/roguelike/ui/memory_spec.cr
-0.001	spec/roguelike/ui/meter_spec.cr
-0.94	spec/roguelike/ui/modern_controls_acceptance_spec.cr
-1.062	spec/roguelike/ui/modern_controls_review_spec.cr
-1.689	spec/roguelike/ui/modern_controls_spec.cr
-0.399	spec/roguelike/ui/monsters_spec.cr
-0.001	spec/roguelike/ui/naming_spec.cr
-0.223	spec/roguelike/ui/nearby_spec.cr
-0.11	spec/roguelike/ui/news_page_spec.cr
-0.135	spec/roguelike/ui/noise_spec.cr
-0.891	spec/roguelike/ui/options_screen_spec.cr
-0.702	spec/roguelike/ui/pack_menu_spec.cr
-0.228	spec/roguelike/ui/palette_spec.cr
-0.139	spec/roguelike/ui/pick_up_spec.cr
-0.35	spec/roguelike/ui/pick_up_tooltip_spec.cr
-0.013	spec/roguelike/ui/placard_spec.cr
-24.707	spec/roguelike/ui/play_spec.cr
-0.0	spec/roguelike/ui/pointer_spec.cr
-0.455	spec/roguelike/ui/pointing_spec.cr
-0.226	spec/roguelike/ui/resting_spec.cr
-0.064	spec/roguelike/ui/route_fade_spec.cr
-0.189	spec/roguelike/ui/running_spec.cr
-0.576	spec/roguelike/ui/saving_spec.cr
-0.011	spec/roguelike/ui/screen_spec.cr
-2.133	spec/roguelike/ui/scroll_keys_spec.cr
-0.218	spec/roguelike/ui/seen_list_spec.cr
-0.255	spec/roguelike/ui/shot_spec.cr
-0.121	spec/roguelike/ui/sight_spec.cr
-0.894	spec/roguelike/ui/stairs_camera_spec.cr
-0.56	spec/roguelike/ui/teleport_pan_spec.cr
-5.812	spec/roguelike/ui/theme_editor_spec.cr
-0.011	spec/roguelike/ui/theme_library_spec.cr
-0.006	spec/roguelike/ui/theme_spec.cr
-0.643	spec/roguelike/ui/tooltip_spec.cr
-0.372	spec/roguelike/ui/using_spec.cr
-0.276	spec/roguelike/ui/walking_spec.cr
-0.001	spec/roguelike/update_spec.cr
-0.0	spec/roguelike/vision_spec.cr
-0.001	spec/roguelike/whats_new_spec.cr
-0.003	spec/roguelike/world_spec.cr
-0.0	spec/support/headless_spec.cr
+0.0	spec/roguelike/achievement_spec.cr	achievements Roguelike::Player
+0.0	spec/roguelike/achievement_spec.cr	achievements cannibal
+0.001	spec/roguelike/achievement_spec.cr	achievements the fingerprint
+0.012	spec/roguelike/achievement_spec.cr	achievements the screens
+0.004	spec/roguelike/action_spec.cr	Roguelike::Action #legal
+0.071	spec/roguelike/action_spec.cr	Roguelike::Action #perform
+0.006	spec/roguelike/action_spec.cr	Roguelike::Action a scripted game
+0.001	spec/roguelike/action_spec.cr	Roguelike::Action a walk
+0.001	spec/roguelike/action_spec.cr	Roguelike::Action serializing
+0.0	spec/roguelike/advancement_spec.cr	Roguelike::Advancement .level_for
+0.0	spec/roguelike/advancement_spec.cr	Roguelike::Advancement .max_hit_points
+0.0	spec/roguelike/advancement_spec.cr	Roguelike::Advancement .threshold
+0.0	spec/roguelike/advancement_spec.cr	Roguelike::Advancement .to_next
+0.561	spec/roguelike/affix_spec.cr	Roguelike::Affixes .roll
+0.001	spec/roguelike/affix_spec.cr	Roguelike::Affixes on an item
+0.0	spec/roguelike/affix_spec.cr	Roguelike::Affixes the detail pane
+0.0	spec/roguelike/affix_spec.cr	Roguelike::Affixes the name
+0.022	spec/roguelike/affix_spec.cr	Roguelike::Affixes the pool
+1.489	spec/roguelike/ammunition_spec.cr	ammunition beside a scattered ranged weapon Game#scatter
+0.0	spec/roguelike/ammunition_spec.cr	ammunition beside a scattered ranged weapon ItemKind#ammunition
+0.03	spec/roguelike/armor_pace_spec.cr	what armor costs in pace a creature
+0.0	spec/roguelike/armor_pace_spec.cr	what armor costs in pace a goblin scout
+0.008	spec/roguelike/armor_pace_spec.cr	what armor costs in pace the character
+0.001	spec/roguelike/armor_pace_spec.cr	what armor costs in pace the description
+0.0	spec/roguelike/armor_pace_spec.cr	what armor costs in pace the table
+0.0	spec/roguelike/attributes_spec.cr	Roguelike::Attributes #[]
+0.0	spec/roguelike/attributes_spec.cr	Roguelike::Attributes #with
+0.0	spec/roguelike/attributes_spec.cr	Roguelike::Attributes .modifier
+0.0	spec/roguelike/attributes_spec.cr	Roguelike::Attributes Which
+0.0	spec/roguelike/attributes_spec.cr	Roguelike::Attributes a default set
+0.0	spec/roguelike/attributes_spec.cr	Roguelike::Attributes serialization
+0.0	spec/roguelike/audit_spec.cr	Roguelike::Audit .alongside
+0.001	spec/roguelike/audit_spec.cr	Roguelike::Audit .faults
+0.0	spec/roguelike/audit_spec.cr	Roguelike::Audit .loops
+0.0	spec/roguelike/blessing_spec.cr	blessing and uncursing a blessed scroll
+0.118	spec/roguelike/blessing_spec.cr	blessing and uncursing a blessed weapon
+0.029	spec/roguelike/blessing_spec.cr	blessing and uncursing a cursed scroll
+0.006	spec/roguelike/blessing_spec.cr	blessing and uncursing a potion
+0.001	spec/roguelike/blessing_spec.cr	blessing and uncursing a scroll of blessing
+0.0	spec/roguelike/blessing_spec.cr	blessing and uncursing a scroll of remove curse
+0.0	spec/roguelike/blow_lines_spec.cr	how an attack is told a blow that lands
+0.0	spec/roguelike/blow_lines_spec.cr	how an attack is told an attack that fails
+0.0	spec/roguelike/blow_lines_spec.cr	how an attack is told an item's name
+0.0	spec/roguelike/blow_lines_spec.cr	how an attack is told the event
+0.012	spec/roguelike/chambers_spec.cr	Roguelike::Chambers a room larger than a cell
+1.745	spec/roguelike/chambers_spec.cr	Roguelike::Chambers ids as knowledge grows
+0.001	spec/roguelike/chambers_spec.cr	Roguelike::Chambers the cache
+1.508	spec/roguelike/chambers_spec.cr	Roguelike::Chambers the three layouts
+0.003	spec/roguelike/chambers_spec.cr	Roguelike::Chambers two rooms and a corridor
+0.002	spec/roguelike/chase_spec.cr	being chased a band's knowledge of the floor
+0.006	spec/roguelike/chase_spec.cr	being chased a creature in the dark looking at a lit character
+0.01	spec/roguelike/chase_spec.cr	being chased a creature on the far side of a wall
+0.005	spec/roguelike/chase_spec.cr	being chased a creature that does not path
+0.012	spec/roguelike/chase_spec.cr	being chased a creature that loses the character
+0.056	spec/roguelike/chase_spec.cr	being chased a hundred turns of pursuit
+0.001	spec/roguelike/chase_spec.cr	being chased what a creature knows by touch
+0.0	spec/roguelike/cli_spec.cr	Roguelike::Cli --debug-console
+0.0	spec/roguelike/cli_spec.cr	Roguelike::Cli --help
+0.0	spec/roguelike/cli_spec.cr	Roguelike::Cli --matchup
+0.0	spec/roguelike/cli_spec.cr	Roguelike::Cli --max-columns and --max-rows
+0.0	spec/roguelike/cli_spec.cr	Roguelike::Cli --motion
+0.0	spec/roguelike/cli_spec.cr	Roguelike::Cli --seed
+0.0	spec/roguelike/cli_spec.cr	Roguelike::Cli --shell-completion
+0.0	spec/roguelike/cli_spec.cr	Roguelike::Cli --threads
+0.0	spec/roguelike/cli_spec.cr	Roguelike::Cli --version
+0.0	spec/roguelike/cli_spec.cr	Roguelike::Cli --whats-new
+0.0	spec/roguelike/combat_spec.cr	Roguelike::Combat .lands?
+0.0	spec/roguelike/combat_spec.cr	Roguelike::Combat .swing
+0.0	spec/roguelike/combat_spec.cr	Roguelike::Combat Combat::Bridge
+0.0	spec/roguelike/combat_spec.cr	Roguelike::Combat Roguelike::Blow
+0.005	spec/roguelike/combat_spec.cr	Roguelike::Combat a hundred exchanges
+0.0	spec/roguelike/combat_spec.cr	Roguelike::Combat what a creature brings to a fight
+12.326	spec/roguelike/conpty_spec.cr	the game in a Windows pseudoconsole
+0.001	spec/roguelike/consumables_spec.cr	drinking, reading and zapping Game#quaff
+0.009	spec/roguelike/consumables_spec.cr	drinking, reading and zapping a potion of minor healing
+0.003	spec/roguelike/consumables_spec.cr	drinking, reading and zapping a scroll of identify
+0.004	spec/roguelike/consumables_spec.cr	drinking, reading and zapping a scroll of magic mapping
+0.002	spec/roguelike/consumables_spec.cr	drinking, reading and zapping a wand of light
+0.005	spec/roguelike/consumables_spec.cr	drinking, reading and zapping a wand of striking
+0.002	spec/roguelike/consumables_spec.cr	drinking, reading and zapping charges
+0.002	spec/roguelike/consumables_spec.cr	drinking, reading and zapping finding out what a thing is
+0.003	spec/roguelike/consumables_spec.cr	drinking, reading and zapping reading in the dark
+0.004	spec/roguelike/consumables_spec.cr	drinking, reading and zapping the stream a use rolls on
+0.0	spec/roguelike/consumables_spec.cr	drinking, reading and zapping what an item says it does
+0.001	spec/roguelike/crowding_spec.cr	creatures crowding round the character a character in a doorway with a corridor running past it
+0.002	spec/roguelike/crowding_spec.cr	creatures crowding round the character a character in a doorway with creatures in single file in the corridor
+0.003	spec/roguelike/crowding_spec.cr	creatures crowding round the character a character in a doorway with two creatures in the room
+0.001	spec/roguelike/crowding_spec.cr	creatures crowding round the character a character just inside a room with creatures in the doorway
+0.0	spec/roguelike/cursed_wand_spec.cr	a cursed wand an uncursed wand
+0.006	spec/roguelike/cursed_wand_spec.cr	a cursed wand getting free of it
+0.001	spec/roguelike/cursed_wand_spec.cr	a cursed wand with it in the hand
+0.001	spec/roguelike/cursed_wand_spec.cr	a cursed wand zapping it
+0.0	spec/roguelike/damage_rate_spec.cr	what a fighter does in a turn the chance to land
+0.0	spec/roguelike/damage_rate_spec.cr	what a fighter does in a turn the damage of an attack
+0.0	spec/roguelike/damage_rate_spec.cr	what a fighter does in a turn the rate
+0.0	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console #lines
+0.0	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console #run
+0.0	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console goto
+0.001	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console heal and hurt
+0.0	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console help
+0.001	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console identify
+0.0	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console inspect
+0.001	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console kill
+0.0	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console light
+0.001	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console max-columns and max-rows
+0.0	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console motion
+0.001	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console remove-curse
+0.0	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console reveal
+0.226	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console save-copy
+0.001	spec/roguelike/debug/console_spec.cr	Roguelike::Debug::Console spawn
+0.0	spec/roguelike/debug/naming_spec.cr	Roguelike::Debug
+0.002	spec/roguelike/debug/naming_spec.cr	Roguelike::Debug .item
+0.009	spec/roguelike/debug/naming_spec.cr	Roguelike::Debug .kinds
+0.002	spec/roguelike/descent_spec.cr	Roguelike::Descent #downhill
+0.001	spec/roguelike/descent_spec.cr	Roguelike::Descent #sideways
+0.001	spec/roguelike/descent_spec.cr	Roguelike::Descent #toward
+0.001	spec/roguelike/descent_spec.cr	Roguelike::Descent #uphill
+0.006	spec/roguelike/descent_spec.cr	Roguelike::Descent .toward
+0.005	spec/roguelike/descent_spec.cr	Roguelike::Descent drawn
+0.002	spec/roguelike/descent_spec.cr	Roguelike::Descent the shape of a path
+0.005	spec/roguelike/detection_spec.cr	noticing the character a band that has not noticed
+0.005	spec/roguelike/detection_spec.cr	noticing the character a band that has noticed
+0.005	spec/roguelike/detection_spec.cr	noticing the character a dark corridor
+0.002	spec/roguelike/detection_spec.cr	noticing the character a dim corridor
+0.004	spec/roguelike/detection_spec.cr	noticing the character serialization
+0.003	spec/roguelike/detection_spec.cr	noticing the character what the character hears
+0.001	spec/roguelike/dice_spec.cr	Roguelike::Dice #roll
+0.0	spec/roguelike/dice_spec.cr	Roguelike::Dice #with_bonus
+0.0	spec/roguelike/dice_spec.cr	Roguelike::Dice .parse
+0.0	spec/roguelike/dice_spec.cr	Roguelike::Dice a die with no sides
+0.0	spec/roguelike/dice_spec.cr	Roguelike::Dice serialization
+0.0	spec/roguelike/dice_spec.cr	Roguelike::Dice the range of a throw
+0.0	spec/roguelike/direction_spec.cr	Roguelike::Direction #diagonal?
+0.0	spec/roguelike/direction_spec.cr	Roguelike::Direction #from
+0.0	spec/roguelike/direction_spec.cr	Roguelike::Direction #label
+0.0	spec/roguelike/direction_spec.cr	Roguelike::Direction #opposite
+0.0	spec/roguelike/direction_spec.cr	Roguelike::Direction the steps
+0.002	spec/roguelike/doors_spec.cr	creatures and doors a goblin behind a shut door
+0.001	spec/roguelike/doors_spec.cr	creatures and doors a slime behind a shut door
+0.0	spec/roguelike/doors_spec.cr	creatures and doors a spike
+0.003	spec/roguelike/doors_spec.cr	creatures and doors a spiked door
+0.006	spec/roguelike/doors_spec.cr	creatures and doors breaking a door
+0.004	spec/roguelike/doors_spec.cr	creatures and doors saving
+0.236	spec/roguelike/drop_rot_spec.cr	dropping rot when safe a replay
+0.004	spec/roguelike/drop_rot_spec.cr	dropping rot when safe on a wait
+0.003	spec/roguelike/drop_rot_spec.cr	dropping rot when safe on an explore
+0.0	spec/roguelike/drop_rot_spec.cr	dropping rot when safe the setting
+0.006	spec/roguelike/drops_spec.cr	what a monster leaves behind Game#equip
+0.0	spec/roguelike/drops_spec.cr	what a monster leaves behind a light it is carrying
+0.001	spec/roguelike/drops_spec.cr	what a monster leaves behind killing it
+0.0	spec/roguelike/drops_spec.cr	what a monster leaves behind serialization
+0.0	spec/roguelike/equipment_spec.cr	Roguelike::Equipment
+0.0	spec/roguelike/equipment_spec.cr	Roguelike::Equipment #clean
+0.0	spec/roguelike/equipment_spec.cr	Roguelike::Equipment #clear and #release
+0.0	spec/roguelike/equipment_spec.cr	Roguelike::Equipment #entries
+0.0	spec/roguelike/equipment_spec.cr	Roguelike::Equipment #put
+0.0	spec/roguelike/equipment_spec.cr	Roguelike::Equipment #slot_of
+0.0	spec/roguelike/equipment_spec.cr	Roguelike::Equipment serialization
+0.803	spec/roguelike/event_spec.cr	Roguelike::Event a scripted run
+0.001	spec/roguelike/event_spec.cr	Roguelike::Event one action
+0.0	spec/roguelike/event_spec.cr	Roguelike::Event serializing
+0.001	spec/roguelike/event_spec.cr	Roguelike::Event what the character cannot know
+0.0	spec/roguelike/events_spec.cr	Roguelike::Events::Writer Roguelike::Events::ItemFacts
+0.186	spec/roguelike/events_spec.cr	Roguelike::Events::Writer a fight
+0.219	spec/roguelike/events_spec.cr	Roguelike::Events::Writer a floor arrival
+0.429	spec/roguelike/events_spec.cr	Roguelike::Events::Writer a headless run
+0.323	spec/roguelike/events_spec.cr	Roguelike::Events::Writer a resumed run
+0.002	spec/roguelike/events_spec.cr	Roguelike::Events::Writer the fixture
+0.528	spec/roguelike/explore_circling_spec.cr	Roguelike::Explore::Circling a save
+0.333	spec/roguelike/explore_circling_spec.cr	Roguelike::Explore::Circling explore
+0.0	spec/roguelike/explore_circling_spec.cr	Roguelike::Explore::Circling the watch
+0.0	spec/roguelike/explore_settings_spec.cr	Roguelike::Explore::Settings .parse
+24.829	spec/roguelike/explore_settings_spec.cr	Roguelike::Explore::Settings configure
+0.013	spec/roguelike/explore_settings_spec.cr	Roguelike::Explore::Settings what stops a walk
+0.019	spec/roguelike/explore_settings_spec.cr	Roguelike::Explore::Settings where explore walks
+0.756	spec/roguelike/explore_spec.cr	exploring and travelling a recorded run
+1.004	spec/roguelike/explore_spec.cr	exploring and travelling explore
+0.028	spec/roguelike/explore_spec.cr	exploring and travelling travel
+0.222	spec/roguelike/explore_spec.cr	exploring and travelling visit
+0.007	spec/roguelike/factions_spec.cr	factions a fight out of sight
+0.019	spec/roguelike/factions_spec.cr	factions a goblin band and an orc band in one room
+0.001	spec/roguelike/factions_spec.cr	factions a goblin running while its band chases an orc
+0.007	spec/roguelike/factions_spec.cr	factions a kill by a creature
+0.009	spec/roguelike/factions_spec.cr	factions a save
+0.003	spec/roguelike/factions_spec.cr	factions a slime
+0.0	spec/roguelike/factions_spec.cr	factions choosing a quarry
+1.411	spec/roguelike/factions_spec.cr	factions one seed
+0.0	spec/roguelike/factions_spec.cr	factions who is hostile to whom
+0.0	spec/roguelike/field_of_view_spec.cr	Roguelike::FieldOfView
+0.002	spec/roguelike/field_of_view_spec.cr	Roguelike::FieldOfView #includes?
+0.0	spec/roguelike/field_of_view_spec.cr	Roguelike::FieldOfView #to_map
+0.0	spec/roguelike/field_of_view_spec.cr	Roguelike::FieldOfView a corridor
+0.0	spec/roguelike/field_of_view_spec.cr	Roguelike::FieldOfView a door
+0.0	spec/roguelike/field_of_view_spec.cr	Roguelike::FieldOfView a wall
+0.0	spec/roguelike/field_of_view_spec.cr	Roguelike::FieldOfView an open field
+0.0	spec/roguelike/field_of_view_spec.cr	Roguelike::FieldOfView an opening in the side wall of a corridor
+0.011	spec/roguelike/field_of_view_spec.cr	Roguelike::FieldOfView symmetry
+0.004	spec/roguelike/field_of_view_spec.cr	Roguelike::FieldOfView the shipped floor
+0.002	spec/roguelike/fighting_spec.cr	fighting a creature's own turn
+0.007	spec/roguelike/fighting_spec.cr	fighting killing a creature
+0.004	spec/roguelike/fighting_spec.cr	fighting the character dying
+0.027	spec/roguelike/fighting_spec.cr	fighting the rolls
+0.003	spec/roguelike/fighting_spec.cr	fighting walking into a creature
+0.483	spec/roguelike/fingerprint_spec.cr	Roguelike::Fingerprint a recorded value
+13.119	spec/roguelike/fingerprint_spec.cr	Roguelike::Fingerprint a run played in another process
+6.112	spec/roguelike/fingerprint_spec.cr	Roguelike::Fingerprint a run played twice in one process
+0.212	spec/roguelike/fingerprint_spec.cr	Roguelike::Fingerprint a set under the canonical scheme
+1.102	spec/roguelike/fingerprint_spec.cr	Roguelike::Fingerprint a state that differs
+0.17	spec/roguelike/fingerprint_spec.cr	Roguelike::Fingerprint drawing
+0.57	spec/roguelike/fingerprint_spec.cr	Roguelike::Fingerprint reading the map
+0.001	spec/roguelike/fingerprint_spec.cr	Roguelike::Fingerprint the canonical form
+0.613	spec/roguelike/fingerprint_spec.cr	Roguelike::Fingerprint the canonical value
+0.606	spec/roguelike/fingerprint_spec.cr	Roguelike::Fingerprint the message log
+1.549	spec/roguelike/fingerprint_spec.cr	Roguelike::Fingerprint the streamed value
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Chance #complement
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Chance #to_s
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Chance .clamped
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Chance .new
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Chance .stack
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Chance .sum
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Chance JSON
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Fixed #ceil
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Fixed #to_s
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Fixed .whole
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Fixed JSON
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Fixed arithmetic
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::FixedPoint .divide
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::FixedPoint .divide_signed
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Ratio #percent
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Ratio #to_s
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Ratio JSON
+0.0	spec/roguelike/fixed_spec.cr	Roguelike::Ratio arithmetic
+0.0	spec/roguelike/fixture_spec.cr	Roguelike::Fixture
+0.0	spec/roguelike/fixture_spec.cr	Roguelike::Fixture #kindle and #douse
+0.0	spec/roguelike/fixture_spec.cr	Roguelike::Fixture light
+0.003	spec/roguelike/fixture_spec.cr	Roguelike::Fixture on the shipped floor
+0.0	spec/roguelike/fixture_spec.cr	Roguelike::Fixture read off a floor file
+0.0	spec/roguelike/fixture_spec.cr	Roguelike::Fixture serialization
+0.0	spec/roguelike/fixture_spec.cr	Roguelike::Fixture the words
+0.014	spec/roguelike/fleeing_spec.cr	hurt creatures running a goblin fighter in a room with a door
+0.001	spec/roguelike/fleeing_spec.cr	hurt creatures running a goblin fighter running through a doorway
+0.016	spec/roguelike/fleeing_spec.cr	hurt creatures running a goblin fighter with 11 hit points
+0.003	spec/roguelike/fleeing_spec.cr	hurt creatures running a goblin fighter with nowhere to run
+0.004	spec/roguelike/fleeing_spec.cr	hurt creatures running a save file
+0.001	spec/roguelike/fleeing_spec.cr	hurt creatures running a slime
+0.004	spec/roguelike/fleeing_spec.cr	hurt creatures running hit points coming back
+2.009	spec/roguelike/fleeing_spec.cr	hurt creatures running one seed
+0.006	spec/roguelike/fleeing_spec.cr	hurt creatures running the square it runs to
+0.001	spec/roguelike/flight_spec.cr	Roguelike::Flight .toward
+0.0	spec/roguelike/floor_items_spec.cr	items on the floor Floor#drop
+0.001	spec/roguelike/floor_items_spec.cr	items on the floor Game#drop
+0.0	spec/roguelike/floor_items_spec.cr	items on the floor Game#drop_gold
+0.001	spec/roguelike/floor_items_spec.cr	items on the floor Game#pick_up
+0.001	spec/roguelike/floor_items_spec.cr	items on the floor ammunition underfoot
+0.0	spec/roguelike/floor_items_spec.cr	items on the floor gold underfoot
+0.0	spec/roguelike/floor_items_spec.cr	items on the floor rounds of the log
+0.0	spec/roguelike/floor_items_spec.cr	items on the floor serialization
+0.001	spec/roguelike/floor_items_spec.cr	items on the floor stacks underfoot
+0.011	spec/roguelike/floor_items_spec.cr	items on the floor the floor the game ships
+0.0	spec/roguelike/floor_items_spec.cr	items on the floor walking onto a square
+0.0	spec/roguelike/floor_monsters_spec.cr	monsters on a floor #place
+0.0	spec/roguelike/floor_monsters_spec.cr	monsters on a floor #remove
+0.0	spec/roguelike/floor_monsters_spec.cr	monsters on a floor #walk
+0.003	spec/roguelike/floor_monsters_spec.cr	monsters on a floor on the shipped floor
+0.0	spec/roguelike/floor_monsters_spec.cr	monsters on a floor read off a floor file
+0.0	spec/roguelike/floor_monsters_spec.cr	monsters on a floor serialization
+0.0	spec/roguelike/floor_spec.cr	Roguelike::Floor #blocks_sight?
+0.0	spec/roguelike/floor_spec.cr	Roguelike::Floor #contains?
+0.0	spec/roguelike/floor_spec.cr	Roguelike::Floor #each
+0.0	spec/roguelike/floor_spec.cr	Roguelike::Floor #find
+0.0	spec/roguelike/floor_spec.cr	Roguelike::Floor #passable?
+0.0	spec/roguelike/floor_spec.cr	Roguelike::Floor #set
+0.0	spec/roguelike/floor_spec.cr	Roguelike::Floor #to_map
+0.0	spec/roguelike/floor_spec.cr	Roguelike::Floor #version
+0.001	spec/roguelike/floor_spec.cr	Roguelike::Floor .load
+0.0	spec/roguelike/floor_spec.cr	Roguelike::Floor .parse
+0.0	spec/roguelike/floor_spec.cr	Roguelike::Floor .solid
+0.0	spec/roguelike/floor_spec.cr	Roguelike::Floor .unspot
+0.0	spec/roguelike/floor_spec.cr	Roguelike::Floor light in the floor itself
+0.003	spec/roguelike/floor_spec.cr	Roguelike::Floor serialization
+0.007	spec/roguelike/floor_spec.cr	Roguelike::Floor the floor the game ships
+0.005	spec/roguelike/following_spec.cr	walking a route Game#follow
+0.003	spec/roguelike/following_spec.cr	walking a route what is lying on the way
+0.002	spec/roguelike/food_chores_spec.cr	the food bag's batch chores dropping the rot
+0.002	spec/roguelike/food_chores_spec.cr	the food bag's batch chores eating it
+0.0	spec/roguelike/food_chores_spec.cr	the food bag's batch chores the food about to turn
+0.0	spec/roguelike/food_spec.cr	food, the food bag and corpses Roguelike::FoodBag
+0.131	spec/roguelike/food_spec.cr	food, the food bag and corpses a putrid mass on the floor
+0.002	spec/roguelike/food_spec.cr	food, the food bag and corpses cannibalism
+0.058	spec/roguelike/food_spec.cr	food, the food bag and corpses corpses
+0.004	spec/roguelike/food_spec.cr	food, the food bag and corpses eating
+0.001	spec/roguelike/food_spec.cr	food, the food bag and corpses eating a corpse where it lies
+0.031	spec/roguelike/food_spec.cr	food, the food bag and corpses floor food
+0.0	spec/roguelike/food_spec.cr	food, the food bag and corpses freshness
+0.001	spec/roguelike/food_spec.cr	food, the food bag and corpses meat and thirst
+0.0	spec/roguelike/food_spec.cr	food, the food bag and corpses names
+0.011	spec/roguelike/food_spec.cr	food, the food bag and corpses picking up food
+0.011	spec/roguelike/food_spec.cr	food, the food bag and corpses putrid masses
+0.001	spec/roguelike/food_spec.cr	food, the food bag and corpses spoilage
+0.006	spec/roguelike/food_spec.cr	food, the food bag and corpses the character
+0.27	spec/roguelike/food_spec.cr	food, the food bag and corpses the pantry
+0.007	spec/roguelike/food_spec.cr	food, the food bag and corpses the pick-up rows
+0.0	spec/roguelike/food_spec.cr	food, the food bag and corpses the tables
+0.007	spec/roguelike/fountain_spec.cr	a fountain drawing water
+0.0	spec/roguelike/fountain_spec.cr	a fountain the terrain
+19.795	spec/roguelike/fountain_spec.cr	a fountain where the generator puts one
+0.002	spec/roguelike/game_spec.cr	Roguelike::Game #ascend
+0.002	spec/roguelike/game_spec.cr	Roguelike::Game #blocking
+0.0	spec/roguelike/game_spec.cr	Roguelike::Game #close
+0.002	spec/roguelike/game_spec.cr	Roguelike::Game #descend
+0.0	spec/roguelike/game_spec.cr	Roguelike::Game #doors
+0.0	spec/roguelike/game_spec.cr	Roguelike::Game #open
+0.002	spec/roguelike/game_spec.cr	Roguelike::Game #standing_on
+0.016	spec/roguelike/game_spec.cr	Roguelike::Game #step
+0.005	spec/roguelike/game_spec.cr	Roguelike::Game #wait
+0.0	spec/roguelike/game_spec.cr	Roguelike::Game .entrance
+0.021	spec/roguelike/game_spec.cr	Roguelike::Game .start
+0.098	spec/roguelike/game_spec.cr	Roguelike::Game serialization
+0.001	spec/roguelike/gear_spec.cr	what a monster wields and wears a save
+0.001	spec/roguelike/gear_spec.cr	what a monster wields and wears a shield of the wrong size
+0.001	spec/roguelike/gear_spec.cr	what a monster wields and wears a weapon in its hand
+0.0	spec/roguelike/gear_spec.cr	what a monster wields and wears armor it wears
+1.046	spec/roguelike/gear_spec.cr	what a monster wields and wears armor lying about
+0.001	spec/roguelike/gear_spec.cr	what a monster wields and wears armor the character tries to wear
+0.0	spec/roguelike/gear_spec.cr	what a monster wields and wears killing it
+0.002	spec/roguelike/gear_spec.cr	what a monster wields and wears picking things up
+0.588	spec/roguelike/gear_spec.cr	what a monster wields and wears starting gear
+0.0	spec/roguelike/gear_spec.cr	what a monster wields and wears the examine pane
+0.002	spec/roguelike/generator_spec.cr	Roguelike::Generator .size
+0.0	spec/roguelike/generator_spec.cr	Roguelike::Generator Area
+0.186	spec/roguelike/generator_spec.cr	Roguelike::Generator Game.dug
+0.047	spec/roguelike/generator_spec.cr	Roguelike::Generator drawn
+19.341	spec/roguelike/generator_spec.cr	Roguelike::Generator every floor
+2.149	spec/roguelike/generator_spec.cr	Roguelike::Generator layouts
+0.149	spec/roguelike/generator_spec.cr	Roguelike::Generator one floor
+4.127	spec/roguelike/generator_spec.cr	Roguelike::Generator the audit
+1.805	spec/roguelike/generator_spec.cr	Roguelike::Generator the down staircase
+9.053	spec/roguelike/generator_spec.cr	Roguelike::Generator the staircases of two floors
+3.889	spec/roguelike/generator_spec.cr	Roguelike::Generator what is on a floor
+1.935	spec/roguelike/generator_spec.cr	Roguelike::Generator what lives on a floor of any size
+12.468	spec/roguelike/generator_spec.cr	Roguelike::Generator who lives on a floor
+0.006	spec/roguelike/guards_spec.cr	golems guarding their posts a golem woken by a shot
+0.0	spec/roguelike/guards_spec.cr	golems guarding their posts a golem's facts
+0.002	spec/roguelike/guards_spec.cr	golems guarding their posts a shut door
+0.001	spec/roguelike/guards_spec.cr	golems guarding their posts a slime
+0.017	spec/roguelike/guards_spec.cr	golems guarding their posts a wand of striking
+0.0	spec/roguelike/guards_spec.cr	golems guarding their posts an old save
+0.044	spec/roguelike/guards_spec.cr	golems guarding their posts the leash
+0.003	spec/roguelike/guards_spec.cr	golems guarding their posts waking
+1.086	spec/roguelike/guards_spec.cr	golems guarding their posts where a golem is placed
+0.269	spec/roguelike/handling_spec.cr	Roguelike::Handling noticing a blessing
+0.0	spec/roguelike/handling_spec.cr	Roguelike::Handling the numbers
+0.006	spec/roguelike/handling_spec.cr	Roguelike::Handling the split
+0.0	spec/roguelike/header_fields_spec.cr	Roguelike::Replay::HeaderFields
+0.004	spec/roguelike/hearing_spec.cr	hearing a fight out of sight
+0.001	spec/roguelike/hearing_spec.cr	hearing a sound out of sight
+0.001	spec/roguelike/hearing_spec.cr	hearing a swing
+0.0	spec/roguelike/hearing_spec.cr	hearing a thrown rock
+0.001	spec/roguelike/hearing_spec.cr	hearing the noise reading
+0.002	spec/roguelike/hearing_spec.cr	hearing waking
+0.0	spec/roguelike/hunger_thirst_spec.cr	hunger and thirst a save
+0.001	spec/roguelike/hunger_thirst_spec.cr	hunger and thirst death
+0.002	spec/roguelike/hunger_thirst_spec.cr	hunger and thirst debuffs
+0.001	spec/roguelike/hunger_thirst_spec.cr	hunger and thirst drinking from the skin
+0.003	spec/roguelike/hunger_thirst_spec.cr	hunger and thirst exploring
+0.003	spec/roguelike/hunger_thirst_spec.cr	hunger and thirst exploring with food
+0.001	spec/roguelike/hunger_thirst_spec.cr	hunger and thirst stages
+0.0	spec/roguelike/identify_spec.cr	identification a scroll of identify
+0.002	spec/roguelike/identify_spec.cr	identification an item
+0.005	spec/roguelike/identify_spec.cr	identification by use
+0.026	spec/roguelike/identify_spec.cr	identification by watching a brawl
+0.0	spec/roguelike/identify_spec.cr	identification comparing gear
+0.0	spec/roguelike/identify_spec.cr	identification the detail pane
+0.0	spec/roguelike/identify_spec.cr	identification the name
+0.001	spec/roguelike/identify_spec.cr	identification what the character is shown
+0.304	spec/roguelike/ids_spec.cr	entity ids #item
+0.198	spec/roguelike/ids_spec.cr	entity ids #monster
+0.0	spec/roguelike/ids_spec.cr	entity ids Item#enroll
+0.67	spec/roguelike/ids_spec.cr	entity ids a dug run
+0.002	spec/roguelike/ids_spec.cr	entity ids a pile that splits
+0.268	spec/roguelike/ids_spec.cr	entity ids a run written out and read back
+0.304	spec/roguelike/ids_spec.cr	entity ids a save written before ids existed
+0.896	spec/roguelike/ids_spec.cr	entity ids the index behind #item and #monster
+0.002	spec/roguelike/inventory_spec.cr	Roguelike::Inventory #add
+0.0	spec/roguelike/inventory_spec.cr	Roguelike::Inventory #each
+0.0	spec/roguelike/inventory_spec.cr	Roguelike::Inventory #relocate
+0.0	spec/roguelike/inventory_spec.cr	Roguelike::Inventory #strip
+0.0	spec/roguelike/inventory_spec.cr	Roguelike::Inventory #take
+0.0	spec/roguelike/inventory_spec.cr	Roguelike::Inventory #weight
+0.0	spec/roguelike/inventory_spec.cr	Roguelike::Inventory a letter holding several things
+0.0	spec/roguelike/inventory_spec.cr	Roguelike::Inventory a save file
+0.0	spec/roguelike/inventory_spec.cr	Roguelike::Inventory serialization
+0.0	spec/roguelike/inventory_spec.cr	Roguelike::Inventory the letters
+0.021	spec/roguelike/isolated_wait_spec.cr	Fiber::ExecutionContext::Isolated
+0.0	spec/roguelike/item_memory_spec.cr	remembering items one by one Roguelike::Explore
+0.0	spec/roguelike/item_memory_spec.cr	remembering items one by one a band's knowledge
+0.001	spec/roguelike/item_memory_spec.cr	remembering items one by one a look
+0.0	spec/roguelike/item_memory_spec.cr	remembering items one by one a save
+0.002	spec/roguelike/item_memory_spec.cr	remembering items one by one explore
+0.0	spec/roguelike/item_memory_spec.cr	remembering items one by one the item a map draws
+0.0	spec/roguelike/item_memory_spec.cr	remembering items one by one the revision
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item #ac
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item #bless
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item #crack
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item #draw
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item #looks_like?
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item #merge
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item #might_be?
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item #per_turn
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item #spend
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item #stacks_with?
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item #weight
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item a blessing
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item a new item
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item a thing that burns
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item a thing that does not burn
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item handling
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item serialization
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item sizing
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item the blessed line
+0.001	spec/roguelike/item_spec.cr	Roguelike::Item the catalog
+0.0	spec/roguelike/item_spec.cr	Roguelike::Item what a kind allows
+0.006	spec/roguelike/items_spec.cr	Roguelike::Items .make
+0.002	spec/roguelike/items_spec.cr	Roguelike::Items .pick
+0.669	spec/roguelike/items_spec.cr	Roguelike::Items .random
+0.329	spec/roguelike/items_spec.cr	Roguelike::Items the blessing it rolls
+0.892	spec/roguelike/items_spec.cr	Roguelike::Items the level by depth
+0.007	spec/roguelike/items_spec.cr	Roguelike::Items the tables
+0.001	spec/roguelike/kinds_spec.cr	Roguelike::Kind Spawns.weights
+0.002	spec/roguelike/kinds_spec.cr	Roguelike::Kind a goblin shaman
+0.0	spec/roguelike/kinds_spec.cr	Roguelike::Kind a save
+0.001	spec/roguelike/kinds_spec.cr	Roguelike::Kind every kind
+0.0	spec/roguelike/kinds_spec.cr	Roguelike::Kind the default kind of a species
+0.0	spec/roguelike/kinds_spec.cr	Roguelike::Kind the variants
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge #age
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge #copy
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge #each_item and #each_fixture
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge #forget
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge #learn
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge #opening
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge #see
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge #to_map
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge #touch
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge on the player
+0.001	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge serialization
+0.001	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge the grid it keeps
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge the joins it keeps
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge what it holds is a copy
+0.0	spec/roguelike/knowledge_spec.cr	Roguelike::Knowledge where somebody was last seen
+0.626	spec/roguelike/levels_spec.cr	floors of the dungeon Game#ascend
+1.372	spec/roguelike/levels_spec.cr	floors of the dungeon Game#descend
+2.159	spec/roguelike/levels_spec.cr	floors of the dungeon Game#dig
+0.279	spec/roguelike/levels_spec.cr	floors of the dungeon Game.dug
+0.285	spec/roguelike/levels_spec.cr	floors of the dungeon Loot
+1.399	spec/roguelike/levels_spec.cr	floors of the dungeon Spawns
+0.0	spec/roguelike/levels_spec.cr	floors of the dungeon World
+0.613	spec/roguelike/levels_spec.cr	floors of the dungeon a save
+8.849	spec/roguelike/levels_spec.cr	floors of the dungeon the amulet
+0.001	spec/roguelike/levels_spec.cr	floors of the dungeon the rule under the map
+0.731	spec/roguelike/levels_spec.cr	floors of the dungeon the screen
+0.0	spec/roguelike/lighting_spec.cr	Roguelike::Lighting a floor that glows on its own
+0.0	spec/roguelike/lighting_spec.cr	Roguelike::Lighting a floor with an ambient level
+0.0	spec/roguelike/lighting_spec.cr	Roguelike::Lighting a floor with nothing on it
+0.001	spec/roguelike/lighting_spec.cr	Roguelike::Lighting a source bolted to a wall
+0.003	spec/roguelike/lighting_spec.cr	Roguelike::Lighting drawn
+0.0	spec/roguelike/lighting_spec.cr	Roguelike::Lighting one source
+0.015	spec/roguelike/lighting_spec.cr	Roguelike::Lighting poured over another
+0.0	spec/roguelike/lighting_spec.cr	Roguelike::Lighting two sources
+0.0	spec/roguelike/line_spec.cr	Roguelike::Line .between
+0.0	spec/roguelike/line_spec.cr	Roguelike::Line .beyond
+8.472	spec/roguelike/loot_spec.cr	Roguelike::Loot .for
+2.797	spec/roguelike/loot_spec.cr	Roguelike::Loot drawn
+2.984	spec/roguelike/loot_spec.cr	Roguelike::Loot how often a draw comes up
+0.183	spec/roguelike/loot_spec.cr	Roguelike::Loot how well made it is
+0.0	spec/roguelike/loot_spec.cr	Roguelike::Loot plate armor
+0.055	spec/roguelike/loot_spec.cr	Roguelike::Loot the level of what a monster carries
+0.382	spec/roguelike/loot_spec.cr	Roguelike::Loot the share of healing potions that are minor
+0.353	spec/roguelike/loot_spec.cr	Roguelike::Loot which kind a draw comes up with
+0.001	spec/roguelike/lore_spec.cr	Roguelike::Lore #known?
+0.003	spec/roguelike/lore_spec.cr	Roguelike::Lore #name
+0.001	spec/roguelike/lore_spec.cr	Roguelike::Lore #revealed
+0.001	spec/roguelike/lore_spec.cr	Roguelike::Lore .roll
+0.0	spec/roguelike/lore_spec.cr	Roguelike::Lore serialization
+0.093	spec/roguelike/lore_spec.cr	Roguelike::Lore the game
+5.739	spec/roguelike/matchup_spec.cr	Roguelike::Trial::Matchup .cell
+0.182	spec/roguelike/matchup_spec.cr	Roguelike::Trial::Matchup .fight
+4.016	spec/roguelike/matchup_spec.cr	Roguelike::Trial::Matchup .play
+0.001	spec/roguelike/matchup_spec.cr	Roguelike::Trial::Matchup KITS
+0.121	spec/roguelike/matchup_spec.cr	Roguelike::Trial::Matchup a band
+0.0	spec/roguelike/meal_spec.cr	the food eaten next
+0.002	spec/roguelike/message_log_spec.cr	Roguelike::MessageLog #add
+0.0	spec/roguelike/message_log_spec.cr	Roguelike::MessageLog serialization
+0.0	spec/roguelike/missile_wear_spec.cr	missiles wearing out Game.wear_chance
+0.027	spec/roguelike/missile_wear_spec.cr	missiles wearing out a blessed arrow
+0.007	spec/roguelike/missile_wear_spec.cr	missiles wearing out a damaged arrow
+0.0	spec/roguelike/missile_wear_spec.cr	missiles wearing out a damaged arrow and a sound one
+0.006	spec/roguelike/missile_wear_spec.cr	missiles wearing out a dart
+0.02	spec/roguelike/missile_wear_spec.cr	missiles wearing out a masterwork arrow
+0.006	spec/roguelike/missile_wear_spec.cr	missiles wearing out a rock
+0.001	spec/roguelike/missile_wear_spec.cr	missiles wearing out a save
+0.014	spec/roguelike/missile_wear_spec.cr	missiles wearing out a sound arrow
+0.013	spec/roguelike/missile_wear_spec.cr	missiles wearing out a stone
+0.0	spec/roguelike/missile_wear_spec.cr	missiles wearing out refilling the quiver
+0.0	spec/roguelike/missile_wear_spec.cr	missiles wearing out the name
+0.0	spec/roguelike/monster_spec.cr	Roguelike::Monster
+0.0	spec/roguelike/monster_spec.cr	Roguelike::Monster being hemmed in
+0.0	spec/roguelike/monster_spec.cr	Roguelike::Monster every species
+0.0	spec/roguelike/monster_spec.cr	Roguelike::Monster hit points
+0.0	spec/roguelike/monster_spec.cr	Roguelike::Monster how a band shares
+0.0	spec/roguelike/monster_spec.cr	Roguelike::Monster how a species chases
+0.0	spec/roguelike/monster_spec.cr	Roguelike::Monster serialization
+0.0	spec/roguelike/monster_spec.cr	Roguelike::Monster the band
+0.0	spec/roguelike/monster_spec.cr	Roguelike::Monster what it knows
+0.003	spec/roguelike/names_spec.cr	Roguelike::Names .free
+0.005	spec/roguelike/names_spec.cr	Roguelike::Names .roll
+0.0	spec/roguelike/noise_spec.cr	Roguelike::Noise .spread
+0.0	spec/roguelike/noise_spec.cr	Roguelike::Noise Roguelike::Noise::Echo
+0.0	spec/roguelike/noise_spec.cr	Roguelike::Noise the sources
+0.0	spec/roguelike/notice_spec.cr	Roguelike::Notice .notices?
+0.0	spec/roguelike/notice_spec.cr	Roguelike::Notice .reach
+0.0	spec/roguelike/notice_spec.cr	Roguelike::Notice .touching?
+0.0	spec/roguelike/notice_spec.cr	Roguelike::Notice .within?
+0.003	spec/roguelike/notice_spec.cr	Roguelike::Notice the matrix
+0.246	spec/roguelike/observation_spec.cr	Roguelike::Observation #to_json
+0.002	spec/roguelike/observation_spec.cr	Roguelike::Observation .of
+0.001	spec/roguelike/observation_spec.cr	Roguelike::Observation a creature made out only as a shape
+0.001	spec/roguelike/observation_spec.cr	Roguelike::Observation a creature the character can see
+0.001	spec/roguelike/observation_spec.cr	Roguelike::Observation a creature the character cannot see
+0.006	spec/roguelike/observation_spec.cr	Roguelike::Observation a fitting
+0.001	spec/roguelike/observation_spec.cr	Roguelike::Observation an item in the pack
+0.001	spec/roguelike/observation_spec.cr	Roguelike::Observation an item lying in view
+0.004	spec/roguelike/observation_spec.cr	Roguelike::Observation an item the character remembers
+0.001	spec/roguelike/observation_spec.cr	Roguelike::Observation an unidentified item in the pack
+0.001	spec/roguelike/observation_spec.cr	Roguelike::Observation the chamber
+0.003	spec/roguelike/observation_spec.cr	Roguelike::Observation the player block
+0.003	spec/roguelike/observation_spec.cr	Roguelike::Observation the remembered map
+0.002	spec/roguelike/observation_spec.cr	Roguelike::Observation the stats of an item
+0.0	spec/roguelike/observation_spec.cr	Roguelike::Observation the visible grid
+0.002	spec/roguelike/observation_spec.cr	Roguelike::Observation what a weapon does
+0.0	spec/roguelike/observation_spec.cr	Roguelike::Observation where armor goes
+0.001	spec/roguelike/options_control_scheme_spec.cr	Roguelike::Options control scheme migration
+0.001	spec/roguelike/options_control_scheme_spec.cr	Roguelike::Options the setting accessors
+0.0	spec/roguelike/options_spec.cr	Roguelike::Options
+0.0	spec/roguelike/options_spec.cr	Roguelike::Options #apply
+0.0	spec/roguelike/options_spec.cr	Roguelike::Options #write
+0.0	spec/roguelike/options_spec.cr	Roguelike::Options .read
+0.0	spec/roguelike/options_spec.cr	Roguelike::Options SETTINGS
+0.0	spec/roguelike/options_spec.cr	Roguelike::Options bar color
+0.001	spec/roguelike/options_spec.cr	Roguelike::Options flag precedence
+0.0	spec/roguelike/options_spec.cr	Roguelike::Options the defaults
+0.0	spec/roguelike/options_spec.cr	Roguelike::Options the pickup rules
+0.0	spec/roguelike/options_spec.cr	Roguelike::Options the tester's name
+0.0	spec/roguelike/pace_spec.cr	Roguelike::Pace #ready?
+0.0	spec/roguelike/pace_spec.cr	Roguelike::Pace #rest
+0.0	spec/roguelike/pace_spec.cr	Roguelike::Pace #settle
+0.0	spec/roguelike/pace_spec.cr	Roguelike::Pace a haste
+0.0	spec/roguelike/pace_spec.cr	Roguelike::Pace a slow
+0.001	spec/roguelike/pace_spec.cr	Roguelike::Pace actions over a stretch of ticks
+0.0	spec/roguelike/pace_spec.cr	Roguelike::Pace written out
+0.178	spec/roguelike/parry_spec.cr	parry effects
+0.011	spec/roguelike/parts_spec.cr	the parts of beasts a death
+0.005	spec/roguelike/parts_spec.cr	the parts of beasts an edible part
+0.0	spec/roguelike/parts_spec.cr	the parts of beasts an inedible part
+0.0	spec/roguelike/parts_spec.cr	the parts of beasts the buffs
+0.016	spec/roguelike/parts_spec.cr	the parts of beasts the table
+0.007	spec/roguelike/pathing_spec.cr	creatures pathing around each other a corridor with a creature standing in it
+0.06	spec/roguelike/pathing_spec.cr	creatures pathing around each other three creatures after a character in a corner
+0.0	spec/roguelike/pickup_spec.cr	the rules of automatic pickup a rule in words
+0.004	spec/roguelike/pickup_spec.cr	the rules of automatic pickup a save and a replay line
+0.001	spec/roguelike/pickup_spec.cr	the rules of automatic pickup better than what is in use
+0.003	spec/roguelike/pickup_spec.cr	the rules of automatic pickup rules of the player's own
+0.003	spec/roguelike/pickup_spec.cr	the rules of automatic pickup the default rules
+0.0	spec/roguelike/pickup_spec.cr	the rules of automatic pickup what a rule can ask
+0.0	spec/roguelike/player_spec.cr	Roguelike::Player
+0.0	spec/roguelike/player_spec.cr	Roguelike::Player #at?
+0.0	spec/roguelike/player_spec.cr	Roguelike::Player #gain
+0.0	spec/roguelike/player_spec.cr	Roguelike::Player #heal
+0.0	spec/roguelike/player_spec.cr	Roguelike::Player #move_to
+0.001	spec/roguelike/player_spec.cr	Roguelike::Player derived stats
+0.0	spec/roguelike/player_spec.cr	Roguelike::Player hit points
+0.0	spec/roguelike/player_spec.cr	Roguelike::Player serialization
+0.0	spec/roguelike/pursuit_spec.cr	Roguelike::Pursuit Roguelike::Pursuit::Action
+0.001	spec/roguelike/pursuit_spec.cr	Roguelike::Pursuit a creature beside the character with a bandmate behind it
+0.001	spec/roguelike/pursuit_spec.cr	Roguelike::Pursuit a creature standing beside the character
+0.0	spec/roguelike/pursuit_spec.cr	Roguelike::Pursuit a creature standing where it last saw them
+0.001	spec/roguelike/pursuit_spec.cr	Roguelike::Pursuit a creature that does not path
+0.0	spec/roguelike/pursuit_spec.cr	Roguelike::Pursuit a creature that has never seen the character
+0.002	spec/roguelike/pursuit_spec.cr	Roguelike::Pursuit a creature that paths
+0.001	spec/roguelike/pursuit_spec.cr	Roguelike::Pursuit a creature that puts a foot wrong
+0.0	spec/roguelike/quiver_memory_spec.cr	the quiver remembering its ammunition Remembered
+0.001	spec/roguelike/quiver_memory_spec.cr	the quiver remembering its ammunition emptying the quiver
+0.001	spec/roguelike/quiver_memory_spec.cr	the quiver remembering its ammunition forgetting
+0.0	spec/roguelike/quiver_memory_spec.cr	the quiver remembering its ammunition picking up with ,
+0.002	spec/roguelike/quiver_memory_spec.cr	the quiver remembering its ammunition refilling from the pack
+0.001	spec/roguelike/quiver_memory_spec.cr	the quiver remembering its ammunition serialization
+0.001	spec/roguelike/quiver_memory_spec.cr	the quiver remembering its ammunition walking over ammunition
+0.001	spec/roguelike/quiver_switch_spec.cr	the quiver switching back to better ammunition a curse
+0.001	spec/roguelike/quiver_switch_spec.cr	the quiver switching back to better ammunition serialization
+0.001	spec/roguelike/quiver_switch_spec.cr	the quiver switching back to better ammunition the item type
+0.004	spec/roguelike/quiver_switch_spec.cr	the quiver switching back to better ammunition the owner's case
+0.002	spec/roguelike/quiver_switch_spec.cr	the quiver switching back to better ammunition the player's own choice
+0.001	spec/roguelike/quiver_switch_spec.cr	the quiver switching back to better ammunition three stacks
+0.0	spec/roguelike/quiver_throw_spec.cr	throwing from the quiver enemies
+0.002	spec/roguelike/quiver_throw_spec.cr	throwing from the quiver firing
+0.0	spec/roguelike/quiver_throw_spec.cr	throwing from the quiver readying
+0.0	spec/roguelike/quiver_throw_spec.cr	throwing from the quiver refilling
+0.001	spec/roguelike/quiver_throw_spec.cr	throwing from the quiver refusals
+0.0	spec/roguelike/quiver_throw_spec.cr	throwing from the quiver the actions a client is offered
+0.001	spec/roguelike/ranged_spec.cr	monsters that shoot Game#clear_shot?
+0.002	spec/roguelike/ranged_spec.cr	monsters that shoot a goblin scout
+0.001	spec/roguelike/ranged_spec.cr	monsters that shoot a save file
+0.044	spec/roguelike/ranged_spec.cr	monsters that shoot an orc archer
+0.001	spec/roguelike/ranged_spec.cr	monsters that shoot deciding
+0.0	spec/roguelike/ranged_spec.cr	monsters that shoot the kinds
+0.001	spec/roguelike/ranged_spec.cr	monsters that shoot what the character is told
+0.082	spec/roguelike/ranged_spec.cr	monsters that shoot what they carry
+0.0	spec/roguelike/regard_spec.cr	how well something is made out Roguelike::Regard
+0.0	spec/roguelike/regard_spec.cr	how well something is made out Roguelike::Regards
+0.007	spec/roguelike/regard_spec.cr	how well something is made out a closer look
+0.0	spec/roguelike/regard_spec.cr	how well something is made out a creature
+0.007	spec/roguelike/regard_spec.cr	how well something is made out a saved character
+0.001	spec/roguelike/regard_spec.cr	how well something is made out an item lying on the floor
+0.001	spec/roguelike/regard_spec.cr	how well something is made out naming
+0.007	spec/roguelike/regeneration_spec.cr	regeneration constitution
+0.004	spec/roguelike/regeneration_spec.cr	regeneration the count itself
+0.011	spec/roguelike/regeneration_spec.cr	regeneration when something hurts the character
+0.018	spec/roguelike/regeneration_spec.cr	regeneration while nothing has hurt the character
+0.0	spec/roguelike/repair_spec.cr	a scroll of repair read blessed
+0.001	spec/roguelike/repair_spec.cr	a scroll of repair read cursed
+0.001	spec/roguelike/repair_spec.cr	a scroll of repair read on what is damaged
+0.0	spec/roguelike/repair_spec.cr	a scroll of repair the reading itself
+6.311	spec/roguelike/replay_carry_spec.cr	a replay log carried across a save
+0.0	spec/roguelike/replay_carry_spec.cr	a replay log carried across a save .pattern_for
+0.004	spec/roguelike/replay_display_preferences_spec.cr	replay display preferences
+0.64	spec/roguelike/replay_dump_spec.cr	Roguelike::Replay::Dump a run that no longer plays out the way it was recorded
+1.046	spec/roguelike/replay_dump_spec.cr	Roguelike::Replay::Dump what it writes
+2.796	spec/roguelike/replay_events_spec.cr	Roguelike::Replay::Backfill
+1.523	spec/roguelike/replay_events_spec.cr	Roguelike::Replay::Backfill a run that spans versions
+2.78	spec/roguelike/replay_export_spec.cr	Roguelike::Replay::Export a run that no longer plays out the way it was recorded
+0.609	spec/roguelike/replay_export_spec.cr	Roguelike::Replay::Export the report
+5.521	spec/roguelike/replay_export_spec.cr	Roguelike::Replay::Export what it writes
+0.16	spec/roguelike/replay_gzip_spec.cr	a gzipped replay log
+0.295	spec/roguelike/replay_names_spec.cr	the names in a replay's header
+4.265	spec/roguelike/replay_playback_spec.cr	Roguelike::Replay::PlaybackCursor
+0.639	spec/roguelike/replay_save_spec.cr	Roguelike::Replay::Saving replay save
+0.126	spec/roguelike/replay_save_spec.cr	Roguelike::Replay::Saving the offered name
+1.05	spec/roguelike/replay_save_spec.cr	Roguelike::Replay::Saving the viewer's S key
+0.968	spec/roguelike/replay_save_spec.cr	Roguelike::Replay::Saving verification
+1.293	spec/roguelike/replay_save_spec.cr	Roguelike::Replay::Saving writing
+1.619	spec/roguelike/replay_save_spec.cr	a disqualified run
+0.0	spec/roguelike/replay_snapshot_spec.cr	Roguelike::Replay::Snapshot .find
+4.255	spec/roguelike/replay_snapshot_spec.cr	Roguelike::Replay::Snapshot a replay of the log
+0.608	spec/roguelike/replay_snapshot_spec.cr	Roguelike::Replay::Snapshot an upload
+1.365	spec/roguelike/replay_snapshot_spec.cr	Roguelike::Replay::Snapshot at a load
+0.699	spec/roguelike/replay_snapshot_spec.cr	Roguelike::Replay::Snapshot before snapshots
+0.575	spec/roguelike/replay_spec.cr	Roguelike::Replay a build whose draw sequences have moved
+1.643	spec/roguelike/replay_spec.cr	Roguelike::Replay a file this cannot read
+0.986	spec/roguelike/replay_spec.cr	Roguelike::Replay a file with no footer
+0.336	spec/roguelike/replay_spec.cr	Roguelike::Replay a line of a kind this does not play back
+1.476	spec/roguelike/replay_spec.cr	Roguelike::Replay a recorded run
+0.46	spec/roguelike/replay_spec.cr	Roguelike::Replay a replay recorded with canonical fingerprints
+1.823	spec/roguelike/replay_spec.cr	Roguelike::Replay a run played at the keyboard
+0.783	spec/roguelike/replay_spec.cr	Roguelike::Replay a run that differs
+0.206	spec/roguelike/replay_spec.cr	Roguelike::Replay a run the seed does not rebuild
+0.332	spec/roguelike/replay_spec.cr	Roguelike::Replay a seed above Int64::MAX
+0.203	spec/roguelike/replay_spec.cr	Roguelike::Replay the replay that ships with the specs
+0.0	spec/roguelike/replay_spec.cr	Roguelike::Replay where the file goes
+0.288	spec/roguelike/replay_upgrade_spec.cr	Roguelike::Replay::Upgrade a file of an earlier format
+5.802	spec/roguelike/replay_upgrade_spec.cr	Roguelike::Replay::Upgrade a file whose fingerprints this build does not take
+0.335	spec/roguelike/replay_upgrade_spec.cr	Roguelike::Replay::Upgrade the checkpoint spacing
+0.757	spec/roguelike/replay_upgrade_spec.cr	Roguelike::Replay::Upgrade the settings it borrows
+0.215	spec/roguelike/replay_view_spec.cr	Roguelike::Replay::Viewer a run this build plays differently
+0.901	spec/roguelike/replay_view_spec.cr	Roguelike::Replay::Viewer going back
+0.61	spec/roguelike/replay_view_spec.cr	Roguelike::Replay::Viewer going forward
+0.332	spec/roguelike/replay_view_spec.cr	Roguelike::Replay::Viewer going to a turn
+0.167	spec/roguelike/replay_view_spec.cr	Roguelike::Replay::Viewer opening a file
+0.092	spec/roguelike/replay_view_spec.cr	Roguelike::Replay::Viewer the snapshots
+0.742	spec/roguelike/replay_view_spec.cr	watching a recorded run the banner
+0.305	spec/roguelike/replay_view_spec.cr	watching a recorded run the speed
+1.253	spec/roguelike/replay_view_spec.cr	watching a recorded run the transport
+0.535	spec/roguelike/replay_view_spec.cr	watching a recorded run what it writes
+0.33	spec/roguelike/replay_view_spec.cr	watching a recorded run what the keyboard does not reach
+0.001	spec/roguelike/resizing_spec.cr	an oil of resizing
+0.14	spec/roguelike/restack_spec.cr	restacking the pack a replay
+0.001	spec/roguelike/restack_spec.cr	restacking the pack a save
+0.001	spec/roguelike/restack_spec.cr	restacking the pack arrows that differ in a hidden blessing
+0.001	spec/roguelike/restack_spec.cr	restacking the pack stacks that still differ
+0.0	spec/roguelike/restack_spec.cr	restacking the pack the message
+0.0	spec/roguelike/restack_spec.cr	restacking the pack unidentified potions
+0.0	spec/roguelike/resting_spec.cr	resting a rest that cannot start
+0.001	spec/roguelike/resting_spec.cr	resting a rest that is stopped
+0.004	spec/roguelike/resting_spec.cr	resting a rest that runs its course
+0.285	spec/roguelike/resting_spec.cr	resting the record of a rest
+0.0	spec/roguelike/rng_spec.cr	Roguelike::Rng #below
+0.0	spec/roguelike/rng_spec.cr	Roguelike::Rng #derive
+0.0	spec/roguelike/rng_spec.cr	Roguelike::Rng #to_s
+0.0	spec/roguelike/rng_spec.cr	Roguelike::Rng .for
+0.0	spec/roguelike/rng_spec.cr	Roguelike::Rng reproducibility
+0.0	spec/roguelike/rng_spec.cr	Roguelike::Rng the Random surface
+0.0	spec/roguelike/route_spec.cr	Roguelike::Route .apart
+0.001	spec/roguelike/route_spec.cr	Roguelike::Route .chosen
+0.001	spec/roguelike/route_spec.cr	Roguelike::Route .known
+0.0	spec/roguelike/route_spec.cr	Roguelike::Route .limit
+0.0	spec/roguelike/route_spec.cr	Roguelike::Route .nearest
+0.001	spec/roguelike/route_spec.cr	Roguelike::Route .over
+0.001	spec/roguelike/route_spec.cr	Roguelike::Route the way a route goes
+0.935	spec/roguelike/run_names_spec.cr	the names of the dungeon and the amulet
+0.743	spec/roguelike/run_names_spec.cr	the names of the dungeon and the amulet a save
+0.272	spec/roguelike/run_names_spec.cr	the names of the dungeon and the amulet the line a new run's log starts with
+0.013	spec/roguelike/running_spec.cr	running Game#run
+0.0	spec/roguelike/running_spec.cr	running Running
+0.022	spec/roguelike/running_spec.cr	running drawn
+0.004	spec/roguelike/running_spec.cr	running following a corridor
+0.196	spec/roguelike/running_spec.cr	running length
+0.004	spec/roguelike/running_spec.cr	running walking beside a wall
+0.0	spec/roguelike/save_spec.cr	Roguelike::Save .slug
+0.0	spec/roguelike/save_spec.cr	Roguelike::Save .state_home
+0.015	spec/roguelike/save_spec.cr	Roguelike::Save Save::Store
+0.001	spec/roguelike/save_spec.cr	Roguelike::Save a saved run
+0.007	spec/roguelike/schedule_spec.cr	the tick loop a creature at the character's speed
+0.001	spec/roguelike/schedule_spec.cr	the tick loop a creature that is asleep
+0.003	spec/roguelike/schedule_spec.cr	the tick loop an action of more than one tick
+0.001	spec/roguelike/schedule_spec.cr	the tick loop one action of the character
+0.241	spec/roguelike/schedule_spec.cr	the tick loop the speed of each species
+0.05	spec/roguelike/schedule_spec.cr	the tick loop walking away from something
+0.001	spec/roguelike/schedule_spec.cr	the tick loop written out
+0.002	spec/roguelike/scrolls_spec.cr	the scrolls that detect, darken, blind and move a scroll of blindness
+0.019	spec/roguelike/scrolls_spec.cr	the scrolls that detect, darken, blind and move a scroll of darkness
+0.003	spec/roguelike/scrolls_spec.cr	the scrolls that detect, darken, blind and move a scroll of item detection
+0.009	spec/roguelike/scrolls_spec.cr	the scrolls that detect, darken, blind and move a scroll of minor teleport
+0.002	spec/roguelike/scrolls_spec.cr	the scrolls that detect, darken, blind and move a scroll of treasure detection
+0.001	spec/roguelike/scrolls_spec.cr	the scrolls that detect, darken, blind and move being blind
+0.845	spec/roguelike/session_focus_spec.cr	a session and the window's focus
+1.209	spec/roguelike/session_size_spec.cr	a session with its size capped
+0.0	spec/roguelike/shooting_spec.cr	shooting and throwing Game#cannot_fire
+0.002	spec/roguelike/shooting_spec.cr	shooting and throwing Game#fire
+0.002	spec/roguelike/shooting_spec.cr	shooting and throwing Game#on_flight
+0.0	spec/roguelike/shooting_spec.cr	shooting and throwing Game#reachable?
+0.002	spec/roguelike/shooting_spec.cr	shooting and throwing Game#throw
+0.008	spec/roguelike/shooting_spec.cr	shooting and throwing hitting a creature with a shot
+0.0	spec/roguelike/shooting_spec.cr	shooting and throwing how far a thing goes
+0.0	spec/roguelike/shooting_spec.cr	shooting and throwing serialization
+0.0	spec/roguelike/sight_cache_spec.cr	holding a field of view a character who cannot see
+0.0	spec/roguelike/sight_cache_spec.cr	holding a field of view a run read back
+0.0	spec/roguelike/sight_cache_spec.cr	holding a field of view asking twice
+0.001	spec/roguelike/sight_cache_spec.cr	holding a field of view what makes it work the answer out again
+0.0	spec/roguelike/silhouette_spec.cr	seeing a creature against the light a creature in a lit doorway
+0.0	spec/roguelike/silhouette_spec.cr	seeing a creature against the light a creature on a dark square
+0.0	spec/roguelike/silhouette_spec.cr	seeing a creature against the light a creature on a lit square
+0.0	spec/roguelike/silhouette_spec.cr	seeing a creature against the light drawn
+0.0	spec/roguelike/silhouette_spec.cr	seeing a creature against the light the square the viewer stands on
+0.0	spec/roguelike/silhouette_spec.cr	seeing a creature against the light through the game
+0.0	spec/roguelike/silhouette_spec.cr	seeing a creature against the light which square the light is on
+0.0	spec/roguelike/slot_spec.cr	Roguelike::Slot #accepts?
+0.0	spec/roguelike/slot_spec.cr	Roguelike::Slot .for an item
+0.0	spec/roguelike/slot_spec.cr	Roguelike::Slot the two groups
+0.0	spec/roguelike/slot_spec.cr	Roguelike::Slot the words
+0.001	spec/roguelike/sort_key_spec.cr	Roguelike::Lore#sort_key
+0.001	spec/roguelike/sort_key_spec.cr	Roguelike::Lore#sort_key an item nobody has found out
+0.0	spec/roguelike/span_spec.cr	Roguelike::Span #mean
+0.0	spec/roguelike/span_spec.cr	Roguelike::Span #roll
+0.0	spec/roguelike/span_spec.cr	Roguelike::Span #to_s
+0.0	spec/roguelike/span_spec.cr	Roguelike::Span .new
+0.0	spec/roguelike/span_spec.cr	Roguelike::Span .whole
+0.0	spec/roguelike/span_spec.cr	Roguelike::Spread #draw
+0.008	spec/roguelike/speed_items_spec.cr	the potion and the two scrolls that change a speed a potion of haste
+0.002	spec/roguelike/speed_items_spec.cr	the potion and the two scrolls that change a speed a scroll of haste monster
+0.003	spec/roguelike/speed_items_spec.cr	the potion and the two scrolls that change a speed a scroll of slow monster
+0.004	spec/roguelike/speed_items_spec.cr	the potion and the two scrolls that change a speed what a creature at another speed does
+0.22	spec/roguelike/stat_events_spec.cr	Roguelike::Event::StatChanged
+0.0	spec/roguelike/state_isolation_spec.cr	the suite's state directory
+0.0	spec/roguelike/strike_spec.cr	Combat.accuracy
+0.0	spec/roguelike/strike_spec.cr	Combat.hit_chance
+0.0	spec/roguelike/strike_spec.cr	Combat.resolve DR
+0.0	spec/roguelike/strike_spec.cr	Combat.resolve a bolt
+0.0	spec/roguelike/strike_spec.cr	Combat.resolve crit
+0.0	spec/roguelike/strike_spec.cr	Combat.resolve damage
+0.0	spec/roguelike/strike_spec.cr	Combat.resolve deflect
+0.0	spec/roguelike/strike_spec.cr	Combat.resolve dodge
+0.0	spec/roguelike/strike_spec.cr	Combat.resolve lucky
+0.0	spec/roguelike/strike_spec.cr	Combat.resolve parry
+0.0	spec/roguelike/strike_spec.cr	Combat.resolve parry effects
+0.0	spec/roguelike/strike_spec.cr	Combat.resolve the largest inputs
+0.0	spec/roguelike/strike_spec.cr	Combat.resolve to hit
+0.011	spec/roguelike/strike_spec.cr	the combat vectors
+0.0	spec/roguelike/submit/progress_spec.cr	Roguelike::Submit::Progress .line
+0.0	spec/roguelike/submit/progress_spec.cr	Roguelike::Submit::Progress Progress::Counter
+0.0	spec/roguelike/submit/progress_spec.cr	Roguelike::Submit::Progress Progress::Reporter
+0.0	spec/roguelike/submit_spec.cr	Roguelike::Submit .arrange
+0.0	spec/roguelike/submit_spec.cr	Roguelike::Submit .flush
+1.654	spec/roguelike/submit_spec.cr	Roguelike::Submit .log_id
+0.008	spec/roguelike/submit_spec.cr	Roguelike::Submit Submit::Client
+0.0	spec/roguelike/submit_spec.cr	Roguelike::Submit Submit::Consent
+0.14	spec/roguelike/submit_spec.cr	Roguelike::Submit Submit::Meta
+6.668	spec/roguelike/submit_spec.cr	Roguelike::Submit Submit::Parcel
+15.777	spec/roguelike/submit_spec.cr	Roguelike::Submit packing while a run is played
+0.0	spec/roguelike/sustenance_spec.cr	Roguelike::Sustenance
+0.0	spec/roguelike/sustenance_spec.cr	Roguelike::Sustenance #death
+0.0	spec/roguelike/sustenance_spec.cr	Roguelike::Sustenance #drink
+0.0	spec/roguelike/sustenance_spec.cr	Roguelike::Sustenance #drink_due?
+0.0	spec/roguelike/sustenance_spec.cr	Roguelike::Sustenance #eat
+0.0	spec/roguelike/sustenance_spec.cr	Roguelike::Sustenance #hunger_stage
+0.0	spec/roguelike/sustenance_spec.cr	Roguelike::Sustenance #quench and #slake
+0.0	spec/roguelike/sustenance_spec.cr	Roguelike::Sustenance #refill
+0.0	spec/roguelike/sustenance_spec.cr	Roguelike::Sustenance #thirst_stage
+0.0	spec/roguelike/sustenance_spec.cr	Roguelike::Sustenance #tick
+0.001	spec/roguelike/sustenance_spec.cr	Roguelike::Sustenance a save
+0.0	spec/roguelike/sustenance_spec.cr	Roguelike::Sustenance effects
+0.0	spec/roguelike/sustenance_spec.cr	Roguelike::Sustenance severity
+0.0	spec/roguelike/sustenance_time_spec.cr	time shown for food and water #food_left
+0.0	spec/roguelike/sustenance_time_spec.cr	time shown for food and water #water_left
+0.0	spec/roguelike/sustenance_time_spec.cr	time shown for food and water FoodBag.feeds
+0.0	spec/roguelike/sustenance_time_spec.cr	time shown for food and water FoodBag.turning
+0.0	spec/roguelike/sustenance_time_spec.cr	time shown for food and water Sustenance.approximate
+0.0	spec/roguelike/sustenance_time_spec.cr	time shown for food and water Sustenance.rough
+0.0	spec/roguelike/sustenance_time_spec.cr	time shown for food and water the times at the new thresholds
+0.301	spec/roguelike/swap_spec.cr	wielding and wearing by one key
+0.82	spec/roguelike/swarms_spec.cr	ants, jellies and flanking a band of ants
+0.025	spec/roguelike/swarms_spec.cr	ants, jellies and flanking a character with attackers on opposite sides
+0.168	spec/roguelike/swarms_spec.cr	ants, jellies and flanking a fight with ants
+1.785	spec/roguelike/swarms_spec.cr	ants, jellies and flanking a jelly
+0.039	spec/roguelike/swarms_spec.cr	ants, jellies and flanking a save
+0.0	spec/roguelike/swarms_spec.cr	ants, jellies and flanking the flanking rule
+0.055	spec/roguelike/swing_cost_spec.cr	what a blow costs a monster's natural attack
+0.0	spec/roguelike/swing_cost_spec.cr	what a blow costs a shot and a throw
+0.072	spec/roguelike/swing_cost_spec.cr	what a blow costs the character's swing
+0.0	spec/roguelike/swing_cost_spec.cr	what a blow costs the table
+0.008	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid #avoid
+0.001	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid #background
+0.098	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid #cell_at
+0.003	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid #center_on
+0.0	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid #draw
+0.006	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid #reveal
+0.004	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid #screen_of
+0.002	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid #scroll_by
+0.004	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid #scroll_to
+0.002	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid #view_of
+0.001	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid a Scrollbar over one
+0.001	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid a field smaller than the window
+0.002	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid a window that changed size
+0.002	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid drawn
+0.004	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid the keyboard
+0.001	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid the wheel
+0.004	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid the window
+0.003	spec/roguelike/termbuf_ext/cell_grid_spec.cr	TermBuf::Widgets::CellGrid what it asks its source
+0.0	spec/roguelike/termbuf_ext/cells_spec.cr	TermBuf::Widgets::Cells .from
+0.0	spec/roguelike/termbuf_ext/cells_spec.cr	TermBuf::Widgets::Cells .of
+0.0	spec/roguelike/termbuf_ext/eased_scroll_spec.cr	TermBuf::Widgets::EasedScroll
+0.001	spec/roguelike/termbuf_ext/entry_spec.cr	TermBuf::Widgets::Entry
+0.005	spec/roguelike/termbuf_ext/entry_spec.cr	TermBuf::Widgets::Entry #ask
+0.001	spec/roguelike/termbuf_ext/entry_spec.cr	TermBuf::Widgets::Entry #cancel
+0.001	spec/roguelike/termbuf_ext/entry_spec.cr	TermBuf::Widgets::Entry #fit_into
+0.005	spec/roguelike/termbuf_ext/entry_spec.cr	TermBuf::Widgets::Entry typing
+0.002	spec/roguelike/termbuf_ext/list_editor_spec.cr	TermBuf::Widgets::ListEditor
+0.006	spec/roguelike/termbuf_ext/menu_navigation_spec.cr	TermBuf::Widgets::Menu
+0.002	spec/roguelike/termbuf_ext/menu_spec.cr	TermBuf::Widgets::Menu a faint row
+0.006	spec/roguelike/termbuf_ext/menu_spec.cr	TermBuf::Widgets::Menu a screen that changed size
+0.002	spec/roguelike/termbuf_ext/menu_spec.cr	TermBuf::Widgets::Menu picking a row
+0.009	spec/roguelike/termbuf_ext/menu_spec.cr	TermBuf::Widgets::Menu scrolling sideways
+0.005	spec/roguelike/termbuf_ext/menu_spec.cr	TermBuf::Widgets::Menu the height of the box
+0.006	spec/roguelike/termbuf_ext/menu_spec.cr	TermBuf::Widgets::Menu the highlight
+0.012	spec/roguelike/termbuf_ext/menu_spec.cr	TermBuf::Widgets::Menu the highlight on a row that cannot be picked
+0.009	spec/roguelike/termbuf_ext/menu_spec.cr	TermBuf::Widgets::Menu the marks on the highlighted row
+0.003	spec/roguelike/termbuf_ext/menu_spec.cr	TermBuf::Widgets::Menu the row of page names
+0.011	spec/roguelike/termbuf_ext/menu_spec.cr	TermBuf::Widgets::Menu the width of the box
+0.008	spec/roguelike/termbuf_ext/menu_spec.cr	TermBuf::Widgets::Menu what the highlight covers
+0.001	spec/roguelike/termbuf_ext/pager_spec.cr	TermBuf::Widgets::Pager #resize
+0.0	spec/roguelike/termbuf_ext/pager_spec.cr	TermBuf::Widgets::Pager a line longer than the pane
+0.0	spec/roguelike/termbuf_ext/pager_spec.cr	TermBuf::Widgets::Pager a sampled frame
+0.002	spec/roguelike/termbuf_ext/pager_spec.cr	TermBuf::Widgets::Pager a source that drops its oldest lines
+0.0	spec/roguelike/termbuf_ext/pager_spec.cr	TermBuf::Widgets::Pager accents
+0.001	spec/roguelike/termbuf_ext/pager_spec.cr	TermBuf::Widgets::Pager at the end
+0.0	spec/roguelike/termbuf_ext/pager_spec.cr	TermBuf::Widgets::Pager fewer lines than the pane
+0.001	spec/roguelike/termbuf_ext/pager_spec.cr	TermBuf::Widgets::Pager scrolling back
+0.0	spec/roguelike/termbuf_ext/pager_spec.cr	TermBuf::Widgets::Pager the badge
+0.0	spec/roguelike/termbuf_ext/pager_spec.cr	TermBuf::Widgets::Pager with nothing to show
+0.001	spec/roguelike/termbuf_ext/pills_spec.cr	TermBuf::Widgets::Pills
+0.011	spec/roguelike/termbuf_ext/prompt_navigation_spec.cr	TermBuf::Widgets::Prompt
+0.002	spec/roguelike/termbuf_ext/prompt_spec.cr	TermBuf::Widgets::Prompt #ask
+0.0	spec/roguelike/termbuf_ext/prompt_spec.cr	TermBuf::Widgets::Prompt #cancel
+0.001	spec/roguelike/termbuf_ext/prompt_spec.cr	TermBuf::Widgets::Prompt a second question
+0.002	spec/roguelike/termbuf_ext/prompt_spec.cr	TermBuf::Widgets::Prompt answering
+0.0	spec/roguelike/termbuf_ext/prompt_spec.cr	TermBuf::Widgets::Prompt before a question
+0.0	spec/roguelike/termbuf_ext/ramp_spec.cr	TermBuf::Widgets::Ramp
+0.0	spec/roguelike/termbuf_ext/ramp_spec.cr	TermBuf::Widgets::Ramp a ramp of one step
+0.0	spec/roguelike/termbuf_ext/ramp_spec.cr	TermBuf::Widgets::Ramp between the ends
+0.0	spec/roguelike/termbuf_ext/ramp_spec.cr	TermBuf::Widgets::Ramp how many styles it makes
+0.0	spec/roguelike/termbuf_ext/ramp_spec.cr	TermBuf::Widgets::Ramp the ends
+0.0	spec/roguelike/termbuf_ext/ramp_spec.cr	TermBuf::Widgets::Ramp what it leaves alone
+0.0	spec/roguelike/termbuf_ext/recurring_timer_spec.cr	TermBuf::Widgets::RecurringTimer
+0.0	spec/roguelike/termbuf_ext/rule_bar_spec.cr	TermBuf::Widgets::RuleBar
+0.0	spec/roguelike/termbuf_ext/sampled_scroll_spec.cr	TermBuf::Widgets::SampledScroll
+0.001	spec/roguelike/termbuf_ext/section_spec.cr	TermBuf::Widgets::Section
+0.0	spec/roguelike/termbuf_ext/tint_spec.cr	TermBuf::Widgets::Tint
+0.0	spec/roguelike/termbuf_ext/value_menu_spec.cr	TermBuf::Widgets::ValueMenu
+0.07	spec/roguelike/terminal_info_spec.cr	TermBuf::TerminalInfo .ancestors
+0.425	spec/roguelike/terminal_info_spec.cr	TermBuf::TerminalInfo .gather
+0.0	spec/roguelike/terminal_info_spec.cr	TermBuf::TerminalInfo Screen.too_few_colors
+0.0	spec/roguelike/terrain_spec.cr	Roguelike::Terrain .from_mark
+0.0	spec/roguelike/terrain_spec.cr	Roguelike::Terrain the groups
+0.0	spec/roguelike/terrain_spec.cr	Roguelike::Terrain the table
+0.0	spec/roguelike/terrain_spec.cr	Roguelike::Terrain what gets in the way
+0.001	spec/roguelike/tester_spec.cr	Roguelike::Tester .arrange
+0.339	spec/roguelike/tester_spec.cr	Roguelike::Tester in the replay header
+0.118	spec/roguelike/tester_spec.cr	Roguelike::Tester in the upload meta
+0.173	spec/roguelike/tester_spec.cr	Roguelike::Tester the first-launch question
+0.0	spec/roguelike/tester_spec.cr	Roguelike::Tester the flags
+0.058	spec/roguelike/threat_spec.cr	the creature last fought the bar in the sidebar
+0.0	spec/roguelike/threat_spec.cr	the creature last fought the colors
+0.003	spec/roguelike/threat_spec.cr	the creature last fought through a save
+0.003	spec/roguelike/threat_spec.cr	the creature last fought what it reads
+0.007	spec/roguelike/threat_spec.cr	the creature last fought what raises it
+0.003	spec/roguelike/threat_spec.cr	the creature last fought when it goes away
+0.0	spec/roguelike/tls_spec.cr	Roguelike::Tls .bundle
+0.008	spec/roguelike/tls_spec.cr	Roguelike::Tls .client
+0.009	spec/roguelike/tls_spec.cr	Roguelike::Tls .context
+0.102	spec/roguelike/trial_spec.cr	Roguelike::Trial .kit
+1.41	spec/roguelike/trial_spec.cr	Roguelike::Trial .play
+0.986	spec/roguelike/trial_spec.cr	Roguelike::Trial Roguelike::Trial::Bot
+0.874	spec/roguelike/trial_spec.cr	Roguelike::Trial Roguelike::Trial::Cautious
+0.0	spec/roguelike/trial_spec.cr	Roguelike::Trial Roguelike::Trial::Report
+0.989	spec/roguelike/trial_spec.cr	Roguelike::Trial a bot that shuts doors
+0.127	spec/roguelike/ui/aiming_spec.cr	aiming Enter
+0.022	spec/roguelike/ui/aiming_spec.cr	aiming Escape
+0.133	spec/roguelike/ui/aiming_spec.cr	aiming F
+0.067	spec/roguelike/ui/aiming_spec.cr	aiming Tab
+0.105	spec/roguelike/ui/aiming_spec.cr	aiming aiming at a shape against the light
+0.114	spec/roguelike/ui/aiming_spec.cr	aiming choosing a target
+0.09	spec/roguelike/ui/aiming_spec.cr	aiming f
+0.025	spec/roguelike/ui/aiming_spec.cr	aiming f pressed a second time
+0.06	spec/roguelike/ui/aiming_spec.cr	aiming t
+0.016	spec/roguelike/ui/aiming_spec.cr	aiming t pressed while a throw is being aimed
+0.15	spec/roguelike/ui/aiming_spec.cr	aiming the line it draws
+0.022	spec/roguelike/ui/aiming_spec.cr	aiming the movement keys while aiming
+0.046	spec/roguelike/ui/aiming_spec.cr	aiming the other targeting key
+1.158	spec/roguelike/ui/autosave_spec.cr	the save written every few hundred turns
+0.161	spec/roguelike/ui/blessing_spec.cr	reading a scroll of blessing
+0.0	spec/roguelike/ui/blessing_words_spec.cr	Roguelike::Ui::BlessingWords .accents
+0.309	spec/roguelike/ui/blessing_words_spec.cr	Roguelike::Ui::BlessingWords the box of messages
+0.026	spec/roguelike/ui/blessing_words_spec.cr	Roguelike::Ui::BlessingWords the message pane
+0.168	spec/roguelike/ui/budget_lines_spec.cr	the food and water lines
+0.046	spec/roguelike/ui/character_pane_spec.cr	Roguelike::Ui::CharacterPane an empty quiver that remembers its kind
+0.035	spec/roguelike/ui/character_pane_spec.cr	Roguelike::Ui::CharacterPane on the screen
+0.062	spec/roguelike/ui/character_pane_spec.cr	Roguelike::Ui::CharacterPane the equipment rows
+0.122	spec/roguelike/ui/character_pane_spec.cr	Roguelike::Ui::CharacterPane the pack
+0.095	spec/roguelike/ui/character_pane_spec.cr	Roguelike::Ui::CharacterPane the sections
+0.264	spec/roguelike/ui/character_pane_spec.cr	Roguelike::Ui::CharacterPane the temporary effects
+0.268	spec/roguelike/ui/character_pane_spec.cr	Roguelike::Ui::CharacterPane what it writes
+0.0	spec/roguelike/ui/commands_spec.cr	UI command catalog .all
+0.002	spec/roguelike/ui/commands_spec.cr	UI command catalog .available
+0.0	spec/roguelike/ui/console_spec.cr	the debug console on the keyboard ConsolePane.stamp
+0.068	spec/roguelike/ui/console_spec.cr	the debug console on the keyboard what the box says before anything is typed
+0.325	spec/roguelike/ui/console_spec.cr	the debug console on the keyboard with --debug-console
+0.05	spec/roguelike/ui/console_spec.cr	the debug console on the keyboard without --debug-console
+0.355	spec/roguelike/ui/context_menu_spec.cr	the context menu on the map a pending verb
+0.288	spec/roguelike/ui/context_menu_spec.cr	the context menu on the map a right click
+0.561	spec/roguelike/ui/context_menu_spec.cr	the context menu on the map choosing a row
+0.077	spec/roguelike/ui/context_menu_spec.cr	the context menu on the map the examine cursor
+0.046	spec/roguelike/ui/context_menu_spec.cr	the context menu on the map the key hints
+0.068	spec/roguelike/ui/context_menu_spec.cr	the context menu on the map the route
+0.15	spec/roguelike/ui/context_menu_spec.cr	the context menu on the map the rows
+0.014	spec/roguelike/ui/context_menu_spec.cr	the context menu on the map the screen
+0.011	spec/roguelike/ui/control_scheme_picker_spec.cr	Roguelike::Ui::ControlSchemePicker
+0.001	spec/roguelike/ui/control_scheme_setup_spec.cr	Roguelike::Ui::ControlSchemeSetup
+0.0	spec/roguelike/ui/controls_spec.cr	Roguelike::Ui::Controls
+0.077	spec/roguelike/ui/death_spec.cr	the character dying on the screen
+0.0	spec/roguelike/ui/detail_spec.cr	Roguelike::Ui::Detail a shield
+0.0	spec/roguelike/ui/detail_spec.cr	Roguelike::Ui::Detail a weapon
+0.0	spec/roguelike/ui/detail_spec.cr	Roguelike::Ui::Detail an item shown
+0.0	spec/roguelike/ui/detail_spec.cr	Roguelike::Ui::Detail the reference
+0.055	spec/roguelike/ui/doors_spec.cr	doors, stairs and leaving <
+0.038	spec/roguelike/ui/doors_spec.cr	doors, stairs and leaving >
+0.107	spec/roguelike/ui/doors_spec.cr	doors, stairs and leaving Q
+0.096	spec/roguelike/ui/doors_spec.cr	doors, stairs and leaving a door spiked from the far side
+0.292	spec/roguelike/ui/doors_spec.cr	doors, stairs and leaving a question on the screen
+1.027	spec/roguelike/ui/doors_spec.cr	doors, stairs and leaving a whole run on the shipped floor
+0.067	spec/roguelike/ui/doors_spec.cr	doors, stairs and leaving c
+0.053	spec/roguelike/ui/doors_spec.cr	doors, stairs and leaving c on a shut door
+0.028	spec/roguelike/ui/doors_spec.cr	doors, stairs and leaving drawn
+0.113	spec/roguelike/ui/doors_spec.cr	doors, stairs and leaving o
+0.566	spec/roguelike/ui/doors_spec.cr	doors, stairs and leaving the four way junction on the shipped floor
+0.021	spec/roguelike/ui/doors_spec.cr	doors, stairs and leaving walking into a shut door
+1.114	spec/roguelike/ui/drag_pan_spec.cr	dragging the map with the right button
+0.046	spec/roguelike/ui/ending_spec.cr	how a run starts and ends asking for another run
+0.053	spec/roguelike/ui/ending_spec.cr	how a run starts and ends drawn
+0.445	spec/roguelike/ui/ending_spec.cr	how a run starts and ends the name question
+0.111	spec/roguelike/ui/ending_spec.cr	how a run starts and ends the screen a death ends with
+0.039	spec/roguelike/ui/ending_spec.cr	how a run starts and ends the screen a win ends with
+0.018	spec/roguelike/ui/ending_spec.cr	how a run starts and ends the screen leaving ends with
+0.278	spec/roguelike/ui/ending_spec.cr	how a run starts and ends the title screen
+0.084	spec/roguelike/ui/equipment_spec.cr	wielding, wearing and taking off T
+0.106	spec/roguelike/ui/equipment_spec.cr	wielding, wearing and taking off W
+0.043	spec/roguelike/ui/equipment_spec.cr	wielding, wearing and taking off a cursed item
+0.036	spec/roguelike/ui/equipment_spec.cr	wielding, wearing and taking off dropping something readied
+0.052	spec/roguelike/ui/equipment_spec.cr	wielding, wearing and taking off the character pane
+0.048	spec/roguelike/ui/equipment_spec.cr	wielding, wearing and taking off the inventory list
+0.212	spec/roguelike/ui/equipment_spec.cr	wielding, wearing and taking off w
+0.0	spec/roguelike/ui/examine_pane_spec.cr	Roguelike::Ui::ExaminePane #clear
+0.0	spec/roguelike/ui/examine_pane_spec.cr	Roguelike::Ui::ExaminePane #show
+0.001	spec/roguelike/ui/examine_pane_spec.cr	Roguelike::Ui::ExaminePane a creature in the light
+0.0	spec/roguelike/ui/examine_pane_spec.cr	Roguelike::Ui::ExaminePane a shape against the light
+0.0	spec/roguelike/ui/examine_pane_spec.cr	Roguelike::Ui::ExaminePane before anything
+0.043	spec/roguelike/ui/examiner_spec.cr	Roguelike::Ui::Examiner Escape
+0.035	spec/roguelike/ui/examiner_spec.cr	Roguelike::Ui::Examiner before anything has been looked at
+0.078	spec/roguelike/ui/examiner_spec.cr	Roguelike::Ui::Examiner drawn
+0.11	spec/roguelike/ui/examiner_spec.cr	Roguelike::Ui::Examiner the cursor on the map
+0.35	spec/roguelike/ui/examiner_spec.cr	Roguelike::Ui::Examiner the movement keys
+0.216	spec/roguelike/ui/examiner_spec.cr	Roguelike::Ui::Examiner the pointer
+0.167	spec/roguelike/ui/examiner_spec.cr	Roguelike::Ui::Examiner the pointer while the cursor is on the map
+1.307	spec/roguelike/ui/examiner_spec.cr	Roguelike::Ui::Examiner the readout once the game moves on
+0.272	spec/roguelike/ui/examiner_spec.cr	Roguelike::Ui::Examiner the terminal's own cursor
+0.119	spec/roguelike/ui/examiner_spec.cr	Roguelike::Ui::Examiner x
+0.017	spec/roguelike/ui/explore_goal_spec.cr	what the rule under the map says during explore a narrow screen
+1.044	spec/roguelike/ui/explore_goal_spec.cr	what the rule under the map says during explore a replay
+0.067	spec/roguelike/ui/explore_goal_spec.cr	what the rule under the map says during explore a step taken in place
+0.083	spec/roguelike/ui/explore_goal_spec.cr	what the rule under the map says during explore once explore stops
+0.0	spec/roguelike/ui/explore_goal_spec.cr	what the rule under the map says during explore the text for each reason
+0.267	spec/roguelike/ui/explore_goal_spec.cr	what the rule under the map says during explore while explore walks
+0.324	spec/roguelike/ui/explore_page_spec.cr	the explore page of the options screen
+1.021	spec/roguelike/ui/explore_route_spec.cr	the way explore is heading a replay
+0.051	spec/roguelike/ui/explore_route_spec.cr	the way explore is heading a walk that is not an explore
+0.0	spec/roguelike/ui/explore_route_spec.cr	the way explore is heading its color
+0.164	spec/roguelike/ui/explore_route_spec.cr	the way explore is heading once explore stops
+0.114	spec/roguelike/ui/explore_route_spec.cr	the way explore is heading while explore walks
+0.039	spec/roguelike/ui/exploring_spec.cr	exploring and travelling from the keyboard X
+0.235	spec/roguelike/ui/exploring_spec.cr	exploring and travelling from the keyboard _
+0.106	spec/roguelike/ui/exploring_spec.cr	exploring and travelling from the keyboard v
+0.017	spec/roguelike/ui/flame_spec.cr	how a flame is drawn a pane with no flicker
+0.189	spec/roguelike/ui/flame_spec.cr	how a flame is drawn a shape against a flame
+0.137	spec/roguelike/ui/flame_spec.cr	how a flame is drawn a tick of the flame
+0.309	spec/roguelike/ui/flame_spec.cr	how a flame is drawn the style table under a flame
+0.0	spec/roguelike/ui/flame_spec.cr	how a flame is drawn the tint
+0.02	spec/roguelike/ui/flame_spec.cr	how a flame is drawn what the lighting says is on a square
+0.0	spec/roguelike/ui/flicker_spec.cr	Roguelike::Ui::Flicker
+0.001	spec/roguelike/ui/flicker_spec.cr	Roguelike::Ui::Flicker how often one flame moves
+0.0	spec/roguelike/ui/flicker_spec.cr	Roguelike::Ui::Flicker the same seed
+0.0	spec/roguelike/ui/flicker_spec.cr	Roguelike::Ui::Flicker turned off
+0.0	spec/roguelike/ui/flicker_spec.cr	Roguelike::Ui::Flicker two flames
+0.0	spec/roguelike/ui/flicker_spec.cr	Roguelike::Ui::Flicker what moves
+0.0	spec/roguelike/ui/flicker_spec.cr	Roguelike::Ui::Flicker where two pools overlap
+0.051	spec/roguelike/ui/focus_ring_spec.cr	Roguelike::Ui::FocusRing Escape
+0.197	spec/roguelike/ui/focus_ring_spec.cr	Roguelike::Ui::FocusRing Tab
+0.031	spec/roguelike/ui/focus_ring_spec.cr	Roguelike::Ui::FocusRing the game's keys
+0.102	spec/roguelike/ui/focus_ring_spec.cr	Roguelike::Ui::FocusRing the pointer
+0.065	spec/roguelike/ui/focus_ring_spec.cr	Roguelike::Ui::FocusRing the screen at 80 by 24
+0.086	spec/roguelike/ui/focus_ring_spec.cr	Roguelike::Ui::FocusRing the tint
+0.18	spec/roguelike/ui/food_bag_spec.cr	the food bag screen
+0.225	spec/roguelike/ui/food_bag_spec.cr	the food bag screen eating rotten food by hand
+0.117	spec/roguelike/ui/food_bag_spec.cr	the food bag screen the batch keys
+0.096	spec/roguelike/ui/food_bag_spec.cr	the food bag screen the eat key
+0.057	spec/roguelike/ui/food_bag_spec.cr	the food bag screen the first page
+0.291	spec/roguelike/ui/food_bag_spec.cr	the food bag screen the inventory row it goes back to
+0.085	spec/roguelike/ui/food_bag_times_spec.cr	the times on the food bag screen
+0.438	spec/roguelike/ui/fresh_messages_spec.cr	the messages of the current turn the lines of a command
+0.027	spec/roguelike/ui/fresh_messages_spec.cr	the messages of the current turn the log
+0.262	spec/roguelike/ui/fresh_messages_spec.cr	the messages of the current turn the message pane
+1.422	spec/roguelike/ui/help_spec.cr	Roguelike::Ui::Help
+0.172	spec/roguelike/ui/history_spec.cr	the box of messages Ctrl+P
+0.28	spec/roguelike/ui/history_spec.cr	the box of messages the keys inside it
+0.063	spec/roguelike/ui/history_spec.cr	the box of messages while it is up
+0.07	spec/roguelike/ui/hover_box_spec.cr	the hover box a square with a feature
+0.107	spec/roguelike/ui/hover_box_spec.cr	the hover box a square with an enemy
+0.015	spec/roguelike/ui/hover_box_spec.cr	the hover box a square with nothing to list
+0.174	spec/roguelike/ui/hover_box_spec.cr	the hover box coming down
+0.123	spec/roguelike/ui/hover_box_spec.cr	the hover box the dwell
+0.018	spec/roguelike/ui/hover_box_spec.cr	the hover box the game
+0.048	spec/roguelike/ui/hover_box_spec.cr	the hover box the info panel
+0.106	spec/roguelike/ui/hover_box_spec.cr	the hover box the key
+0.017	spec/roguelike/ui/hover_box_spec.cr	the hover box the screen
+0.018	spec/roguelike/ui/hover_box_spec.cr	the hover box where the box goes
+0.124	spec/roguelike/ui/idle_map_spec.cr	a map pane nobody is looking at
+0.055	spec/roguelike/ui/info_panel_spec.cr	Roguelike::Ui::InfoPanel drawn
+0.084	spec/roguelike/ui/info_panel_spec.cr	Roguelike::Ui::InfoPanel the panel
+0.061	spec/roguelike/ui/info_panel_spec.cr	Roguelike::Ui::InfoPanel the remembered state
+0.38	spec/roguelike/ui/info_select_spec.cr	the info panel selection Enter on a row
+0.102	spec/roguelike/ui/info_select_spec.cr	the info panel selection a selected row
+0.063	spec/roguelike/ui/info_select_spec.cr	the info panel selection closing and opening
+0.036	spec/roguelike/ui/info_select_spec.cr	the info panel selection drawn
+0.191	spec/roguelike/ui/info_select_spec.cr	the info panel selection in the rows
+0.116	spec/roguelike/ui/info_select_spec.cr	the info panel selection on the headers
+0.077	spec/roguelike/ui/info_select_spec.cr	the info panel selection scrolling
+0.124	spec/roguelike/ui/info_select_spec.cr	the info panel selection the keys
+0.079	spec/roguelike/ui/info_select_spec.cr	the info panel selection with the pointer
+0.065	spec/roguelike/ui/inventory_spec.cr	picking up and dropping ,
+0.051	spec/roguelike/ui/inventory_spec.cr	picking up and dropping a menu on the screen
+0.039	spec/roguelike/ui/inventory_spec.cr	picking up and dropping d
+0.048	spec/roguelike/ui/inventory_spec.cr	picking up and dropping i
+0.021	spec/roguelike/ui/inventory_spec.cr	picking up and dropping the character pane
+0.055	spec/roguelike/ui/inventory_spec.cr	picking up and dropping the examine pane
+0.024	spec/roguelike/ui/inventory_spec.cr	picking up and dropping the map
+0.032	spec/roguelike/ui/item_search_spec.cr	the item search piles
+0.049	spec/roguelike/ui/item_search_spec.cr	the item search the entries
+0.034	spec/roguelike/ui/item_search_spec.cr	the item search the game
+0.018	spec/roguelike/ui/item_search_spec.cr	the item search the hover box
+0.109	spec/roguelike/ui/item_search_spec.cr	the item search the key
+0.188	spec/roguelike/ui/item_search_spec.cr	the item search the map
+0.137	spec/roguelike/ui/item_search_spec.cr	the item search the panel
+0.0	spec/roguelike/ui/item_search_spec.cr	the item search the words
+0.0	spec/roguelike/ui/item_sort_spec.cr	the sort key in lists of items
+0.11	spec/roguelike/ui/item_sort_spec.cr	the sort key in lists of items in the modern scheme
+0.31	spec/roguelike/ui/item_sort_spec.cr	the sort key in lists of items in the traditional scheme
+0.001	spec/roguelike/ui/keys_spec.cr	Roguelike::Ui::Keys Q
+0.003	spec/roguelike/ui/keys_spec.cr	Roguelike::Ui::Keys the help overlay
+0.036	spec/roguelike/ui/landing_spec.cr	showing a shot once it has landed a creature's arrow
+0.011	spec/roguelike/ui/landing_spec.cr	showing a shot once it has landed a death by arrow
+0.022	spec/roguelike/ui/landing_spec.cr	showing a shot once it has landed a key pressed while a shot is in the air
+0.099	spec/roguelike/ui/landing_spec.cr	showing a shot once it has landed the character's arrow
+0.077	spec/roguelike/ui/landing_spec.cr	showing a shot once it has landed the run
+0.013	spec/roguelike/ui/landing_spec.cr	showing a shot once it has landed two creatures shooting in one turn
+0.069	spec/roguelike/ui/light_spec.cr	light a
+0.009	spec/roguelike/ui/light_spec.cr	light a dungeon with nothing alight
+0.019	spec/roguelike/ui/light_spec.cr	light a room that glows on its own
+0.01	spec/roguelike/ui/light_spec.cr	light a sconce bolted to a wall
+0.019	spec/roguelike/ui/light_spec.cr	light a sconce standing on the floor
+0.038	spec/roguelike/ui/light_spec.cr	light a torch on the floor
+0.039	spec/roguelike/ui/light_spec.cr	light a wall sconce
+0.02	spec/roguelike/ui/light_spec.cr	light drawn
+0.02	spec/roguelike/ui/light_spec.cr	light the map pane
+0.0	spec/roguelike/ui/line_spec.cr	Roguelike::Ui::Line #clear
+0.0	spec/roguelike/ui/line_spec.cr	Roguelike::Ui::Line #draw
+0.0	spec/roguelike/ui/line_spec.cr	Roguelike::Ui::Line #put
+0.0	spec/roguelike/ui/line_spec.cr	Roguelike::Ui::Line #put_right
+0.0	spec/roguelike/ui/line_spec.cr	Roguelike::Ui::Line #text
+0.177	spec/roguelike/ui/log_hold_spec.cr	holding commands while the log has lines to read
+0.042	spec/roguelike/ui/log_hold_spec.cr	holding commands while the log has lines to read with the modern controls
+0.067	spec/roguelike/ui/log_panel_spec.cr	Roguelike::Ui::LogPanel a turn that says more than fits
+0.209	spec/roguelike/ui/log_panel_spec.cr	Roguelike::Ui::LogPanel at the log's cap
+0.062	spec/roguelike/ui/log_panel_spec.cr	Roguelike::Ui::LogPanel drawn
+0.203	spec/roguelike/ui/log_panel_spec.cr	Roguelike::Ui::LogPanel growing on focus
+0.117	spec/roguelike/ui/log_panel_spec.cr	Roguelike::Ui::LogPanel jumping to the end
+0.032	spec/roguelike/ui/log_panel_spec.cr	Roguelike::Ui::LogPanel losing focus
+0.031	spec/roguelike/ui/log_panel_spec.cr	Roguelike::Ui::LogPanel scrolled while focused
+0.043	spec/roguelike/ui/log_panel_spec.cr	Roguelike::Ui::LogPanel scrolled while unfocused
+0.198	spec/roguelike/ui/log_panel_spec.cr	Roguelike::Ui::LogPanel the newer badge
+0.062	spec/roguelike/ui/log_panel_spec.cr	Roguelike::Ui::LogPanel the scrollbar
+0.168	spec/roguelike/ui/log_spec.cr	the message log a fight late in a run
+0.031	spec/roguelike/ui/log_spec.cr	the message log a flood of messages
+0.021	spec/roguelike/ui/log_spec.cr	the message log drawn
+0.168	spec/roguelike/ui/log_spec.cr	the message log scrolling the pane
+0.213	spec/roguelike/ui/log_spec.cr	the message log the pane
+0.415	spec/roguelike/ui/log_spec.cr	the message log what the game says
+0.083	spec/roguelike/ui/made_out_spec.cr	naming an item lying on the floor the Look readout
+0.088	spec/roguelike/ui/made_out_spec.cr	naming an item lying on the floor the Seen section
+0.021	spec/roguelike/ui/made_out_spec.cr	naming an item lying on the floor walking up to a thing
+0.071	spec/roguelike/ui/made_out_spec.cr	naming an item lying on the floor what the character has in reach
+0.003	spec/roguelike/ui/map_pane_spec.cr	Roguelike::Ui::MapPane #cell_at_screen
+0.001	spec/roguelike/ui/map_pane_spec.cr	Roguelike::Ui::MapPane #floor=
+0.02	spec/roguelike/ui/map_pane_spec.cr	Roguelike::Ui::MapPane #follow
+0.004	spec/roguelike/ui/map_pane_spec.cr	Roguelike::Ui::MapPane #margin
+0.003	spec/roguelike/ui/map_pane_spec.cr	Roguelike::Ui::MapPane #middle
+0.008	spec/roguelike/ui/map_pane_spec.cr	Roguelike::Ui::MapPane #screen_of
+0.058	spec/roguelike/ui/map_pane_spec.cr	Roguelike::Ui::MapPane a resize
+0.01	spec/roguelike/ui/map_pane_spec.cr	Roguelike::Ui::MapPane in the screen
+0.0	spec/roguelike/ui/map_pane_spec.cr	Roguelike::Ui::MapPane what it draws
+0.055	spec/roguelike/ui/marks_spec.cr	the marks against a row of a list a row of the sidebar under the pointer
+0.08	spec/roguelike/ui/marks_spec.cr	the marks against a row of a list the blessing
+0.058	spec/roguelike/ui/marks_spec.cr	the marks against a row of a list the field in front of the name
+0.063	spec/roguelike/ui/marks_spec.cr	the marks against a row of a list the mark at the far edge
+0.08	spec/roguelike/ui/marks_spec.cr	the marks against a row of a list the tooltip on a row
+0.035	spec/roguelike/ui/melee_spec.cr	walking into a creature
+0.02	spec/roguelike/ui/memory_spec.cr	what the character remembers Game#look
+0.009	spec/roguelike/ui/memory_spec.cr	what the character remembers Game#sight
+0.019	spec/roguelike/ui/memory_spec.cr	what the character remembers a door shut behind the character
+0.044	spec/roguelike/ui/memory_spec.cr	what the character remembers a door worked by hand
+0.081	spec/roguelike/ui/memory_spec.cr	what the character remembers a room walked through
+0.026	spec/roguelike/ui/memory_spec.cr	what the character remembers a sconce worked by hand
+0.031	spec/roguelike/ui/memory_spec.cr	what the character remembers an item in a room walked out of
+0.018	spec/roguelike/ui/memory_spec.cr	what the character remembers drawn
+0.057	spec/roguelike/ui/memory_spec.cr	what the character remembers the examine pane
+0.159	spec/roguelike/ui/memory_spec.cr	what the character remembers the style table
+0.0	spec/roguelike/ui/meter_spec.cr	Roguelike::Ui::Meter #draw
+0.0	spec/roguelike/ui/meter_spec.cr	Roguelike::Ui::Meter #percent
+0.0	spec/roguelike/ui/meter_spec.cr	Roguelike::Ui::Meter #reading
+0.0	spec/roguelike/ui/meter_spec.cr	Roguelike::Ui::Meter the fill
+0.146	spec/roguelike/ui/modern_controls_acceptance_spec.cr	approved modern controls inventory and action lists
+0.293	spec/roguelike/ui/modern_controls_acceptance_spec.cr	approved modern controls map movement
+0.045	spec/roguelike/ui/modern_controls_acceptance_spec.cr	approved modern controls panels and time
+0.185	spec/roguelike/ui/modern_controls_acceptance_spec.cr	approved modern controls text and replay viewing
+0.283	spec/roguelike/ui/modern_controls_acceptance_spec.cr	approved modern controls traditional compatibility and shared model actions
+1.479	spec/roguelike/ui/modern_controls_review_spec.cr	modern controls reviewed interaction flows
+0.871	spec/roguelike/ui/modern_controls_spec.cr	the modern controls action menus and item flows
+0.723	spec/roguelike/ui/modern_controls_spec.cr	the modern controls map and panel input
+0.084	spec/roguelike/ui/modern_controls_spec.cr	the modern controls save and quit
+0.102	spec/roguelike/ui/modern_controls_spec.cr	the modern controls startup chooser
+0.019	spec/roguelike/ui/monsters_spec.cr	monsters on the screen Game#monsters_in_sight
+0.088	spec/roguelike/ui/monsters_spec.cr	monsters on the screen drawing
+0.01	spec/roguelike/ui/monsters_spec.cr	monsters on the screen drawn
+0.223	spec/roguelike/ui/monsters_spec.cr	monsters on the screen the corridor on the shipped floor
+0.116	spec/roguelike/ui/monsters_spec.cr	monsters on the screen the examine pane
+0.056	spec/roguelike/ui/monsters_spec.cr	monsters on the screen walking into one
+0.002	spec/roguelike/ui/naming_spec.cr	Roguelike::Ui::Naming .short
+0.078	spec/roguelike/ui/nearby_spec.cr	Roguelike::Ui::NearbyPane Here
+0.12	spec/roguelike/ui/nearby_spec.cr	Roguelike::Ui::NearbyPane Seen
+0.034	spec/roguelike/ui/nearby_spec.cr	Roguelike::Ui::NearbyPane the sections
+0.118	spec/roguelike/ui/news_page_spec.cr	Roguelike::Ui::NewsPage
+0.036	spec/roguelike/ui/noise_spec.cr	the character's noise on the screen a sound heard out of sight
+0.027	spec/roguelike/ui/noise_spec.cr	the character's noise on the screen the bar
+0.0	spec/roguelike/ui/noise_spec.cr	the character's noise on the screen the theme
+0.064	spec/roguelike/ui/noise_spec.cr	the character's noise on the screen the tint
+0.318	spec/roguelike/ui/opening_hold_spec.cr	the opening of a new run
+0.137	spec/roguelike/ui/opening_hold_spec.cr	the opening of a new run at 80 by 24
+0.024	spec/roguelike/ui/options_screen_spec.cr	Roguelike::Ui::OptionsScreen
+0.25	spec/roguelike/ui/options_screen_spec.cr	Roguelike::Ui::OptionsScreen a change
+0.098	spec/roguelike/ui/options_screen_spec.cr	Roguelike::Ui::OptionsScreen a key a flag set
+0.07	spec/roguelike/ui/options_screen_spec.cr	Roguelike::Ui::OptionsScreen during play
+0.437	spec/roguelike/ui/options_screen_spec.cr	Roguelike::Ui::OptionsScreen keys
+0.059	spec/roguelike/ui/options_screen_spec.cr	Roguelike::Ui::OptionsScreen the title menu
+0.0	spec/roguelike/ui/pack_menu_spec.cr	the menu on an inventory letter
+0.032	spec/roguelike/ui/pack_menu_spec.cr	the menu on an inventory letter a click on a pack row in the sidebar
+0.099	spec/roguelike/ui/pack_menu_spec.cr	the menu on an inventory letter a letter in the inventory
+0.161	spec/roguelike/ui/pack_menu_spec.cr	the menu on an inventory letter an action from the menu
+0.192	spec/roguelike/ui/pack_menu_spec.cr	the menu on an inventory letter pages in another list of carried items
+0.243	spec/roguelike/ui/pack_menu_spec.cr	the menu on an inventory letter the class of item along the top
+0.0	spec/roguelike/ui/palette_spec.cr	Roguelike::Ui::Palette a lit sconce
+0.0	spec/roguelike/ui/palette_spec.cr	Roguelike::Ui::Palette how bright each thing starts
+0.0	spec/roguelike/ui/palette_spec.cr	Roguelike::Ui::Palette how far apart two things of one family are
+0.0	spec/roguelike/ui/palette_spec.cr	Roguelike::Ui::Palette the ground the map is painted on
+0.265	spec/roguelike/ui/palette_spec.cr	Roguelike::Ui::Palette.rebuild
+0.0	spec/roguelike/ui/palette_spec.cr	the buff and debuff pills
+0.0	spec/roguelike/ui/palette_spec.cr	the dimmed menu color
+0.121	spec/roguelike/ui/pick_up_spec.cr	the pick-up menu and corpses in the modern scheme
+0.175	spec/roguelike/ui/pick_up_spec.cr	the pick-up menu and corpses in the traditional scheme
+0.267	spec/roguelike/ui/pick_up_tooltip_spec.cr	the box beside a pick-up list
+0.083	spec/roguelike/ui/pick_up_tooltip_spec.cr	the box beside a pick-up list beside a Here row
+1.082	spec/roguelike/ui/pickup_rules_spec.cr	the pickup rules on the options screen
+0.007	spec/roguelike/ui/placard_spec.cr	Roguelike::Ui::Placard #show
+0.001	spec/roguelike/ui/placard_spec.cr	Roguelike::Ui::Placard a long list
+0.006	spec/roguelike/ui/placard_spec.cr	Roguelike::Ui::Placard answering
+0.095	spec/roguelike/ui/play_spec.cr	Roguelike::Ui::Play drawn
+0.559	spec/roguelike/ui/play_spec.cr	Roguelike::Ui::Play the camera	follows once they reach the margin
+1.485	spec/roguelike/ui/play_spec.cr	Roguelike::Ui::Play the camera	holds still until the character is half a window from the middle
+0.097	spec/roguelike/ui/play_spec.cr	Roguelike::Ui::Play the camera	holds still while the character is well inside the window
+3.247	spec/roguelike/ui/play_spec.cr	Roguelike::Ui::Play the camera	keeps the character in view however far they walk
+15.765	spec/roguelike/ui/play_spec.cr	Roguelike::Ui::Play the camera	lets the character reach the edge of the window at the edge of the floor
+3.033	spec/roguelike/ui/play_spec.cr	Roguelike::Ui::Play the camera	stops at the edge of the floor rather than showing past it
+0.053	spec/roguelike/ui/play_spec.cr	Roguelike::Ui::Play the character on the map
+0.039	spec/roguelike/ui/play_spec.cr	Roguelike::Ui::Play the character pane
+0.134	spec/roguelike/ui/play_spec.cr	Roguelike::Ui::Play the movement keys
+0.135	spec/roguelike/ui/play_spec.cr	Roguelike::Ui::Play the wait key
+0.238	spec/roguelike/ui/play_spec.cr	Roguelike::Ui::Play walking into something
+0.055	spec/roguelike/ui/play_spec.cr	Roguelike::Ui::Play while the examine cursor is up
+0.0	spec/roguelike/ui/pointer_spec.cr	Roguelike::Ui::Pointer #away
+0.0	spec/roguelike/ui/pointer_spec.cr	Roguelike::Ui::Pointer #over
+0.0	spec/roguelike/ui/pointer_spec.cr	Roguelike::Ui::Pointer .sequence
+0.0	spec/roguelike/ui/pointer_spec.cr	Roguelike::Ui::Pointer before the pointer has been anywhere
+0.038	spec/roguelike/ui/pointing_spec.cr	pointing at a square < away from the staircase
+0.324	spec/roguelike/ui/pointing_spec.cr	pointing at a square > away from the staircase
+0.013	spec/roguelike/ui/pointing_spec.cr	pointing at a square > on the staircase
+0.12	spec/roguelike/ui/pointing_spec.cr	pointing at a square clicking a square
+0.086	spec/roguelike/ui/quiver_throw_spec.cr	f and F with darts in the quiver
+0.078	spec/roguelike/ui/resting_spec.cr	resting from the keyboard R
+0.081	spec/roguelike/ui/resting_spec.cr	resting from the keyboard a key pressed while a rest is going
+0.135	spec/roguelike/ui/resting_spec.cr	resting from the keyboard a rest drawn a turn at a time
+0.013	spec/roguelike/ui/resting_spec.cr	resting from the keyboard the help
+0.0	spec/roguelike/ui/resting_spec.cr	resting from the keyboard the size of one batch of rest turns
+0.07	spec/roguelike/ui/route_fade_spec.cr	a drawn route fading
+0.204	spec/roguelike/ui/running_spec.cr	running from the keyboard G
+0.04	spec/roguelike/ui/saving_spec.cr	when a run is written to the store #keep
+0.09	spec/roguelike/ui/saving_spec.cr	when a run is written to the store a run that is over
+0.442	spec/roguelike/ui/saving_spec.cr	when a run is written to the store carrying a character on
+0.073	spec/roguelike/ui/saving_spec.cr	when a run is written to the store when it happens
+0.002	spec/roguelike/ui/screen_spec.cr	Roguelike::Ui::Screen #fit
+0.0	spec/roguelike/ui/screen_spec.cr	Roguelike::Ui::Screen .fits?
+0.0	spec/roguelike/ui/screen_spec.cr	Roguelike::Ui::Screen .info_width
+0.0	spec/roguelike/ui/screen_spec.cr	Roguelike::Ui::Screen .log_height
+0.0	spec/roguelike/ui/screen_spec.cr	Roguelike::Ui::Screen .log_width
+0.0	spec/roguelike/ui/screen_spec.cr	Roguelike::Ui::Screen .map_rows
+0.003	spec/roguelike/ui/screen_spec.cr	Roguelike::Ui::Screen at 200 by 50
+0.002	spec/roguelike/ui/screen_spec.cr	Roguelike::Ui::Screen at 80 by 24
+0.003	spec/roguelike/ui/screen_spec.cr	Roguelike::Ui::Screen the info panel
+0.001	spec/roguelike/ui/screen_spec.cr	Roguelike::Ui::Screen the notice
+0.002	spec/roguelike/ui/screen_spec.cr	Roguelike::Ui::Screen the whole screen
+0.869	spec/roguelike/ui/scroll_keys_spec.cr	the scrolling keys Enter on the map
+0.198	spec/roguelike/ui/scroll_keys_spec.cr	the scrolling keys animated
+0.086	spec/roguelike/ui/scroll_keys_spec.cr	the scrolling keys on the info panel
+0.169	spec/roguelike/ui/scroll_keys_spec.cr	the scrolling keys on the log
+0.829	spec/roguelike/ui/scroll_keys_spec.cr	the scrolling keys on the map
+0.164	spec/roguelike/ui/scroll_keys_spec.cr	the scrolling keys the wheel
+0.033	spec/roguelike/ui/seen_list_spec.cr	the Seen list a redraw under the pointer
+0.071	spec/roguelike/ui/seen_list_spec.cr	the Seen list clicking a creature's row
+0.018	spec/roguelike/ui/seen_list_spec.cr	the Seen list clicking an item's row
+0.074	spec/roguelike/ui/seen_list_spec.cr	the Seen list hovering a creature's row
+0.015	spec/roguelike/ui/seen_list_spec.cr	the Seen list hovering an item's row
+0.018	spec/roguelike/ui/shot_spec.cr	drawing a shot crossing the floor a bolt from a wand
+0.029	spec/roguelike/ui/shot_spec.cr	drawing a shot crossing the floor a command that let nothing fly
+0.018	spec/roguelike/ui/shot_spec.cr	drawing a shot crossing the floor a thrown rock
+0.025	spec/roguelike/ui/shot_spec.cr	drawing a shot crossing the floor a turn taken while a shot is in the air
+0.145	spec/roguelike/ui/shot_spec.cr	drawing a shot crossing the floor an arrow
+0.024	spec/roguelike/ui/shot_spec.cr	drawing a shot crossing the floor with no clock to arm a frame on
+0.019	spec/roguelike/ui/sight_spec.cr	what the character can see Game#sight
+0.003	spec/roguelike/ui/sight_spec.cr	what the character can see a pane with no field of view
+0.02	spec/roguelike/ui/sight_spec.cr	what the character can see an item out of sight
+0.056	spec/roguelike/ui/sight_spec.cr	what the character can see drawn
+0.038	spec/roguelike/ui/sight_spec.cr	what the character can see the examine pane
+0.03	spec/roguelike/ui/sight_spec.cr	what the character can see the map pane
+0.913	spec/roguelike/ui/stairs_camera_spec.cr	the camera after a staircase
+0.62	spec/roguelike/ui/teleport_pan_spec.cr	the camera after a teleport
+0.501	spec/roguelike/ui/theme_editor_spec.cr	Roguelike::Ui::ThemeEditor
+1.118	spec/roguelike/ui/theme_editor_spec.cr	Roguelike::Ui::ThemeEditor a change
+0.568	spec/roguelike/ui/theme_editor_spec.cr	Roguelike::Ui::ThemeEditor keys
+1.92	spec/roguelike/ui/theme_editor_spec.cr	Roguelike::Ui::ThemeEditor sharing
+0.474	spec/roguelike/ui/theme_editor_spec.cr	Roguelike::Ui::ThemeEditor the built-in themes
+0.6	spec/roguelike/ui/theme_editor_spec.cr	Roguelike::Ui::ThemeEditor the reset row
+0.832	spec/roguelike/ui/theme_editor_spec.cr	Roguelike::Ui::ThemeEditor the themes section
+0.0	spec/roguelike/ui/theme_library_spec.cr	Roguelike::Ui::ThemeLibrary a file name
+0.001	spec/roguelike/ui/theme_library_spec.cr	Roguelike::Ui::ThemeLibrary a free name
+0.001	spec/roguelike/ui/theme_library_spec.cr	Roguelike::Ui::ThemeLibrary a saved theme
+0.002	spec/roguelike/ui/theme_library_spec.cr	Roguelike::Ui::ThemeLibrary the built-in themes
+0.001	spec/roguelike/ui/theme_library_spec.cr	Roguelike::Ui::ThemeLibrary the list
+0.006	spec/roguelike/ui/theme_library_spec.cr	Roguelike::Ui::ThemeLibrary the startup write
+0.001	spec/roguelike/ui/theme_spec.cr	Roguelike::Ui::Theme #rrggbb
+0.001	spec/roguelike/ui/theme_spec.cr	Roguelike::Ui::Theme a name
+0.002	spec/roguelike/ui/theme_spec.cr	Roguelike::Ui::Theme an rltheme: link
+0.001	spec/roguelike/ui/theme_spec.cr	Roguelike::Ui::Theme reading pasted text
+0.0	spec/roguelike/ui/theme_spec.cr	Roguelike::Ui::Theme the entries
+0.002	spec/roguelike/ui/theme_spec.cr	Roguelike::Ui::Theme the file
+0.0	spec/roguelike/ui/theme_spec.cr	Roguelike::Ui::Theme the theme in use
+0.062	spec/roguelike/ui/tooltip_spec.cr	Roguelike::Ui::Tooltip a creature made out only as a shape
+0.234	spec/roguelike/ui/tooltip_spec.cr	Roguelike::Ui::Tooltip a menu row
+0.023	spec/roguelike/ui/tooltip_spec.cr	Roguelike::Ui::Tooltip its height
+0.04	spec/roguelike/ui/tooltip_spec.cr	Roguelike::Ui::Tooltip pointing at a Here row
+0.043	spec/roguelike/ui/tooltip_spec.cr	Roguelike::Ui::Tooltip pointing at a Seen row
+0.107	spec/roguelike/ui/tooltip_spec.cr	Roguelike::Ui::Tooltip pointing at a pack row
+0.13	spec/roguelike/ui/tooltip_spec.cr	Roguelike::Ui::Tooltip pointing at an equipment row
+0.065	spec/roguelike/ui/tooltip_spec.cr	Roguelike::Ui::Tooltip the pack heading
+0.039	spec/roguelike/ui/using_spec.cr	quaffing, reading and zapping q
+0.266	spec/roguelike/ui/using_spec.cr	quaffing, reading and zapping r
+0.107	spec/roguelike/ui/using_spec.cr	quaffing, reading and zapping z
+0.155	spec/roguelike/ui/walk_status_spec.cr	what the rule under the map says during a travel
+0.079	spec/roguelike/ui/walking_spec.cr	a run drawn a step at a time G
+0.079	spec/roguelike/ui/walking_spec.cr	a run drawn a step at a time a key pressed while a walk is going
+0.041	spec/roguelike/ui/walking_spec.cr	a run drawn a step at a time a route walked by clicking
+0.03	spec/roguelike/ui/walking_spec.cr	a run drawn a step at a time a route walked in a run with a full log
+0.318	spec/roguelike/ui/walking_spec.cr	a run drawn a step at a time frame rate
+0.06	spec/roguelike/ui/walking_spec.cr	a run drawn a step at a time messages piling up during a walk
+0.0	spec/roguelike/unblessable_spec.cr	an item type that cannot be blessed a blessed scroll of blessing
+0.002	spec/roguelike/unblessable_spec.cr	an item type that cannot be blessed a cursed scroll of blessing
+0.006	spec/roguelike/unblessable_spec.cr	an item type that cannot be blessed a save written while a part could be blessed
+0.0	spec/roguelike/unblessable_spec.cr	an item type that cannot be blessed an uncursed scroll of blessing
+0.001	spec/roguelike/unblessable_spec.cr	an item type that cannot be blessed making one
+0.0	spec/roguelike/unblessable_spec.cr	an item type that cannot be blessed the item classes
+0.0	spec/roguelike/unblessable_spec.cr	an item type that cannot be blessed the name and the list
+0.001	spec/roguelike/update_spec.cr	Roguelike::Update .fetch
+0.0	spec/roguelike/update_spec.cr	Roguelike::Update .newer?
+0.001	spec/roguelike/update_spec.cr	Roguelike::Update .notice
+0.0	spec/roguelike/vision_spec.cr	Roguelike::Vision #each
+0.0	spec/roguelike/vision_spec.cr	Roguelike::Vision #light
+0.0	spec/roguelike/vision_spec.cr	Roguelike::Vision in the dark
+0.0	spec/roguelike/vision_spec.cr	Roguelike::Vision the two rules together
+0.0	spec/roguelike/vision_spec.cr	Roguelike::Vision with no lighting at all
+0.001	spec/roguelike/whats_new_spec.cr	Roguelike::WhatsNew .arrive
+0.0	spec/roguelike/whats_new_spec.cr	Roguelike::WhatsNew .sections
+0.0	spec/roguelike/whats_new_spec.cr	Roguelike::WhatsNew .since
+0.0	spec/roguelike/whats_new_spec.cr	Roguelike::WhatsNew .text
+0.0	spec/roguelike/world_spec.cr	Roguelike::World #[]?
+0.0	spec/roguelike/world_spec.cr	Roguelike::World #add
+0.0	spec/roguelike/world_spec.cr	Roguelike::World .on
+0.003	spec/roguelike/world_spec.cr	Roguelike::World serialization
+0.0	spec/support/headless_spec.cr	Headless #press
+0.0	spec/support/headless_spec.cr	Headless #render
+0.0	spec/support/headless_spec.cr	Headless #resize
+0.0	spec/support/headless_spec.cr	Headless .open
