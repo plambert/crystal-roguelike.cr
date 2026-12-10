@@ -603,6 +603,8 @@ module Roguelike::Ui
           ->(_context : Widgets::Context) { play.left; nil }
         map.bind TermBuf::Key.parse("g"), "go to a turn",
           ->(_context : Widgets::Context) { play.ask_for_turn; nil }
+        map.bind TermBuf::Key.parse("S"), "save the run here as a new character",
+          ->(_context : Widgets::Context) { play.ask_to_save; nil }
         map.bind TermBuf::Key.parse("+"), "one speed faster",
           ->(_context : Widgets::Context) { play.view_faster; nil }
         map.bind TermBuf::Key.parse("-"), "one speed slower",

@@ -12,6 +12,15 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 * The hover box shows a bar under a hurt enemy's name, with ten cells and no numbers. The full
   cells are solid blocks and the lost ones are light shade, so the bar reads without color.
+* `S` in the replay viewer saves the game as it stands at that point, as a new character. It asks
+  for a name and offers the recorded name with the turn after it, such as "Ketaern-41360". A name
+  already in the saves directory is refused. The viewer says where the save went and how to
+  carry it on. It saves only a point the replay has checked against the recording.
+* `replay save --turn N [--name NAME] FILE` writes the same save from the command line, at the
+  last point at or before turn N.
+* A game carried on from such a save is marked "disqualified", for good. The title screen, the
+  ending screen, `--saves` and the message after the game all say so, and its uploaded runs carry
+  the mark.
 
 ### Changed
 

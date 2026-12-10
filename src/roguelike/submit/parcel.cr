@@ -271,7 +271,8 @@ module Roguelike
                         meta
                       else
                         Meta.new meta.version, meta.platform, meta.outcome, meta.turn,
-                          meta.seed, meta.character, meta.log, events_included, meta.tester
+                          meta.seed, meta.character, meta.log, events_included, meta.tester,
+                          meta.disqualified?
                       end
 
         {actual_meta, save || existing_save, events_source}

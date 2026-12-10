@@ -99,8 +99,15 @@ module Roguelike::Ui
     def self.saved_row(held : Save::Header) : String
       return "#{held.name} — saved by #{held.version}, cannot be loaded by this version" unless held.loadable?
 
-      "#{held.name} — #{standing held}"
+      "#{held.name} — #{standing held}#{DISQUALIFIED_MARK if held.disqualified?}"
     end
+
+    # What a saved character's row ends with when the run was carried on
+    # from a save the replay viewer wrote.
+    DISQUALIFIED_MARK = ", disqualified"
+
+    # The line the ending screen of such a run carries.
+    DISQUALIFIED_LINE = "Disqualified: this run was carried on from a save written from a replay."
 
     # What the page for a save this build cannot load is headed with.
     REFUSED_HEADING = "Cannot load"
@@ -143,6 +150,10 @@ module Roguelike::Ui
     # The screen *game* ends with.
     def self.ending(game : Game) : Array(String)
       lines = [ended(game), ""]
+      if game.disqualified?
+        lines << DISQUALIFIED_LINE
+        lines << ""
+      end
       lines.concat standing game
       lines << ""
       lines.concat carrying game

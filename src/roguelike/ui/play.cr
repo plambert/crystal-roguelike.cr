@@ -1905,6 +1905,61 @@ module Roguelike::Ui
       view_moved &.to_turn(wanted)
     end
 
+    # Where `S` in the viewer writes its saves. The game's own saves
+    # directory unless a spec puts another here.
+    property replay_saves : Save::Store { Save::Store.default }
+
+    # Writes a save of the run as the viewer shows it, after asking what to
+    # call the character. `S` does this.
+    #
+    # A point the viewer has not verified is refused before the question.
+    def ask_to_save : Nil
+      found = @viewer
+      return unless found
+
+      pause_playback
+      if why = found.unverified
+        return say "Not saved: #{why}."
+      end
+
+      ask_save_name found, Replay::Saving.offered(found)
+    end
+
+    # What the save question asks.
+    def self.save_question(offered : String) : String
+      "Save the run here as which character? Enter takes #{offered}."
+    end
+
+    # Asks for the saved character's name, with *offered* as the default.
+    # *complaint* replaces the question after a name was refused.
+    private def ask_save_name(found : Replay::Viewer, offered : String,
+                              complaint : String? = nil) : Nil
+      @entry.on_answer = ->(answer : String?) do
+        saved_as found, offered, answer
+        nil
+      end
+
+      question = complaint || Play.save_question(offered)
+      @entry.ask application, question, placeholder: offered
+    end
+
+    # Writes the save under *typed*, or under *offered* for an empty line.
+    # `Escape` writes nothing.
+    private def saved_as(found : Replay::Viewer, offered : String,
+                         typed : String?) : Nil
+      return say "Not saved." unless typed
+
+      name = typed.strip
+      name = offered if name.empty?
+      path = Replay::Saving.write found, name, replay_saves
+      say "Saved #{name} at turn #{found.turn} to #{path}. The run is disqualified."
+      say "#{Replay::Saving.how_to_continue name}."
+    rescue error : Replay::Saving::Refused
+      ask_save_name found, offered, "Not saved: #{error.message}. Which name instead?"
+    rescue error : IO::Error | File::Error
+      say "Not saved: #{error.message}."
+    end
+
     # Runs *move* on the viewer and draws what it did.
     #
     # The playback stops first. A person who stepped through one action has
@@ -5271,7 +5326,7 @@ module Roguelike::Ui
     end
 
     # What the banner lists after the numbers.
-    TRANSPORT_KEYS = "Space play   h l step   g turn   1-5 speed   Q leave"
+    TRANSPORT_KEYS = "Space play   h l step   g turn   1-5 speed   S save   Q leave"
 
     # How many lines the log had written when the pager last saw it.
     #

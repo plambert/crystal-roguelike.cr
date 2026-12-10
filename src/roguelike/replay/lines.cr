@@ -132,6 +132,11 @@ module Roguelike
       @[JSON::Field(emit_null: false)]
       getter dungeon_name : String?
 
+      # `true` for a run carried on from a save the replay viewer wrote. See
+      # `Game#disqualified?`. Left out of the line otherwise.
+      @[JSON::Field(emit_null: false)]
+      @disqualified : Bool? = nil
+
       def initialize(@game_version : String, @crystal_version : String,
                      @seed : UInt64, @generate : Bool,
                      @streams : Hash(String, Int32), @player : String,
@@ -139,14 +144,22 @@ module Roguelike
                      @log : Array(String), @state : String,
                      @run : String? = nil, @every : Int32? = nil,
                      @continued : Carried? = nil, @tester : Tester? = nil,
-                     @amulet_name : String? = nil, @dungeon_name : String? = nil)
+                     @amulet_name : String? = nil, @dungeon_name : String? = nil,
+                     disqualified : Bool = false)
+        @disqualified = true if disqualified
+      end
+
+      # Whether the run was carried on from a save the replay viewer wrote.
+      def disqualified? : Bool
+        @disqualified == true
       end
 
       # Copies this header with different continuation metadata.
       def with_continued(continued : Carried?) : Header
         copy = Header.new @game_version, @crystal_version, @seed, @generate,
           @streams, @player, @source, @started_at, @turn, @log, @state,
-          @run, @every, continued, @tester, @amulet_name, @dungeon_name
+          @run, @every, continued, @tester, @amulet_name, @dungeon_name,
+          disqualified?
         copy.format = @format
         copy
       end

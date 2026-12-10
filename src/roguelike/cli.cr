@@ -180,6 +180,7 @@ module Roguelike
       in .playing? then "You left the dungeon where it was."
       end
       puts "seed #{game.world.seed}    turn #{game.turn}"
+      puts Ui::Placards::DISQUALIFIED_LINE if game.disqualified?
       standing(game, save).try { |line| puts line }
       puts newer if newer
 
@@ -322,6 +323,7 @@ module Roguelike
       held.each do |one|
         puts "#{one.name}\t#{Save.slug one.name}\tlevel #{one.level}" \
              "\tturn #{one.turn}\t#{one.outcome.to_s.downcase}\t#{one.saved}" \
+             "#{"\tdisqualified" if one.disqualified?}" \
              "#{"\tcannot be loaded by this version" unless one.loadable?}"
       end
     end
@@ -358,8 +360,8 @@ module Roguelike
     # `crystal-roguelike replay`, which works on recorded runs.
     #
     # It does nothing on its own. `replay verify`, `replay view`,
-    # `replay upgrade`, `replay export`, `replay dump` and `replay events` are
-    # what sit under it.
+    # `replay upgrade`, `replay export`, `replay dump`, `replay events` and
+    # `replay save` are what sit under it.
     Shell::AutoComplete.command Replaying,
       name: "replay",
       description: "Work on a run recorded with --replay-log" do
@@ -445,6 +447,60 @@ module Roguelike
       rescue error : Replay::Error | JSON::Error | ::File::Error
         STDERR.puts "#{path}: #{error.message}"
         nil
+      end
+    end
+
+    # `crystal-roguelike replay save`, which writes a save of a recorded run
+    # as it stood at a turn.
+    #
+    # It is what `S` in `replay view` does, without a terminal. The save goes
+    # in the saves directory under a new name and is marked disqualified.
+    # See `Replay::Saving`.
+    Shell::AutoComplete.command SavingAt,
+      name: "save",
+      description: "Write a save of a recorded run as it stood at a turn" do
+      flag turn : Int32? = nil, "--turn",
+        "Save the run as it stood at the last point at or before this turn"
+
+      flag name : String? = nil, "--name",
+        "Call the saved character this. The recorded name and the turn by default"
+
+      positional file : Path, "The replay file to read"
+
+      def run
+        exit 1 unless written Save::Store.default, STDOUT, STDERR
+      end
+
+      # Plays the file to the turn and writes the save to *store*. Answers
+      # whether it was written. What happened goes to *output*, and why
+      # nothing was written goes to *errors*.
+      def written(store : Save::Store, output : IO, errors : IO) : Bool
+        wanted = turn
+        unless wanted
+          errors.puts "replay save needs --turn"
+          return false
+        end
+
+        viewer = begin
+          Replay::Viewer.open file, keeps: false
+        rescue error : Replay::Error | JSON::Error | ::File::Error
+          errors.puts "#{file}: #{error.message}"
+          return false
+        end
+
+        begin
+          viewer.by_turn wanted
+          called = name || Replay::Saving.offered(viewer)
+          path = Replay::Saving.write viewer, called, store
+          output.puts "#{file}: saved #{called} at turn #{viewer.turn} to #{path}"
+          output.puts Replay::Saving.how_to_continue(called)
+          true
+        rescue error : Replay::Saving::Refused | IO::Error | ::File::Error
+          errors.puts "#{file}: not saved at turn #{viewer.turn}: #{error.message}"
+          false
+        ensure
+          viewer.close
+        end
       end
     end
 
@@ -624,6 +680,7 @@ module Roguelike
     subcommand Exporting
     subcommand Dumping
     subcommand Eventing
+    subcommand SavingAt
   end
 
   # The flags that belong to whoever works on the game rather than to whoever

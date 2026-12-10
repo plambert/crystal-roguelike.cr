@@ -401,7 +401,8 @@ module Roguelike
           continued: carried,
           tester: Tester.current,
           amulet_name: @game.world.amulet_name,
-          dungeon_name: @game.world.dungeon_name
+          dungeon_name: @game.world.dungeon_name,
+          disqualified: @game.disqualified?
       end
 
       # Whether the seed, the name and the log rebuild the run as it stands.

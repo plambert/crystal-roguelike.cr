@@ -201,6 +201,23 @@ module Roguelike
     # for a death at a creature's hands.
     getter perished : Sustenance::Death? = nil
 
+    # `true` for a run carried on from a save the replay viewer wrote.
+    #
+    # It is written out only when it is set, so the save and the fingerprint
+    # of every other run are what they were. Nothing in the game clears it.
+    @[JSON::Field(emit_null: false)]
+    @disqualified : Bool? = nil
+
+    # Whether this run was carried on from a save the replay viewer wrote.
+    def disqualified? : Bool
+      @disqualified == true
+    end
+
+    # Marks this run as disqualified, for good.
+    def disqualify : Nil
+      @disqualified = true
+    end
+
     # The hunger and thirst stages the last events were written for.
     #
     # It is not written out. `#perform` reads the stages afresh after a

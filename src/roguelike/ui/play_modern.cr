@@ -353,7 +353,7 @@ module Roguelike::Ui
          .focus_previous?, .focus_map?, .focus_info?, .focus_log?, .options?,
          .theme?, .toggle_mouse?, .hover_box?, .item_search?, .help?, .whats_new?, .save_quit?,
          .replay_toggle?, .replay_forward?, .replay_back?, .replay_faster?,
-         .replay_slower?, .replay_go_to?, .debug_console?
+         .replay_slower?, .replay_go_to?, .replay_save?, .debug_console?
         false
       end
     end
@@ -469,7 +469,7 @@ module Roguelike::Ui
          .history?, .focus_next?, .focus_previous?, .focus_map?, .focus_info?,
          .focus_log?, .options?, .theme?, .toggle_mouse?, .hover_box?, .item_search?, .help?, .whats_new?,
          .save_quit?, .replay_toggle?, .replay_forward?, .replay_back?,
-         .replay_faster?, .replay_slower?, .replay_go_to?, .debug_console?,
+         .replay_faster?, .replay_slower?, .replay_go_to?, .replay_save?, .debug_console?,
          .fill_skin?, .drink_fountain?
         begin_modern_targeted command, status, item_id, slot
       end
@@ -506,7 +506,7 @@ module Roguelike::Ui
          .inventory?, .focus_next?, .focus_previous?, .focus_map?, .focus_info?,
          .focus_log?, .history?, .recenter?, .options?, .theme?, .toggle_mouse?, .hover_box?, .item_search?,
          .help?, .whats_new?, .save_quit?, .replay_toggle?, .replay_forward?,
-         .replay_back?, .replay_faster?, .replay_slower?, .replay_go_to?,
+         .replay_back?, .replay_faster?, .replay_slower?, .replay_go_to?, .replay_save?,
          .debug_console?, .fill_skin?, .drink_fountain?, .food_bag?
         false
       end
@@ -685,7 +685,7 @@ module Roguelike::Ui
          .focus_map?, .focus_info?, .focus_log?, .options?, .theme?,
          .toggle_mouse?, .hover_box?, .item_search?, .help?, .whats_new?, .save_quit?, .replay_toggle?,
          .replay_forward?, .replay_back?, .replay_faster?, .replay_slower?,
-         .replay_go_to?, .debug_console?, .fill_skin?, .drink_fountain?, .food_bag?
+         .replay_go_to?, .replay_save?, .debug_console?, .fill_skin?, .drink_fountain?, .food_bag?
         nil
       end
     end
@@ -730,7 +730,7 @@ module Roguelike::Ui
          .focus_previous?, .focus_map?, .focus_info?, .focus_log?, .options?,
          .theme?, .toggle_mouse?, .hover_box?, .item_search?, .help?, .whats_new?, .save_quit?,
          .replay_toggle?, .replay_forward?, .replay_back?, .replay_faster?,
-         .replay_slower?, .replay_go_to?, .debug_console?, .fill_skin?,
+         .replay_slower?, .replay_go_to?, .replay_save?, .debug_console?, .fill_skin?,
          .drink_fountain?, .food_bag?
         nil
       end
@@ -891,6 +891,7 @@ module Roguelike::Ui
       in .replay_faster?  then view_faster
       in .replay_slower?  then view_slower
       in .replay_go_to?   then ask_for_turn
+      in .replay_save?    then ask_to_save
       in .debug_console?  then toggle_console
       in .fill_skin?      then fill_skin
       in .drink_fountain? then drink_fountain

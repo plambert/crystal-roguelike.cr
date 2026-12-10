@@ -56,6 +56,7 @@ module Roguelike::Ui
     HoverBox
     ItemSearch
     ThrowNearest
+    ReplaySave
   end
 
   # The stable catalog grouping for a command.
@@ -255,6 +256,8 @@ module Roguelike::Ui
         "Decrease replay playback speed.", 51),
       CommandMetadata.new(Command::ReplayGoTo, "Go to replay turn", CommandCategory::Replay,
         "Choose a turn in the recording.", 52),
+      CommandMetadata.new(Command::ReplaySave, "Save the run here", CommandCategory::Replay,
+        "Write a save of the run at this point, as a new character.", 53),
     ] of CommandMetadata
 
     private ITEM_ACTIONS = {
@@ -276,6 +279,7 @@ module Roguelike::Ui
     private REPLAY = {
       Command::ReplayToggle, Command::ReplayForward, Command::ReplayBack,
       Command::ReplayFaster, Command::ReplaySlower, Command::ReplayGoTo,
+      Command::ReplaySave,
     }
 
     # The commands of *metadata* that a menu lists under *category*, in the
@@ -407,7 +411,7 @@ module Roguelike::Ui
                      .focus_next?, .focus_previous?, .focus_map?, .focus_info?,
                      .focus_log?, .options?, .theme?, .toggle_mouse?, .hover_box?, .item_search?, .help?,
                      .whats_new?, .save_quit?, .replay_toggle?, .replay_forward?,
-                     .replay_back?, .replay_faster?, .replay_slower?, .replay_go_to?,
+                     .replay_back?, .replay_faster?, .replay_slower?, .replay_go_to?, .replay_save?,
                      .debug_console? then true
                   in .pick_up?, .equip?, .remove?, .drop?, .drink?, .zap?, .apply?,
                      .throw?, .open_door?, .close_door?, .spike_door?, .break_door?,
@@ -437,7 +441,7 @@ module Roguelike::Ui
          .focus_next?, .focus_previous?, .focus_map?, .focus_info?, .focus_log?,
          .options?, .theme?, .toggle_mouse?, .hover_box?, .item_search?, .help?, .whats_new?, .save_quit?,
          .replay_toggle?, .replay_forward?, .replay_back?, .replay_faster?,
-         .replay_slower?, .replay_go_to?, .debug_console?, .fill_skin?,
+         .replay_slower?, .replay_go_to?, .replay_save?, .debug_console?, .fill_skin?,
          .drink_fountain?, .food_bag?
         [] of CommandTarget
       end
@@ -490,7 +494,7 @@ module Roguelike::Ui
          .history?, .focus_next?, .focus_previous?, .focus_map?, .focus_info?,
          .focus_log?, .options?, .theme?, .toggle_mouse?, .hover_box?, .item_search?, .help?, .whats_new?,
          .save_quit?, .replay_toggle?, .replay_forward?, .replay_back?,
-         .replay_faster?, .replay_slower?, .replay_go_to?, .debug_console?,
+         .replay_faster?, .replay_slower?, .replay_go_to?, .replay_save?, .debug_console?,
          .fill_skin?, .drink_fountain?, .food_bag? then false
       end
     end
@@ -726,7 +730,7 @@ module Roguelike::Ui
          .focus_previous?, .focus_map?, .focus_info?, .focus_log?, .options?,
          .theme?, .toggle_mouse?, .hover_box?, .item_search?, .help?, .whats_new?, .save_quit?,
          .replay_toggle?, .replay_forward?, .replay_back?, .replay_faster?,
-         .replay_slower?, .replay_go_to?, .debug_console?
+         .replay_slower?, .replay_go_to?, .replay_save?, .debug_console?
         "This command is unavailable now."
       end
     end

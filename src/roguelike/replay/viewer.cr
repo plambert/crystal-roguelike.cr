@@ -45,6 +45,13 @@ module Roguelike
       # is what answers whether a file still matches.
       getter trouble : String? = nil
 
+      # How many actions had been performed when `#trouble` was found.
+      getter trouble_at : Int32? = nil
+
+      # Whether a snapshot is written every `EVERY` actions. `replay save`
+      # plays forward only, and writes none.
+      getter? keeps : Bool
+
       # The checkpoints, pauses and resumes, under how many actions come
       # before each.
       @checks : Hash(Int32, Array(Check | Pause | Resume))
@@ -56,11 +63,11 @@ module Roguelike
       @kept = [] of Int32
 
       # The file at *path*, ready to play.
-      def self.open(path : Path | String) : Viewer
-        new Reading.read(path)
+      def self.open(path : Path | String, keeps : Bool = true) : Viewer
+        new Reading.read(path), keeps
       end
 
-      def initialize(@reading : Reading)
+      def initialize(@reading : Reading, @keeps : Bool = true)
         @acts = [] of Act
         @checks = Hash(Int32, Array(Check | Pause | Resume)).new
         @bookmarks = Bookmarks.for @reading
@@ -153,6 +160,64 @@ module Roguelike
         goto found ? found + 1 : @acts.size
       end
 
+      # Puts the run at the last point at or before turn *wanted*.
+      #
+      # That is just before the first action that ends past it. A turn past
+      # the end of the file leaves the run at the end.
+      def by_turn(wanted : Int32) : Bool
+        goto @acts.index { |act| act.turn > wanted } || @acts.size
+      end
+
+      # Why the run as it stands is not verified, or `nil` when it is.
+      #
+      # The run is verified here when nothing has differed from the file up
+      # to here, and the next fingerprint the file holds agrees. That is a
+      # checkpoint, a pause or the footer, or the start of the file. The
+      # actions up to the next one are played on a copy, and the run that
+      # stands here is left as it was.
+      def unverified : String?
+        here = @at
+        if (found = @trouble_at) && found <= here
+          return "the replay differs from the file by this point (#{@trouble})"
+        end
+
+        ahead = next_fingerprint here
+        return "nothing in the file after turn #{turn} checks this point" unless ahead
+
+        ahead_of here, ahead if ahead > here
+        if (found = @trouble_at) && found <= ahead
+          return "the replay differs from the file soon after this point (#{@trouble})"
+        end
+
+        nil
+      end
+
+      # The number of actions at which the next fingerprint at or after
+      # *here* is compared, or `nil` when the file holds none.
+      private def next_fingerprint(here : Int32) : Int32?
+        return here if here.zero?
+
+        found = (here..@acts.size).find do |index|
+          @checks[index]?.try &.any? { |line| line.is_a?(Check) || line.is_a?(Pause) }
+        end
+        return found if found
+
+        @acts.size if @reading.footer.try(&.state)
+      end
+
+      # Plays a copy of the run from *here* to *ahead*, then puts the run
+      # that stood at *here* back.
+      private def ahead_of(here : Int32, ahead : Int32) : Nil
+        held = @game
+        @game = Game.from_json held.to_json
+        while @at < ahead
+          forward
+        end
+      ensure
+        @game = held if held
+        @at = here
+      end
+
       # Compares the checkpoints that stand where the run now stands, and
       # carries the run on through a pause and a resume.
       #
@@ -196,7 +261,10 @@ module Roguelike
 
       # Records *what* as the first difference. A later one is dropped.
       private def note(what : String) : Nil
-        @trouble ||= what
+        return if @trouble
+
+        @trouble = what
+        @trouble_at = @at
       end
 
       # Writes the run as it stands, under how many actions are behind it.
@@ -205,6 +273,7 @@ module Roguelike
       # `#restore` reads whatever was written and rebuilds from the header
       # when nothing was.
       private def keep : Nil
+        return unless keeps?
         return if @kept.includes? @at
 
         File.write Viewer.file_at(@at), @game.to_json

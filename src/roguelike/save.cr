@@ -74,9 +74,20 @@ module Roguelike
       # How the run stood. `Playing` for one still going.
       getter outcome : Outcome
 
+      # `true` for a run carried on from a save the replay viewer wrote.
+      # Left out of the file otherwise.
+      @[JSON::Field(emit_null: false)]
+      @disqualified : Bool? = nil
+
       def initialize(@name : String, @version : String, @format : Int32,
                      @saved : Time, @turn : Int32, @level : Int32,
-                     @outcome : Outcome)
+                     @outcome : Outcome, disqualified : Bool = false)
+        @disqualified = true if disqualified
+      end
+
+      # Whether the run was carried on from a save the replay viewer wrote.
+      def disqualified? : Bool
+        @disqualified == true
       end
 
       # Whether this build loads the file.
@@ -118,6 +129,12 @@ module Roguelike
       # save. `nil` when nothing was recording it.
       getter replay : Replay::Mark?
 
+      # `true` for a run carried on from a save the replay viewer wrote, as
+      # `Game#disqualified?` says. Left out of the file otherwise, so the
+      # title screen reads it from the header.
+      @[JSON::Field(emit_null: false)]
+      @disqualified : Bool? = nil
+
       # The run.
       getter game : Game
 
@@ -125,6 +142,12 @@ module Roguelike
                      @turn : Int32, @level : Int32, @outcome : Outcome,
                      @game : Game, @replay : Replay::Mark? = nil)
         @format = FORMAT
+        @disqualified = true if @game.disqualified?
+      end
+
+      # Whether the run was carried on from a save the replay viewer wrote.
+      def disqualified? : Bool
+        @disqualified == true || @game.disqualified?
       end
 
       # Refuses a file in another format.

@@ -107,8 +107,13 @@ module Roguelike
                 game_version: version})
         else
           @file = ::File.new @path, "w"
-          line({type: "header", format: FORMAT, game_version: version,
-                log: id})
+          if @game.disqualified?
+            line({type: "header", format: FORMAT, game_version: version,
+                  log: id, disqualified: true})
+          else
+            line({type: "header", format: FORMAT, game_version: version,
+                  log: id})
+          end
           line({type: "resume", pause: pause, turn: @game.turn}) if pause
         end
 

@@ -36,16 +36,29 @@ module Roguelike
       @[JSON::Field(emit_null: false)]
       getter tester : Tester?
 
+      # `true` for a run carried on from a save the replay viewer wrote. See
+      # `Game#disqualified?`. Left out otherwise.
+      @[JSON::Field(emit_null: false)]
+      @disqualified : Bool? = nil
+
       def initialize(@version : String, @platform : String, @outcome : String,
                      @turn : Int32, @seed : UInt64, @character : String,
-                     @log : String, @events : Bool = false, @tester : Tester? = nil)
+                     @log : String, @events : Bool = false, @tester : Tester? = nil,
+                     disqualified : Bool = false)
+        @disqualified = true if disqualified
       end
 
       # What *game* is described as now, for the log called *log*. *events*
       # says whether the parcel carries an events file.
       def self.of(game : Game, log : String, events : Bool = false) : Meta
         new VERSION, PLATFORM, game.outcome.to_s.downcase, game.turn,
-          game.world.seed, game.player.name, log, events, Tester.current
+          game.world.seed, game.player.name, log, events, Tester.current,
+          game.disqualified?
+      end
+
+      # Whether the run was carried on from a save the replay viewer wrote.
+      def disqualified? : Bool
+        @disqualified == true
       end
     end
   end
