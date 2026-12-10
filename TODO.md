@@ -11,14 +11,6 @@ words and the date he reported it. A line is removed when its fix lands on main,
 changelog carries it from there. The release procedure reads this section before a tag. Anything
 left moves to the following release or holds the tag, as Paul decides.
 
-* 2026-12-09: "Ideally, a replay option to save a new, valid save-game file would be pretty
-  awesome. Then I could use the interactive replay to find the right point, create the save file,
-  and go from there." Then: "Call the cheating flag "disqualified". If the release could load
-  the game in the first place, in order to continue it, the replay should work as well, right? If
-  not, then maybe when the game version changes at load time, a new-version snapshot should be
-  added to the save, so the replay can at least start from that snapshot. Add this to the next
-  release."
-
 ## Planned
 
 ### Enchantments are learned over time, and only partly at first
