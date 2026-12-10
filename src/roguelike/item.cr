@@ -137,6 +137,22 @@ module Roguelike
       @quality = Item.quality_for @kind, quality
       @affixes = Item.kept @kind, affixes
       unmeasured uses_to_know, uses
+      unbless
+    end
+
+    # Clears the blessing of an item read from a save, for a save written
+    # while an item type that cannot be blessed could be.
+    def after_initialize : Nil
+      unbless
+    end
+
+    # Makes an item that `ItemKind#blessable?` leaves out uncursed, with the
+    # blessing known.
+    private def unbless : Nil
+      return if @kind.blessable?
+
+      @blessing = Blessing::Uncursed
+      @blessing_known = true
     end
 
     # Marks it unidentified, with *uses* of *uses_to_know* witnessed. A
@@ -410,9 +426,10 @@ module Roguelike
     # Blesses this item. Answers whether that was a change.
     #
     # The blessing is left known. A character who watched a god touch a thing
-    # knows it has been touched.
+    # knows it has been touched. An item type that `ItemKind#blessable?`
+    # leaves out does not change.
     def bless : Bool
-      return false if @blessing.blessed?
+      return false if @blessing.blessed? || !@kind.blessable?
 
       @blessing = Blessing::Blessed
       @blessing_known = true
@@ -967,6 +984,21 @@ module Roguelike
       found = with_count @count + other.count
       found.handle Math.max(@handling, other.handling) - @handling
       found.set_down if other.dropped?
+      found
+    end
+
+    # *items* with each one that the block answers true for put into the
+    # first earlier one it stacks with. The earlier one keeps its id.
+    def self.restacked(items : Array(Item), & : Item -> Bool) : Array(Item)
+      found = [] of Item
+      items.each do |item|
+        index = (yield item) ? found.index(&.stacks_with?(item)) : nil
+        if index
+          found[index] = found[index].merge item
+        else
+          found << item
+        end
+      end
       found
     end
 

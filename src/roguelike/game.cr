@@ -428,6 +428,7 @@ module Roguelike
       enroll
       unbag
       unrot
+      restack_unblessable
       recall_sighted if @sighted.empty?
     end
 
@@ -472,6 +473,23 @@ module Roguelike
         flesh.each do |column, row, item|
           ground.drop column, row, Game.putrid_mass(item) if ground.take column, row, item
         end
+      end
+      clear_bearers
+    end
+
+    # Puts together stacks that only a blessing kept apart, for a save
+    # written while an item type that cannot be blessed could be. `Item`
+    # clears such a blessing as it loads.
+    #
+    # In the pack the earlier letter keeps the stack. In the food bag and on
+    # each square the earlier stack keeps its place and its id. Only item
+    # types that cannot be blessed are put together, so nothing else
+    # changes.
+    private def restack_unblessable : Nil
+      @player.inventory.restack(@player.equipment) { |item| !item.kind.blessable? }
+      @player.food_bag.restack
+      @world.floors.each_value do |ground|
+        ground.restack { |item| !item.kind.blessable? }
       end
       clear_bearers
     end
@@ -7141,7 +7159,16 @@ module Roguelike
 
     # Whether *item* is something this scroll could change.
     private def changes?(scroll : Item, item : Item) : Bool
+      return false unless item.kind.blessable?
+
       scroll.kind.effect.remove_curse? ? item.cursed? : !item.blessed?
+    end
+
+    # The carried items an uncursed scroll of blessing or of remove curse
+    # can be pointed at, by letter. An item type that `ItemKind#blessable?`
+    # leaves out is not offered, since the scroll could do nothing to it.
+    def anointable : Array({Char, Item})
+      @player.inventory.select &.kind.blessable?
     end
 
     # Does what the scroll does to *item*. Answers whether anything changed.
@@ -8321,9 +8348,11 @@ module Roguelike
       in Action::Choose
         wanted = action.item
         choice = wanted ? letter_of(wanted) : nil
-        # An id naming nothing carried is refused, and the question stays up.
-        # An action with no id at all gives the rest of the scroll up.
+        # An id naming nothing carried, or a thing the scroll could do
+        # nothing to, is refused, and the question stays up. An action with
+        # no id at all gives the rest of the scroll up.
         return Verdict.refused if wanted && choice.nil?
+        return Verdict.refused if choice && !@player.inventory[choice].try(&.kind.blessable?)
 
         @asking = nil
         finish_reading scroll, choice
@@ -8648,7 +8677,7 @@ module Roguelike
         return found
       end
 
-      @player.inventory.entries.each { |_letter, item| found << Action::Choose.new item.id }
+      anointable.each { |_letter, item| found << Action::Choose.new item.id }
       found << Action::Choose.new
       found
     end

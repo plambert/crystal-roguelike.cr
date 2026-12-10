@@ -271,7 +271,7 @@ module Roguelike
       end
 
       words = [] of String
-      words << item.blessing.label if blessing &&
+      words << item.blessing.label if blessing && kind.blessable? &&
                                       (identified || item.blessing_known?)
       words << (item.condition.label || "") unless item.condition.plain?
       item.quality_word.try { |word| words << word }

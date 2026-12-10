@@ -156,31 +156,31 @@ Spectator.describe Roguelike::Handling do
     end
 
     describe "what it says" do
-      # A stack of three takes "are" and a single spike takes "is".
+      # A stack of three takes "are" and a single dart takes "is".
       it "agrees the verb with the count" do
         lore = Roguelike::Lore.new
-        one = Item.new Kind::Spike, blessing: Blessing::Cursed,
+        one = Item.new Kind::Dart, blessing: Blessing::Cursed,
           blessing_known: true
-        several = Item.new Kind::Spike, count: 3, blessing: Blessing::Cursed,
+        several = Item.new Kind::Dart, count: 3, blessing: Blessing::Cursed,
           blessing_known: true
 
         expect(Roguelike::Game.worked_out lore, one)
-          .to eq "You realize that an iron spike is cursed!"
+          .to eq "You realize that a dart is cursed!"
         expect(Roguelike::Game.worked_out lore, several)
-          .to eq "You realize that 3 iron spikes are cursed!"
+          .to eq "You realize that 3 darts are cursed!"
       end
 
       it "leaves the blessing word out of the name" do
         lore = Roguelike::Lore.new
-        cursed = Item.new Kind::Spike, blessing: Blessing::Cursed,
+        cursed = Item.new Kind::Dart, blessing: Blessing::Cursed,
           blessing_known: true
-        blessed = Item.new Kind::Spike, count: 3, blessing: Blessing::Blessed,
+        blessed = Item.new Kind::Dart, count: 3, blessing: Blessing::Blessed,
           blessing_known: true
 
         expect(Roguelike::Game.worked_out lore, cursed)
-          .to eq "You realize that an iron spike is cursed!"
+          .to eq "You realize that a dart is cursed!"
         expect(Roguelike::Game.worked_out lore, blessed)
-          .to eq "You realize that 3 iron spikes are blessed!"
+          .to eq "You realize that 3 darts are blessed!"
       end
 
       it "reads an uncountable kind as one thing" do

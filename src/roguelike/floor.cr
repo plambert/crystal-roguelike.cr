@@ -642,6 +642,14 @@ module Roguelike
       @litter.delete(Floor.spot(x, y)) || [] of Item
     end
 
+    # Puts together the stacks on each square that stack and that the block
+    # answers true for. The earlier stack keeps its place and its id.
+    def restack(& : Item -> Bool) : Nil
+      @litter.each_value do |pile|
+        pile.replace Item.restacked(pile) { |item| yield item }
+      end
+    end
+
     # Every square with something on it, and what is on it.
     def each_pile(& : Int32, Int32, Array(Item) ->) : Nil
       @litter.each do |spot, pile|

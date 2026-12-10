@@ -25,7 +25,7 @@
  a✓ ) short swd                     █
  b✓ [ leather                       █
  c✓ ( torch                         █
- d✓ ( 3 iron spike                  █
+ d  ( 4 iron spike                  █
  e✓ ! minor heal potion             │
  f  ) dagger                        │
  g  ) short swd                     │

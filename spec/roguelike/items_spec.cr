@@ -144,10 +144,25 @@ Spectator.describe Roguelike::Items do
       expect(cursed).to be < 20_000 // 15
     end
 
-    it "hides the blessing on everything it rolls" do
+    it "hides the blessing on everything it rolls that can be blessed" do
       rng = stream
 
-      500.times { expect(described_class.random(rng).blessing_known?).to be_false }
+      500.times do
+        item = described_class.random rng
+        expect(item.blessing_known?).to eq !item.kind.blessable?
+      end
+    end
+
+    it "rolls every item type that cannot be blessed uncursed" do
+      rng = stream
+
+      Kind.values.reject(&.blessable?).each do |kind|
+        50.times do
+          item = described_class.make rng, kind
+          expect(item.blessing.uncursed?).to be_true
+          expect(item.blessing_known?).to be_true
+        end
+      end
     end
 
     # A cursed sword is usually worse than a plain one.

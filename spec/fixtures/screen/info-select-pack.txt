@@ -17,7 +17,7 @@
  a✓ ) short swd         ╰─────────────────────────────────────╯
  b✓ [ leather           █
  c✓ ( torch             █
- d✓ ( 3 iron spike      │───────────────────────────────────────────────────────
+ d  ( 3 iron spike      │───────────────────────────────────────────────────────
  e✓ ! minor heal potion │ You are in a dungeon with a short sword, leather     │
  ▼ Here                 │ armor and a lit torch.                               │
    staircase up         │ You carry three spikes and a potion of minor healing.█

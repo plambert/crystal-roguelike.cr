@@ -317,9 +317,14 @@ module Roguelike
     # Nothing here needs to repoint a slot, since the readied letter is
     # always the one that stays.
     def restack(equipment : Equipment) : Array(Merge)
+      restack(equipment) { true }
+    end
+
+    # :ditto:, putting together only the piles the block answers true for.
+    def restack(equipment : Equipment, & : Item -> Bool) : Array(Merge)
       merged = [] of Merge
 
-      while found = next_merge equipment
+      while found = next_merge(equipment) { |item| yield item }
         merged << found
       end
 
@@ -328,12 +333,16 @@ module Roguelike
 
     # Makes the first merge it finds. Answers it, or `nil` when no two piles
     # stack.
-    private def next_merge(equipment : Equipment) : Merge?
+    private def next_merge(equipment : Equipment, & : Item -> Bool) : Merge?
       held = LETTERS.select { |letter| @slots.has_key? letter }
 
       held.each_with_index do |first, index|
         held[index..].each do |second|
-          found = first == second ? fold(first) : join(first, second, equipment)
+          found = if first == second
+                    fold(first) { |item| yield item }
+                  else
+                    join(first, second, equipment) { |item| yield item }
+                  end
           return found if found
         end
       end
@@ -342,10 +351,12 @@ module Roguelike
     end
 
     # Merges two piles under the same *letter*.
-    private def fold(letter : Char) : Merge?
+    private def fold(letter : Char, & : Item -> Bool) : Merge?
       items = @slots[letter].items
 
       items.each_with_index do |keep, index|
+        next unless yield keep
+
         found = items.index(index + 1) { |other| keep.stacks_with? other }
         next unless found
 
@@ -359,7 +370,8 @@ module Roguelike
 
     # Merges a pile under *second* into one under *first*, or the other way
     # round when only *second* is readied.
-    private def join(first : Char, second : Char, equipment : Equipment) : Merge?
+    private def join(first : Char, second : Char, equipment : Equipment,
+                     & : Item -> Bool) : Merge?
       return if equipment.readied?(first) && equipment.readied?(second)
 
       keeper, loser = equipment.readied?(second) ? {second, first} : {first, second}
@@ -367,6 +379,8 @@ module Roguelike
       lost = @slots[loser]
 
       kept.items.each_with_index do |keep, index|
+        next unless yield keep
+
         gone = lost.items.find { |other| keep.stacks_with? other }
         next unless gone
 

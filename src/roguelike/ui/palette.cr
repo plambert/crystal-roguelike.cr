@@ -461,8 +461,9 @@ module Roguelike::Ui
 
     # The mark against an item whose blessing the character has worked out.
     #
-    # An item they have not worked out has no mark. Every item whose blessing
-    # is settled has one of these three marks.
+    # An item they have not worked out has no mark, and neither has an item
+    # of a type that cannot be blessed. Every other item whose blessing is
+    # settled has one of these three marks.
     BLESSED  = '\u2726'
     CURSED   = '\u2718'
     UNCURSED = '\u2713'
@@ -484,10 +485,10 @@ module Roguelike::Ui
 
     # How the blessing of *item* is marked.
     #
-    # It is `nil` for an item the character has not worked out. Such an item
-    # has no mark.
+    # It is `nil` for an item the character has not worked out, and for an
+    # item type that `ItemKind#blessable?` leaves out. Such an item has no mark.
     def self.blessing(item : Item) : Look?
-      return unless item.blessing_known?
+      return unless item.blessing_known? && item.kind.blessable?
 
       case item.blessing
       in .blessed?  then Look.new BLESSED, blessed_mark

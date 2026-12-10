@@ -3199,7 +3199,7 @@ module Roguelike::Ui
     # Backing out of this gives up what the scroll had left to do, so it asks
     # again before it lets go.
     private def ask_the_target(scroll : Item) : Nil
-      found = @game.player.inventory.entries
+      found = @game.anointable
       if found.empty?
         @game.perform Action::Choose.new
         refresh

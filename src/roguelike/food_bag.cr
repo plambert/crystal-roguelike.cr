@@ -120,6 +120,12 @@ module Roguelike
       item
     end
 
+    # Puts together the stacks in the bag that stack. The earlier stack keeps
+    # its place and its id.
+    def restack : Nil
+      @items = Item.restacked(@items) { true }
+    end
+
     # Ages everything in the bag one turn. Answers each stack whose
     # freshness changed on this turn.
     def ripen : Array(Item)

@@ -48,7 +48,7 @@ module Roguelike::Ui
       kind = item.kind
 
       lines << marked(Palette.slot(slot), slot.note) if slot
-      lines << blessing(item) unless item.food? || item.remains? || item.reagent? || item.refuse?
+      lines << blessing(item) if kind.blessable?
       lines << marked(Palette.burning, Palette::LIT_WORD) if item.lit?
       lines.concat facts(game, item)
       lines.concat affix_lines(item)

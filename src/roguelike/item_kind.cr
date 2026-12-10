@@ -53,6 +53,16 @@ module Roguelike
       melee? || ranged_weapon? || ammunition? || thrown? || armor?
     end
 
+    # Whether a blessing or a curse can touch one of these.
+    #
+    # A blessing changes what a weapon, armor, a potion, a scroll, a wand or
+    # a light does, and a curse holds one in a slot. Nothing in the game
+    # reads the blessing of any other class. An item of another class is
+    # always uncursed, and the character always knows it.
+    def blessable? : Bool
+      sized? || potion? || scroll? || wand? || light?
+    end
+
     # Whether several of these are held as one entry with a count.
     #
     # Ammunition and thrown weapons stack because a person carries dozens.
@@ -478,6 +488,12 @@ module Roguelike
     # What sort of thing it is.
     def item_class : ItemClass
       facts.item_class
+    end
+
+    # Whether a blessing or a curse can touch one of these. See
+    # `ItemClass#blessable?`.
+    def blessable? : Bool
+      item_class.blessable?
     end
 
     # What it does to whatever it hits.

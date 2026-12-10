@@ -15,6 +15,14 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   far off to read. Walking to a square with the mouse or from the item search no longer stops for
   the items you are walking to either. A different item, or food that has rotted since you saw it,
   still stops the walk.
+* Gold, iron spikes, the amulet, food, beast parts such as rat tails and wolf fangs, bones and
+  putrid masses can no longer be blessed or cursed. A blessing did nothing on them, and a blessed
+  stack took a pack letter of its own beside the plain one. A scroll of blessing or of remove
+  curse does not offer them, and a blessed scroll of blessing passes them over.
+* Iron spikes found in the dungeon join the spikes you carry at once, rather than sitting apart
+  until you work out that they are uncursed.
+* A saved game that holds blessed or cursed items of these types loads them as plain, and puts
+  stacks that are then alike back together. In the pack, the stack keeps the first letter.
 
 ## [0.8.0] - 2026-12-09
 
