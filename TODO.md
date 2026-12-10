@@ -15,8 +15,15 @@ left moves to the following release or holds the tag, as Paul decides.
   not directly in front."
 * 2026-12-09: "When picking up ammo similar to what is in my quiver, keep track of previous things
   in the quiver and use the best. Meaning, I have 7 blessed masterwork fine arrows, and 500+
-  blessed fine arrows. When I use all the masterwork arrows I switch automatically to the non-
-  masterwork. When I pick up the masterwork arrows again, I want to switch back."
+  blessed fine arrows. When I use all the masterwork arrows I switch automatically to the
+  non-masterwork. When I pick up the masterwork arrows again, I want to switch back."
+* 2026-12-09: "Ideally, a replay option to save a new, valid save-game file would be pretty
+  awesome. Then I could use the interactive replay to find the right point, create the save file,
+  and go from there." Then: "Call the cheating flag "disqualified". If the release could load
+  the game in the first place, in order to continue it, the replay should work as well, right? If
+  not, then maybe when the game version changes at load time, a new-version snapshot should be
+  added to the save, so the replay can at least start from that snapshot. Add this to the next
+  release."
 
 ## Planned
 
