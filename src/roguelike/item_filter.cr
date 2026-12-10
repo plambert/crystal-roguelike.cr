@@ -218,8 +218,11 @@ module Roguelike
       end
 
       # Whether the quiver takes *item* back. A full quiver takes what it
-      # holds, damaged or not. An empty one takes what it held last.
+      # holds, damaged or not. An empty one takes what it held last. Either
+      # takes a better stack it held before.
       private def quiver?(item : Item) : Bool
+        return true if @player.quiver_earlier.any? &.matches?(item)
+
         if held = @player.quivered
           return held.looks_like? item, any_condition: true
         end

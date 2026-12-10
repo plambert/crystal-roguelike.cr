@@ -25,6 +25,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * With nothing in the quiver and no bow or sling, `f` says "You have nothing readied to shoot or
   throw." With arrows or stones in the quiver and no launcher, it names the launcher you need.
 * Cursed darts or rocks in the quiver can be thrown, as cursed arrows can be shot.
+* When your best arrows, darts or rocks run out and the quiver readies a lesser stack, picking up
+  the better ones again puts them back in the quiver, and the lesser stack goes back to your pack.
+  This takes no extra turn. Readying ammunition or emptying the quiver yourself stops it, so the
+  quiver keeps what you chose. Cursed ammunition is never readied this way.
 
 ### Fixed
 

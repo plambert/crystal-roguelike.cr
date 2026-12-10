@@ -89,6 +89,15 @@ module Roguelike
     # with an empty quiver that remembers nothing.
     property quiver_memory : Equipment::Remembered? = nil
 
+    # The better stacks the quiver held before it switched to a lesser one
+    # by itself. Picking one of them up again puts it back in the quiver.
+    # Readying or emptying the quiver by hand forgets them all.
+    #
+    # A save leaves it out while it is empty, and a save without it loads
+    # with none.
+    @[JSON::Field(ignore_serialize: @quiver_earlier.empty?)]
+    property quiver_earlier : Array(Equipment::Remembered) = [] of Equipment::Remembered
+
     # What the character remembers of each floor they have walked on, by
     # floor id.
     #

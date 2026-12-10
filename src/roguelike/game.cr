@@ -3126,9 +3126,37 @@ module Roguelike
       return unless item
 
       @player.quiver_memory = nil
+      @player.quiver_earlier << memory if ammunition_rank(item) < ammunition_rank(memory.sample)
+      keep_earlier_above item
       @player.equipment.put Slot::Quiver, letter
       called = name_under letter, numbers: false
       say "You ready #{called} (#{letter}).", Event::Readied.new(Slot::Quiver, item.id, called)
+    end
+
+    # How *item* ranks as ammunition, as far as the character knows. A
+    # larger rank is better. The count is left out.
+    #
+    # The quality comes first, then a known blessing, then the condition.
+    # A quality on a kind not yet known, and a blessing not yet known, rank
+    # as plain.
+    private def ammunition_rank(item : Item) : {Int32, Int32, Int32}
+      known = @lore.known? item.kind
+      blessed = item.blessing_known? && item.blessing.blessed? ? 1 : 0
+      {known ? item.quality.value : 0, blessed, item.condition.factor.value}
+    end
+
+    # Forgets each earlier stack that does not rank above *item*, which is
+    # now in the quiver.
+    private def keep_earlier_above(item : Item) : Nil
+      rank = ammunition_rank item
+      @player.quiver_earlier.select! { |earlier| ammunition_rank(earlier.sample) > rank }
+    end
+
+    # Forgets what the quiver held before. The player chose what is in it
+    # now.
+    private def forget_quiver : Nil
+      @player.quiver_memory = nil
+      @player.quiver_earlier.clear
     end
 
     # The letter of the best stack of *kind* in the pack, or `nil`.
@@ -3139,7 +3167,6 @@ module Roguelike
     # not yet known, and a blessing not yet known, rank as plain. A stack known to be cursed is never chosen. Equal
     # stacks go to the earlier letter.
     private def best_ammunition(kind : ItemKind) : Char?
-      known = @lore.known? kind
       best = nil
       best_rank = nil
 
@@ -3148,9 +3175,7 @@ module Roguelike
         next if @player.equipment.slot_of letter
         next if item.blessing_known? && item.blessing.cursed?
 
-        blessed = item.blessing_known? && item.blessing.blessed? ? 1 : 0
-        rank = {known ? item.quality.value : 0, blessed, item.condition.factor.value,
-                @player.inventory.count(letter)}
+        rank = {ammunition_rank(item), @player.inventory.count(letter)}
         next if best_rank && (rank <=> best_rank) <= 0
 
         best = letter
@@ -5872,19 +5897,33 @@ module Roguelike
       end
     end
 
-    # Puts what is under *letter* in an empty quiver that remembers its
-    # kind. Nothing happens otherwise.
+    # Puts what is under *letter* in the quiver when the quiver held it
+    # before. Nothing happens otherwise.
+    #
+    # An empty quiver takes what it held last, or a better stack it held
+    # before that. A full quiver takes a better stack it held before, and
+    # what it held goes back to the pack. A stack known to be cursed is
+    # never taken, and a cursed stack in the quiver stays there.
     #
     # It takes no turn. The pickup that brought it in was the turn.
     private def refill(letter : Char) : Nil
-      memory = @player.quiver_memory
-      return unless memory
-      return if @player.equipment[Slot::Quiver]
-
       item = @player.inventory[letter]
-      return unless item && memory.matches? item
+      return unless item
+      return if item.blessing_known? && item.blessing.cursed?
+
+      held = @player.quivered
+      if held
+        return if @player.equipment[Slot::Quiver] == letter
+        return if held.sticks?
+        return unless ammunition_rank(item) > ammunition_rank(held)
+        return unless @player.quiver_earlier.any? &.matches?(item)
+      else
+        return unless @player.quiver_memory.try(&.matches?(item)) ||
+                      @player.quiver_earlier.any? &.matches?(item)
+      end
 
       @player.quiver_memory = nil
+      keep_earlier_above item
       @player.equipment.put Slot::Quiver, letter
       say Slot::Quiver.readied(name item),
         Event::Readied.new(Slot::Quiver, item.id, called(item))
@@ -7735,7 +7774,7 @@ module Roguelike
     private def ready(slot : Slot, letter : Char, item : Item, line : String) : Bool
       was = pacing
       @player.equipment.put slot, letter
-      @player.quiver_memory = nil if slot.quiver?
+      forget_quiver if slot.quiver?
       line = [line, repaced(was)].compact.join ' ' if slot.armor?
       say line, Event::Readied.new(slot, item.id, called(item))
 
@@ -7765,7 +7804,7 @@ module Roguelike
 
       was = pacing
       @player.equipment.clear slot
-      @player.quiver_memory = nil if slot.quiver?
+      forget_quiver if slot.quiver?
       line = slot.released(name item)
       line = [line, repaced(was)].compact.join ' ' if slot.armor?
       say line, Event::Removed.new(slot, item.id, called(item))
