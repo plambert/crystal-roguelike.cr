@@ -7,12 +7,13 @@ module Roguelike
     # A policy learned from scratch sees a death long before it sees a
     # staircase, so it is warmed up on runs somebody else played. This is where those runs come from.
     #
-    # The run is rebuilt from the header and every action is performed in the
-    # order it was recorded, the way `Replay::Verifier` does it. Before each
-    # action the observation and the legal actions are written down, which is
-    # what the character knew when that action was chosen. The fingerprints
-    # are compared as they go, so an export stops rather than writing pairs
-    # from a run that no longer plays out the way it was recorded.
+    # The run is rebuilt where the replay starts, which `Start` finds, and
+    # every action is performed in the order it was recorded, the way
+    # `Replay::Verifier` does it. Before each action the observation and the
+    # legal actions are written down, which is what the character knew when
+    # that action was chosen. The fingerprints are compared as they go, so an
+    # export stops rather than writing pairs from a run that no longer plays
+    # out the way it was recorded.
     #
     # A run carried on from a save is one run. A resume that goes back past
     # actions the save does not hold puts the run back to the pause, so the
@@ -39,7 +40,8 @@ module Roguelike
         path : Path,
         turn : Int32,
         pairs : Int32,
-        trouble : String? = nil do
+        trouble : String? = nil,
+        note : String? = nil do
         # Whether the whole run was written out.
         def ok? : Bool
           @trouble.nil?
@@ -55,6 +57,8 @@ module Roguelike
           else
             io << "exported " << @pairs << " pairs, to turn " << @turn
           end
+
+          @note.try { |note| io << "\n  " << note }
         end
       end
 
@@ -142,22 +146,22 @@ module Roguelike
                    legal : Bool = true) : Report
         from = Path.new source
         read = Reading.read source
-        game = Verifier.rebuild read.header
-        cursor = PlaybackCursor.new read, game
+        start = Start.of read
+        cursor = PlaybackCursor.at read, start
 
-        if cursor.opening
-          return Report.new from, 0, 0,
+        if cursor.opening(start)
+          return Report.new from, start.turn, 0,
             "the run does not start where it was recorded from. " \
-            "Check it with replay verify."
+            "Check it with replay verify.", start.note
         end
 
-        written from, read, cursor, to, legal
+        written(from, read, cursor, to, legal).copy_with note: start.note
       end
 
       # Writes every pair of *read*, performing each action as it goes.
       private def self.written(from : Path, read : Reading, cursor : PlaybackCursor,
                                to : IO, legal : Bool) : Report
-        acts = read.records.count &.is_a?(Act)
+        acts = read.records[cursor.at..].count &.is_a?(Act)
         opening(read, acts).to_json to
         to << '\n'
 

@@ -23,9 +23,9 @@ module Roguelike
 
       # Packs a parcel for *meta* and puts it here.
       def pack(meta : Meta, seq : Int32, log : Path, save : Path?,
-               events : Path? = nil) : Parcel
+               events : Path? = nil, snapshot : Path? = nil) : Parcel
         Parcel.pack @directory / Parcel.name(meta, seq), meta, seq, log, save,
-          events
+          events, snapshot
       end
 
       # The parcels here, oldest first.

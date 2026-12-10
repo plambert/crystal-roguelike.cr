@@ -8,16 +8,19 @@ module Roguelike
     #
     # The directory is named `<log>-<seq>`. It holds `meta.json`, a gzipped
     # copy of the log as `replay.jsonl.gz`, a gzipped copy of the save as
-    # `save.json.gz` when the parcel was packed with one, and a copy of the
-    # events file as `events.jsonl.gz` when the run writes one. The copies are
+    # `save.json.gz` when the parcel was packed with one, a copy of the
+    # events file as `events.jsonl.gz` when the run writes one, and a copy of
+    # the latest snapshot the log names as `snapshot.json.gz` when it names
+    # one. See `Replay::Snapshot`. The copies are
     # taken when the parcel is packed, so what is sent is what the run
     # looked like at that moment, whatever the live file does afterwards.
     class Parcel
       # What the server calls each file.
-      META   = "meta"
-      REPLAY = "replay"
-      SAVE   = "save"
-      EVENTS = "events"
+      META     = "meta"
+      REPLAY   = "replay"
+      SAVE     = "save"
+      EVENTS   = "events"
+      SNAPSHOT = "snapshot"
 
       # The logical names used for paths in uploaded copies.
       UPLOAD_REPLAY = "replay.jsonl"
@@ -25,10 +28,11 @@ module Roguelike
 
       # What each kind is called on disk here.
       NAMES = {
-        META   => "meta.json",
-        REPLAY => "replay.jsonl.gz",
-        SAVE   => "save.json.gz",
-        EVENTS => "events.jsonl.gz",
+        META     => "meta.json",
+        REPLAY   => "replay.jsonl.gz",
+        SAVE     => "save.json.gz",
+        EVENTS   => "events.jsonl.gz",
+        SNAPSHOT => Replay::Snapshot::UPLOADED,
       }
 
       alias GzipError = Compress::Gzip::Error | Compress::Deflate::Error
@@ -69,19 +73,20 @@ module Roguelike
         end
       end
 
-      # Packs *log*, *save* and *events* for *meta* into *directory*, as
-      # sequence number *seq*. The events file is gzipped already, and goes
-      # in as it is.
+      # Packs *log*, *save*, *events* and *snapshot* for *meta* into
+      # *directory*, as sequence number *seq*. The events file and the
+      # snapshot are gzipped already, and go in as they are.
       def self.pack(directory : Path, meta : Meta, seq : Int32, log : Path,
-                    save : Path?, events : Path? = nil,
+                    save : Path?, events : Path? = nil, snapshot : Path? = nil,
                     filesystem : Filesystem = Filesystem.new) : Parcel
         locked directory do
-          pack_locked directory, meta, seq, log, save, events, filesystem
+          pack_locked directory, meta, seq, log, save, events, snapshot, filesystem
         end
       end
 
       private def self.pack_locked(directory : Path, meta : Meta, seq : Int32,
                                    log : Path, save : Path?, events : Path?,
+                                   snapshot : Path?,
                                    filesystem : Filesystem) : Parcel
         Dir.mkdir_p directory.parent
 
@@ -91,7 +96,8 @@ module Roguelike
 
         staging = temporary_directory directory.parent, directory.basename, "stage"
         begin
-          actual_meta, save_source, events_source = sources meta, save, events, existing
+          actual_meta, save_source, events_source, snapshot_source =
+            sources meta, save, events, snapshot, existing
           Parcel.compress_replay log, staging / NAMES[REPLAY]
           if save_source
             if save
@@ -101,6 +107,7 @@ module Roguelike
             end
           end
           File.copy events_source, staging / NAMES[EVENTS] if events_source
+          File.copy snapshot_source, staging / NAMES[SNAPSHOT] if snapshot_source
           File.write staging / NAMES[META], actual_meta.to_json
           state = State.new 1, !save_source.nil?, Random::Secure.hex(12)
           File.write staging / STATE, state.to_json
@@ -168,7 +175,7 @@ module Roguelike
         present = present_kinds
         validate_piece_set! present
 
-        [REPLAY, SAVE, EVENTS, META].compact_map do |kind|
+        [REPLAY, SAVE, EVENTS, SNAPSHOT, META].compact_map do |kind|
           path = @directory / NAMES[kind]
           next unless present.includes? kind
 
@@ -197,6 +204,7 @@ module Roguelike
       private def validate_piece_set!(present : Array(String)) : Nil
         unless present.includes?(REPLAY) && present.includes?(META) &&
                present.includes?(EVENTS) == @meta.events? &&
+               present.includes?(SNAPSHOT) == @meta.snapshot? &&
                present.includes?(SAVE) == has_save?
           raise IO::Error.new("#{@directory} is not a complete parcel")
         end
@@ -248,17 +256,11 @@ module Roguelike
       end
 
       private def self.sources(meta : Meta, save : Path?, events : Path?,
-                               existing : Parcel?) : Tuple(Meta, Path?, Path?)
-        existing_save = existing.try do |parcel|
-          path = parcel.directory / NAMES[SAVE]
-          path if File.file? path
-        end
-        existing_events = existing.try do |parcel|
-          path = parcel.directory / NAMES[EVENTS]
-          path if File.file? path
-        end
+                               snapshot : Path?,
+                               existing : Parcel?) : Tuple(Meta, Path?, Path?, Path?)
+        events_source = events || held(existing, EVENTS)
+        snapshot_source = snapshot || held(existing, SNAPSHOT)
 
-        events_source = events || existing_events
         events_included = !events_source.nil?
         if events && !meta.events?
           raise IO::Error.new("events metadata does not match the events file")
@@ -267,15 +269,16 @@ module Roguelike
           raise IO::Error.new("events metadata has no events file")
         end
 
-        actual_meta = if meta.events? == events_included
-                        meta
-                      else
-                        Meta.new meta.version, meta.platform, meta.outcome, meta.turn,
-                          meta.seed, meta.character, meta.log, events_included, meta.tester,
-                          meta.disqualified?
-                      end
+        actual_meta = meta.carrying events_included, !snapshot_source.nil?
+        {actual_meta, save || held(existing, SAVE), events_source, snapshot_source}
+      end
 
-        {actual_meta, save || existing_save, events_source}
+      # The file of *kind* in *existing*, or `nil`.
+      private def self.held(existing : Parcel?, kind : String) : Path?
+        existing.try do |parcel|
+          path = parcel.directory / NAMES[kind]
+          path if File.file? path
+        end
       end
 
       private def self.repack(directory : Path, staging : Path,
@@ -292,7 +295,7 @@ module Roguelike
           end
           write_manifest backup, old_names, filesystem
 
-          [NAMES[REPLAY], NAMES[SAVE], NAMES[EVENTS], STATE, NAMES[META]].each do |name|
+          [NAMES[REPLAY], NAMES[SAVE], NAMES[EVENTS], NAMES[SNAPSHOT], STATE, NAMES[META]].each do |name|
             source = staging / name
             next unless File.file? source
 
@@ -334,7 +337,7 @@ module Roguelike
 
       private def self.restore_partial_backup(directory : Path, backup : Path,
                                               filesystem : Filesystem) : Nil
-        [NAMES[REPLAY], NAMES[SAVE], NAMES[EVENTS], STATE, NAMES[META]].each do |name|
+        [NAMES[REPLAY], NAMES[SAVE], NAMES[EVENTS], NAMES[SNAPSHOT], STATE, NAMES[META]].each do |name|
           source = backup / name
           target = directory / name
           next unless File.file? source
@@ -349,7 +352,7 @@ module Roguelike
                                                 filesystem : Filesystem) : Nil
         manifest = backup / ".complete"
         names = manifest_names manifest
-        [NAMES[REPLAY], NAMES[SAVE], NAMES[EVENTS], STATE].each do |name|
+        [NAMES[REPLAY], NAMES[SAVE], NAMES[EVENTS], NAMES[SNAPSHOT], STATE].each do |name|
           restore_committed_piece directory, backup, name, names.includes?(name), filesystem
         end
 
@@ -437,10 +440,12 @@ module Roguelike
 
         validate_required_files! directory, replay, metadata
         validate_events! directory, events, meta.events?
+        validate_snapshot! directory, directory / NAMES[SNAPSHOT], meta.snapshot?
         validate_save_state! directory, save, state
 
         validate_gzip replay
         validate_gzip events if meta.events?
+        validate_gzip directory / NAMES[SNAPSHOT] if meta.snapshot?
         validate_save save if File.exists? save
       end
 
@@ -458,6 +463,14 @@ module Roguelike
         return if exists == required && (!exists || File.file?(events))
 
         raise IO::Error.new("#{directory} events metadata does not match its files")
+      end
+
+      private def self.validate_snapshot!(directory : Path, snapshot : Path,
+                                          required : Bool) : Nil
+        exists = File.exists? snapshot
+        return if exists == required && (!exists || File.file?(snapshot))
+
+        raise IO::Error.new("#{directory} snapshot metadata does not match its files")
       end
 
       private def self.validate_save_state!(directory : Path, save : Path,

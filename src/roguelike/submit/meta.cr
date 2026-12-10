@@ -41,19 +41,37 @@ module Roguelike
       @[JSON::Field(emit_null: false)]
       @disqualified : Bool? = nil
 
+      # `true` when the parcel carries a snapshot of the run. See
+      # `Replay::Snapshot`. Left out otherwise.
+      @[JSON::Field(emit_null: false)]
+      @snapshot : Bool? = nil
+
       def initialize(@version : String, @platform : String, @outcome : String,
                      @turn : Int32, @seed : UInt64, @character : String,
                      @log : String, @events : Bool = false, @tester : Tester? = nil,
-                     disqualified : Bool = false)
+                     disqualified : Bool = false, snapshot : Bool = false)
         @disqualified = true if disqualified
+        @snapshot = true if snapshot
       end
 
       # What *game* is described as now, for the log called *log*. *events*
       # says whether the parcel carries an events file.
-      def self.of(game : Game, log : String, events : Bool = false) : Meta
+      def self.of(game : Game, log : String, events : Bool = false,
+                  snapshot : Bool = false) : Meta
         new VERSION, PLATFORM, game.outcome.to_s.downcase, game.turn,
           game.world.seed, game.player.name, log, events, Tester.current,
-          game.disqualified?
+          game.disqualified?, snapshot
+      end
+
+      # Whether the parcel carries a snapshot of the run.
+      def snapshot? : Bool
+        @snapshot == true
+      end
+
+      # This with *events* and *snapshot* in place of what it says.
+      def carrying(events : Bool, snapshot : Bool) : Meta
+        Meta.new @version, @platform, @outcome, @turn, @seed, @character,
+          @log, events, @tester, disqualified?, snapshot
       end
 
       # Whether the run was carried on from a save the replay viewer wrote.

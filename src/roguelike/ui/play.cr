@@ -1811,7 +1811,13 @@ module Roguelike::Ui
       # the pane holds nothing for the whole of one.
       @pager.deferred = true
 
+      found.start_note.try { |note| @game.log.add Play.sentence(note) }
       restate_transport
+    end
+
+    # *text* with a capital letter and a full stop.
+    def self.sentence(text : String) : String
+      "#{text[0].upcase}#{text[1..]}."
     end
 
     # Starts the playback, or stops it. `Space` does this.

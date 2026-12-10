@@ -10,7 +10,8 @@ module Roguelike
       checks : Int32,
       trouble : String? = nil,
       pauses : Int32 = 0,
-      resumes : Int32 = 0 do
+      resumes : Int32 = 0,
+      note : String? = nil do
       # Whether the replay played out the way it was recorded.
       def ok? : Bool
         @trouble.nil?
@@ -29,6 +30,8 @@ module Roguelike
           io << ", across " << @resumes << (@resumes == 1 ? " load" : " loads") if @resumes > 0
           io << ", to turn " << @turn
         end
+
+        @note.try { |note| io << "\n  " << note }
       end
     end
 
@@ -99,6 +102,9 @@ module Roguelike
       # The turn of the last checkpoint that agreed.
       @agreed : Int32
 
+      # What is said about a replay that starts after its header.
+      @note : String? = nil
+
       # How many actions have been performed.
       @acts : Int32 = 0
 
@@ -114,16 +120,22 @@ module Roguelike
       end
 
       # Checks the file.
+      #
+      # A log carried on by a later build is checked from its latest snapshot
+      # this build loads. See `Start`.
       def run : Report
-        moved = Streams.apart @reading.header.streams
+        start = Start.of @reading
+        @agreed = start.turn
+        @note = start.note
+
+        moved = Streams.apart start.streams
         unless moved.empty? || force?
           return failed "recorded by a build whose draw sequences differ " \
                         "here: #{moved.join ", "}. Pass --force to check it anyway"
         end
 
-        game = Verifier.rebuild @reading.header
-        cursor = PlaybackCursor.new @reading, game
-        return failed started(game) if cursor.opening
+        cursor = PlaybackCursor.at @reading, start
+        return failed started(start) if cursor.opening(start)
 
         walked cursor
       end
@@ -156,6 +168,15 @@ module Roguelike
       end
 
       # Why a rebuilt run does not start where the file says it does.
+      private def started(start : Start) : String
+        if start.later?
+          return "turn #{start.turn}: the snapshot differs from the run the file resumed"
+        end
+
+        started start.game
+      end
+
+      # :ditto:
       private def started(game : Game) : String
         return "the run does not start from seed #{@reading.header.seed}" if @reading.header.run
 
@@ -212,12 +233,12 @@ module Roguelike
 
       private def done(game : Game) : Report
         Report.new @reading.path, game.turn, @acts, @checks, nil, @pauses,
-          @resumes
+          @resumes, @note
       end
 
       private def failed(trouble : String) : Report
         Report.new @reading.path, @agreed, @acts, @checks, trouble, @pauses,
-          @resumes
+          @resumes, @note
       end
     end
   end

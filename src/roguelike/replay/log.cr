@@ -219,6 +219,10 @@ module Roguelike
       # The events file beside this one, or `nil` when events are off.
       getter events : Events::Writer? = nil
 
+      # The latest snapshot this file names that is on disk, or `nil`. A
+      # parcel carries it. See `Snapshot`.
+      getter snapshot : Path? = nil
+
       # A new file for *game*, named from *pattern*.
       #
       # *carried* is the save the run was loaded from, when the log that save
@@ -244,6 +248,10 @@ module Roguelike
       # The checkpoints keep the turns they were due on. The *k*th lands on
       # the first action at or past *k* times the spacing after the turn the
       # file began on, whichever process wrote it.
+      #
+      # A build other than the one that last wrote to the file writes a
+      # snapshot of the run as loaded, and the resume line names it. See
+      # `Snapshot`.
       def initialize(@game : Game, @path : Path, pause : Int32)
         read = Reading.read @path, fingerprints: false
         @started_at = read.header.started_at
@@ -259,10 +267,46 @@ module Roguelike
         @file = File.new @path, "a"
 
         @game.look
+        version = "#{VERSION}+g#{BUILD}"
+        @snapshot = Log.snapshot_in read, @path
+        taken = (Log.snapshot(@game, @path, read.resumes + 1) unless Log.last_version(read) == version)
+        @snapshot = taken if taken
+
         write Resume.new pause, @game.turn, @game.fingerprint(Log.scheme),
-          Log.resumed_at || Time.utc, "#{VERSION}+g#{BUILD}"
+          Log.resumed_at || Time.utc, version, taken.try(&.basename),
+          (Streams.current if taken)
         @events = Events::Writer.resumed @game, @path, @id, pause
         @@open << self
+      end
+
+      # The build that last wrote to the file *read* holds: the latest
+      # resume's, or the header's.
+      def self.last_version(read : Reading) : String
+        found = read.records.reverse_each.find(&.is_a?(Resume))
+        found.as?(Resume).try(&.game_version) || read.header.game_version
+      end
+
+      # The latest snapshot *read* names that is beside *path*, or `nil`.
+      def self.snapshot_in(read : Reading, path : Path) : Path?
+        read.records.reverse_each do |line|
+          name = line.as?(Resume).try(&.snapshot)
+          found = name.try { |named| Snapshot.find path, named }
+          return found if found
+        end
+
+        nil
+      end
+
+      # Writes *game* as the *count*th snapshot of the log at *path*.
+      # Answers where it went, or `nil` when it could not be written.
+      #
+      # A snapshot that will not write costs the replay its later start and
+      # not the run, so the reason goes to stderr and the load goes on.
+      def self.snapshot(game : Game, path : Path, count : Int32) : Path?
+        Snapshot.write game, Snapshot.path_for(path, count)
+      rescue error : ::File::Error | IO::Error
+        STDERR.puts "replay snapshot: #{error.message}"
+        nil
       end
 
       # Cuts off a last line that was not written whole.

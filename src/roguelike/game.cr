@@ -8359,6 +8359,12 @@ module Roguelike
       @recorder.try &.events.try &.path
     end
 
+    # The latest snapshot this run's log names, or `nil`. See
+    # `Replay::Snapshot`.
+    def snapshot_file : Path?
+      @recorder.try &.snapshot
+    end
+
     # Opens the log for this run, once, on the first action.
     #
     # The first action is the earliest point a run is worth recording from.

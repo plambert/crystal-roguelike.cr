@@ -153,18 +153,34 @@ module Roguelike
           end
         end
 
-        # Rebuilds the run from the header and plays every record.
+        # Rebuilds the run where the replay starts and plays every record
+        # after it. See `Start`.
+        #
+        # A start at a snapshot writes the events file from there, opening
+        # with the resume line, and the report says the turns before it are
+        # not in the file.
         private def started : Report
-          header = @reading.header
-          return elsewhere(header.turn, header.game_version) unless Backfill.ours?(header.game_version)
+          start = Start.of @reading
+          resume = start.resume
+          version = resume.try(&.game_version) || @reading.header.game_version
+          return elsewhere(start.turn, version) unless Backfill.ours?(version)
 
-          game = Verifier.rebuild header
-          cursor = PlaybackCursor.new @reading, game, 0, @bookmarks
-          return differs(header.turn, "the run does not start where the log does") if cursor.opening
+          cursor = PlaybackCursor.at @reading, start, @bookmarks
+          return differs(start.turn, "the run does not start where the log does") if cursor.opening(start)
 
-          attach game, Events::Writer.started(game, @stand_in, @id,
-            header.game_version)
-          walked cursor
+          writer = if resume
+                     Events::Writer.resumed(start.game, @stand_in, @id,
+                       resume.pause, resume.game_version)
+                   else
+                     Events::Writer.started(start.game, @stand_in, @id, version)
+                   end
+          attach start.game, writer
+          report = walked cursor
+
+          note = start.note
+          return report unless note && report.ok?
+
+          report.copy_with message: "#{@log}: #{note}"
         end
 
         # Loads the run from *save* and plays the records after the first

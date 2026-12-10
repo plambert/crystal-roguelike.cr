@@ -21,6 +21,10 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * A game carried on from such a save is marked "disqualified", for good. The title screen, the
   ending screen, `--saves` and the message after the game all say so, and its uploaded runs carry
   the mark.
+* A game saved under one version and loaded under another keeps a packed copy of itself beside its
+  replay, as it was loaded. The replay viewer and the other replay commands start from the latest
+  such copy, and say that the turns before it were played under an earlier version and are not
+  shown. Uploaded runs carry the copy.
 
 ### Changed
 

@@ -67,12 +67,18 @@ module Roguelike
         new Reading.read(path), keeps
       end
 
+      # Where the replay starts. A log a later build carried on starts at its
+      # latest snapshot this build loads, and the actions before it are not
+      # here. See `Start`.
+      getter start : Start
+
       def initialize(@reading : Reading, @keeps : Bool = true)
         @acts = [] of Act
         @checks = Hash(Int32, Array(Check | Pause | Resume)).new
         @bookmarks = Bookmarks.for @reading
+        @start = Start.of @reading
 
-        @reading.records.each do |record|
+        @reading.records[@start.at..].each do |record|
           case record
           in Act
             @acts << record
@@ -81,7 +87,7 @@ module Roguelike
           end
         end
 
-        @game = Verifier.rebuild @reading.header
+        @game = @start.game
         Viewer.sweep
         started
         ended if done?
@@ -90,9 +96,15 @@ module Roguelike
 
       # Records what is already wrong before the first action.
       private def started : Nil
-        moved = Streams.apart @reading.header.streams
+        moved = Streams.apart @start.streams
         note "the build's draw sequences differ here: #{moved.join ", "}" unless moved.empty?
-        note "the run does not start where the file says it does" unless @game.agrees?(@reading.header.state)
+        note "the run does not start where the file says it does" unless @game.agrees?(@start.state)
+      end
+
+      # What a person is told about a replay that starts after its header,
+      # or `nil`. See `Start#note`.
+      def start_note : String?
+        @start.note
       end
 
       # How many actions the file holds.
@@ -107,7 +119,7 @@ module Roguelike
 
       # The turn the file's last action is on.
       def last_turn : Int32
-        @acts.last?.try(&.turn) || @reading.header.turn
+        @acts.last?.try(&.turn) || @start.turn
       end
 
       # Whether every action has been performed.
@@ -270,7 +282,7 @@ module Roguelike
       # Writes the run as it stands, under how many actions are behind it.
       #
       # A file that will not open stops the snapshots and not the viewing.
-      # `#restore` reads whatever was written and rebuilds from the header
+      # `#restore` reads whatever was written and starts again from `#start`
       # when nothing was.
       private def keep : Nil
         return unless keeps?
@@ -292,10 +304,15 @@ module Roguelike
           return
         end
 
-        @game = Verifier.rebuild @reading.header
-        @at = 0
+        started_again
       rescue ::File::Error | JSON::Error
-        @game = Verifier.rebuild @reading.header
+        started_again
+      end
+
+      # Puts the run back where the replay starts.
+      private def started_again : Nil
+        @start = Start.of @reading
+        @game = @start.game
         @at = 0
       end
 

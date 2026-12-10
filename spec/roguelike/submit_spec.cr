@@ -968,6 +968,34 @@ Spectator.describe Roguelike::Submit do
   end
 
   describe Submit::Client do
+    it "sends a snapshot, and leaves it out when the server does not take one" do
+      where = root
+      log = where / "run.jsonl"
+      File.write log, "{\"type\":\"header\"}\n"
+      snapshot = where / "run.snapshot-1.json.gz"
+      File.open(snapshot, "w") { |file| Compress::Gzip::Writer.open(file, &.print("{}")) }
+      meta = Submit::Meta.new "0.2.1", "linux-x86_64", "died", 40, 9_u64, "ex", "ef" * 16,
+        snapshot: true
+      packed = File.read(snapshot).to_slice
+
+      [false, true].each do |older|
+        server = FakeUploadServer.new
+        begin
+          server.unknown << "snapshot" if older
+          outbox = Submit::Outbox.new where / "outbox-#{older}"
+          outbox.pack meta, 2, log, nil, nil, snapshot
+          outbox.flush Submit::Client.new(server.url), IO::Memory.new
+
+          expect(outbox.parcels).to be_empty
+          expect(server.asked.map(&.["kind"].as_s)).to eq ["replay", "snapshot", "meta"]
+          sent = server.uploads["0.2.1/#{"ef" * 16}/002-snapshot"]?
+          older ? expect(sent).to(be_nil) : expect(sent).to(eq packed)
+        ensure
+          server.close
+        end
+      end
+    end
+
     it "asks for a form for each piece and posts the file as the last field" do
       where = root
       server = FakeUploadServer.new

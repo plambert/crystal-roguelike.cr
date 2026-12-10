@@ -87,8 +87,9 @@ module Roguelike
 
       log = Path[mark.log]
       events = Submit.events_of game
-      meta = Meta.of game, (game.log_id || Submit.log_id(log)), !events.nil?
-      outbox.pack meta, mark.pause, log, save, events
+      snapshot = Submit.snapshot_of game
+      meta = Meta.of game, (game.log_id || Submit.log_id(log)), !events.nil?, !snapshot.nil?
+      outbox.pack meta, mark.pause, log, save, events, snapshot
     rescue error : File::Error | IO::Error | JSON::Error | Replay::Error
       STDERR.puts "replay upload: #{error.message}"
     end
@@ -103,8 +104,9 @@ module Roguelike
       return unless outbox
 
       events = Submit.events_of game
-      meta = Meta.of game, id, !events.nil?
-      outbox.pack meta, pauses + 1, log, nil, events
+      snapshot = Submit.snapshot_of game
+      meta = Meta.of game, id, !events.nil?, !snapshot.nil?
+      outbox.pack meta, pauses + 1, log, nil, events, snapshot
     rescue error : File::Error | IO::Error | JSON::Error | Replay::Error
       STDERR.puts "replay upload: #{error.message}"
     end
@@ -126,6 +128,13 @@ module Roguelike
     # The events file *game* writes, when there is one on disk to pack.
     def self.events_of(game : Game) : Path?
       game.events_file.try { |path| path if File.exists? path }
+    end
+
+    # The latest snapshot *game*'s log names, when there is one on disk to
+    # pack. Every parcel after it carries it, so each parcel's log has the
+    # start a replay of it needs. See `Replay::Snapshot`.
+    def self.snapshot_of(game : Game) : Path?
+      game.snapshot_file.try { |path| path if File.file? path }
     end
 
     # The identity of the log at *path* for the server.

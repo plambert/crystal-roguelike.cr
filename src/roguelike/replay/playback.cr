@@ -82,13 +82,25 @@ module Roguelike
         @seen = @game.look
       end
 
-      # Whether the rebuilt run starts at the header's state.
-      def opening : PlaybackFailure?
-        found = @game.fingerprint like: @reading.header.state
-        return if found == @reading.header.state
+      # Whether the rebuilt run starts at *state*, which is the header's
+      # unless the replay starts later. See `Start`.
+      def opening(state : String = @reading.header.state,
+                  turn : Int32 = @reading.header.turn) : PlaybackFailure?
+        found = @game.fingerprint like: state
+        return if found == state
 
-        PlaybackFailure.new PlaybackProblem::Opening, @reading.header.turn,
-          @reading.header.state, found
+        PlaybackFailure.new PlaybackProblem::Opening, turn, state, found
+      end
+
+      # A cursor at *start* of *reading*.
+      def self.at(reading : Reading, start : Start,
+                  bookmarks : Bookmarks? = nil) : PlaybackCursor
+        new reading, start.game, start.at, bookmarks
+      end
+
+      # Whether the run starts where *start* says it does.
+      def opening(start : Start) : PlaybackFailure?
+        opening start.state, start.turn
       end
 
       # Applies the next record and checks its saved state.

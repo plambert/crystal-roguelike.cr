@@ -48,8 +48,9 @@ module Roguelike
 
       # Sends every piece of *parcel*, the log first and the meta last.
       #
-      # A server that takes no events files answers 400 when asked for a
-      # form for one. That piece is left out and the rest still go.
+      # A server that takes no events files or no snapshots answers 400 when
+      # asked for a form for one. That piece is left out and the rest still
+      # go.
       def send(parcel : Parcel) : Nil
         parcel.pieces.each do |piece|
           raise Error.new "#{piece.kind} is #{piece.size} bytes, over the #{LIMIT} byte limit" if piece.size > LIMIT
@@ -57,12 +58,17 @@ module Roguelike
           begin
             form = ticket parcel, piece
           rescue error : Refused
-            raise error unless piece.kind == Parcel::EVENTS && error.status == 400
+            raise error unless optional?(piece) && error.status == 400
 
             next
           end
           upload form, piece
         end
+      end
+
+      # Whether *piece* is one an older server may not take.
+      private def optional?(piece : Parcel::Piece) : Bool
+        piece.kind == Parcel::EVENTS || piece.kind == Parcel::SNAPSHOT
       end
 
       # A request for a form that the server turned down.

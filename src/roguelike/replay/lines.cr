@@ -264,8 +264,25 @@ module Roguelike
       # The build that carried the run on.
       getter game_version : String
 
+      # The file beside the log that holds the run as this build loaded it,
+      # or `nil`.
+      #
+      # A build writes one when the build that last wrote to the log is
+      # another, because no single build plays a run recorded under two
+      # builds' rules. A replay starts from the latest one it can load. See
+      # `Replay::Start`.
+      @[JSON::Field(emit_null: false)]
+      getter snapshot : String?
+
+      # The draw sequences of the build that wrote `#snapshot`, as a header
+      # holds them. `nil` when there is no snapshot.
+      @[JSON::Field(emit_null: false)]
+      getter streams : Hash(String, Int32)?
+
       def initialize(@pause : Int32, @turn : Int32, @state : String,
-                     @at : Time, @game_version : String)
+                     @at : Time, @game_version : String,
+                     @snapshot : String? = nil,
+                     @streams : Hash(String, Int32)? = nil)
       end
     end
 

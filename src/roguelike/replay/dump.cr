@@ -9,9 +9,10 @@ module Roguelike
     # Dumping the same replay with two builds and comparing the output shows
     # the wording change at the turn it happened.
     #
-    # The run is rebuilt from the header and every action is performed in the
-    # order it was recorded, the way `Replay::Verifier` does it. Each line the
-    # game adds to its log is written as the turn, a tab and the message.
+    # The run is rebuilt where the replay starts, which `Start` finds, and
+    # every action is performed in the order it was recorded, the way
+    # `Replay::Verifier` does it. Each line the game adds to its log is
+    # written as the turn, a tab and the message.
     #
     # The fingerprints are compared as the run goes. The messages after a
     # difference say nothing about the build, so the lines of an action are
@@ -29,7 +30,8 @@ module Roguelike
         path : Path,
         turn : Int32,
         lines : Int32,
-        trouble : String? = nil do
+        trouble : String? = nil,
+        note : String? = nil do
         # Whether the whole run was written out.
         def ok? : Bool
           @trouble.nil?
@@ -45,6 +47,8 @@ module Roguelike
           else
             io << "dumped " << @lines << " messages, to turn " << @turn
           end
+
+          @note.try { |note| io << "\n  " << note }
         end
       end
 
@@ -53,16 +57,16 @@ module Roguelike
       def self.run(source : Path | String, to : IO) : Report
         from = Path.new source
         read = Reading.read source
-        game = Verifier.rebuild read.header
-        cursor = PlaybackCursor.new read, game
+        start = Start.of read
+        cursor = PlaybackCursor.at read, start
 
-        if cursor.opening
-          return Report.new from, 0, 0,
+        if cursor.opening(start)
+          return Report.new from, start.turn, 0,
             "the run does not start where it was recorded from. " \
-            "Check it with replay verify."
+            "Check it with replay verify.", start.note
         end
 
-        written from, cursor, to
+        written(from, cursor, to).copy_with note: start.note
       end
 
       # Writes the messages of every action left on *cursor*.
