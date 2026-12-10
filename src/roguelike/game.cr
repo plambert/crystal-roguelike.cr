@@ -1123,6 +1123,11 @@ module Roguelike
       # Whether the square last stepped from was a length of corridor.
       property? along : Bool = false
 
+      # Whether a walk that started on a door is still crossing the room
+      # beyond it. Such a walk goes past openings beside it. Stepping onto
+      # a length of corridor ends this.
+      property? crossing : Bool = false
+
       # The squares a walk in one direction has stood on, its first
       # included. A walk that follows bends can come round to one of them,
       # and it stops there rather than going round again.
@@ -1139,6 +1144,7 @@ module Roguelike
                      @direction : Direction? = nil,
                      @route : Array({Int32, Int32})? = nil,
                      @along : Bool = false,
+                     @crossing : Bool = false,
                      @goal : {Int32, Int32}? = nil,
                      @exploring : Bool = false,
                      @visiting : Bool = false)
@@ -1172,7 +1178,8 @@ module Roguelike
     # A walk in *direction*, ready to be stepped.
     def running(direction : Direction) : Walk
       seen = sight
-      walk = Walk.new seen, direction: direction, along: corridor?(@player.at, seen)
+      walk = Walk.new seen, direction: direction, along: corridor?(@player.at, seen),
+        crossing: standing_on.door?
       walk.trail << @player.at
 
       walk
@@ -1319,12 +1326,17 @@ module Roguelike
     # *foreseen* is the sides on which an opening was diagonally ahead
     # before the step. A walk in one direction goes past those, so a step
     # off a corridor beside one does not stop it.
+    #
+    # A walk that started on a door goes past every opening until it steps
+    # onto a length of corridor, so it crosses the room beyond the door.
     private def stepped(walk : Walk, direction : Direction, before : Watch,
                         foreseen : Array(Direction)) : Nil
       earlier = walk.seen
-      settle walk, before, along: walk.along? && foreseen.empty?, doors: walk.straight?
+      along = walk.along? && foreseen.empty? && !walk.crossing?
+      settle walk, before, along: along, doors: walk.straight?
       return unless walk.straight?
 
+      walk.crossing = false if walk.crossing? && corridor?(@player.at, walk.seen)
       onward walk, direction, earlier, foreseen unless walk.over?
       walk.along = corridor?(@player.at, walk.seen)
     end
@@ -2150,6 +2162,7 @@ module Roguelike
     # A walk along a wall stops one square before an opening or a door in
     # it, with the opening diagonally ahead. `#coming` says when. A walk
     # that could not see the opening from there stops level with it instead.
+    # A walk crossing a room from a door stops for neither.
     #
     # *earlier* is what the character could see before the step, from the
     # square they stepped from. *foreseen* is the sides on which an opening
@@ -2164,9 +2177,10 @@ module Roguelike
 
       from = direction.opposite.from(*here)
       turn = bend here, direction, walk.seen
-      if turn
-        walk.direction = turn
-      elsif opening? from, here, direction, earlier, walk.seen, foreseen
+      walk.direction = turn if turn
+      return if walk.crossing?
+
+      if !turn && opening?(from, here, direction, earlier, walk.seen, foreseen)
         walk.halt = Halt::Branch
         return
       end

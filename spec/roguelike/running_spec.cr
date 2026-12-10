@@ -841,6 +841,83 @@ Spectator.describe "running" do
     end
   end
 
+  # A room entered through a door at 5,2 in its west wall, level with its
+  # north wall. The north wall has a gap at 8,1, and the east wall a door at
+  # 12,2 with a corridor beyond it.
+  ENTRY = [
+    "################",
+    "########.#######",
+    "#....'......'..#",
+    "######......####",
+    "######......####",
+    "################",
+  ]
+
+  # A room entered through a door at 2,1 in its north wall, level with its
+  # west wall. The west wall has a door at 1,3 and a gap at 1,4. The south
+  # wall has a gap at 2,6 into a corridor that bends east.
+  CORNER = [
+    "###########",
+    "##'########",
+    "##........#",
+    "#'........#",
+    "#.........#",
+    "##........#",
+    "##.########",
+    "##........#",
+    "###########",
+  ]
+
+  describe "starting on a door" do
+    it "crosses the room along a wall, past a gap in it, to the door opposite" do
+      game = walking ENTRY, at: {5, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Doorway
+      expect(game.player.at).to eq({12, 2})
+    end
+
+    # The same walk from the first square inside the room is a walk along
+    # a wall, and it stops before the gap.
+    it "leaves the rule for a walk along a wall as it was inside the room" do
+      game = walking ENTRY, at: {6, 2}
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Branch
+      expect(game.player.at).to eq({7, 2})
+    end
+
+    # The gap in the south wall is a length of corridor, so the rules for a
+    # corridor apply again from there.
+    it "crosses the room past a door and a gap beside it, then follows the corridor" do
+      game = walking CORNER, at: {2, 1}
+      went = game.run Direction::South
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({9, 7})
+    end
+
+    it "stops when a creature comes into sight in the room" do
+      game = walking_in_the_dark ENTRY, at: {5, 2}
+      game.player.inventory.add Playing.torch
+      game.floor.place Monster.new(Species::Goblin, 11, 4, "band-one")
+
+      expect(game.monsters_in_sight).to be_empty
+      went = game.run EAST
+
+      expect(went.halt).to eq Halt::Creature
+      expect(game.player.at.first).to be < 12
+    end
+
+    it "goes back out through a corridor the way any walk does" do
+      game = walking ENTRY, at: {5, 2}
+      went = game.run Direction::West
+
+      expect(went.halt).to eq Halt::Blocked
+      expect(game.player.at).to eq({1, 2})
+    end
+  end
+
   # Two rooms joined by a corridor, with an open door at each end of it and
   # one passage going north from the middle.
   #

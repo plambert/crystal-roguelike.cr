@@ -904,6 +904,11 @@ The phase that introduces the type monster bands will use in Phase 19.
     with an opening diagonally ahead goes on past it, because the step from there stops neither
     for that side nor for the junction. When the character cannot see the opening from the
     square before it, the walk stops level with it as a fallback, by the rule below.
+  + A walk that starts on a door goes past every opening, by both rules, until it steps onto a
+    length of corridor. So it crosses the room beyond the door, along a wall if the door is level
+    with one, and stops at the far wall, on a door there, or for any other reason. A door onto a
+    corridor gives a walk that is on a length of corridor from its first step, and the rules apply
+    as before.
   + An opening level with the walk stops it as that fallback. Each side of the walk is checked.
     The side square is the one at a right angle on that side. For a diagonal walk it is the
     diagonal at a right angle and the two squares beside it that touch the walker. An opening has

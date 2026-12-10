@@ -46,6 +46,9 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   diagonally ahead and you are not yet in line with what is beyond it. The same goes for a side
   corridor, a junction, and a corridor opening into a room. Run again to go on past it. In the
   dark, a run still stops level with an opening it could not see from the square before.
+* A run that starts on a door crosses the room beyond it. It goes past openings and doors in the
+  walls beside it, and stops at the far wall, on a door there, or for anything else that stops a
+  run. If it reaches a corridor on the far side, it follows the corridor as any run does.
 
 ### Fixed
 
