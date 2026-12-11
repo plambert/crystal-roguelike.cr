@@ -13,6 +13,12 @@ left moves to the following release or holds the tag, as Paul decides.
 
 * 2026-12-10: '"does not slow a step" on a shield's description panel is pretty awkward, add to
   the queue that we want to reword it before the next release'.
+* 2026-12-11: "When I hit `` ` `` to enable the tooltips on the map, it should be remembered
+  between sessions, and should affect all games (i.e. be a game setting, not a session setting,
+  like the choice of control schemes)."
+* 2026-12-11: "The reporting to the dashboard should have settings info too, so we can see how
+  many people use which control scheme, enable tool tips on the map, etc. That way eventually we
+  can drop support for unused modes/features."
 
 ## Planned
 
