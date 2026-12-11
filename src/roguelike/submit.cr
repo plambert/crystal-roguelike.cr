@@ -37,6 +37,19 @@ module Roguelike
     # Where parcels wait to be sent, or `nil` when nothing is sent.
     class_property outbox : Outbox? = nil
 
+    # Settings the terminal side reports, such as the theme, or `nil`
+    # outside an interactive game. `Session` sets it.
+    class_property display : Proc(Hash(String, JSON::Any))? = nil
+
+    # What a parcel's meta reports as the person's settings: each setting of
+    # `Options.current` but the text ones, then what `.display` adds. `nil`
+    # when there are none, as in the bot and the specs.
+    def self.settings : Hash(String, JSON::Any)?
+      found = Options.current.try(&.report) || {} of String => JSON::Any
+      @@display.try &.call.each { |key, value| found[key] ||= value }
+      found unless found.empty?
+    end
+
     # What the outbox directory is called under the game's own.
     OUTBOX = "outbox"
 

@@ -176,4 +176,40 @@ Spectator.describe "a session with its size capped" do
       expect(session.play.map.kept).to eq 1
     end
   end
+
+  it "reports the whole terminal's size, not the capped one, after a resize" do
+    opened(SizeCap.new(60)) do |session|
+      expect(session.reported["terminal.columns"]).to eq JSON::Any.new(80_i64)
+      resize session, 100, 30
+      expect(session.reported["terminal.columns"]).to eq JSON::Any.new(100_i64)
+      expect(session.reported["terminal.rows"]).to eq JSON::Any.new(30_i64)
+    end
+  end
+
+  describe "the theme a parcel reports" do
+    alias Theme = Roguelike::Ui::Theme
+    alias Library = Roguelike::Ui::ThemeLibrary
+
+    # Runs the block with *theme* and *name* as the current theme.
+    def themed(theme : Theme, name : String?, &) : Nil
+      held, held_name = Theme.current, Theme.current_name
+      begin
+        Theme.current, Theme.current_name = theme, name
+        yield
+      ensure
+        Theme.current, Theme.current_name = held, held_name
+      end
+    end
+
+    it "names a built-in theme" do
+      themed(Theme::PAPER, "Paper") { expect(Roguelike::Session.theme_reported).to eq "Paper" }
+      themed(Theme::DEFAULT, nil) { expect(Roguelike::Session.theme_reported).to eq "Default" }
+    end
+
+    it "reports a theme the person named or changed as custom" do
+      themed(Theme::PAPER, "My own") { expect(Roguelike::Session.theme_reported).to eq "custom" }
+      themed(Theme::DEFAULT, "Paper") { expect(Roguelike::Session.theme_reported).to eq "custom" }
+      themed(Theme::PAPER, nil) { expect(Roguelike::Session.theme_reported).to eq "custom" }
+    end
+  end
 end

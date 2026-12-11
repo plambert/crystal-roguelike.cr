@@ -76,6 +76,7 @@ module Roguelike
             store, character, previous, news: news, size_cap: size_cap,
             tester_root: tester_root, mouse: options.mouse?, hover: options.hover?,
             startup_controls: startup_controls, after_controls: after_controls
+          Submit.display = -> { played.reported }
           ran = played
           played.run
 
@@ -126,6 +127,7 @@ module Roguelike
         played = new terminal, Rng.for(viewer.game.world.seed), playing_flicker,
           viewer: viewer, mouse: options.mouse?, hover: options.hover?,
           startup_controls: startup_controls
+        Submit.display = -> { played.reported }
         ran = played
         played.run
       end
@@ -188,6 +190,9 @@ module Roguelike
     # The most columns and rows the game draws in.
     getter size_cap : SizeCap
 
+    # The terminal's size, as last read or reported by a resize.
+    @terminal_size : TermBuf::ScreenSize
+
     # Whether the terminal is reporting the mouse.
     #
     # This starts on. Pointing at a square is the quickest way to read a map.
@@ -224,7 +229,8 @@ module Roguelike
                    hover : Bool = false,
                    startup_controls : Bool = false,
                    after_controls : Proc(Nil)? = nil)
-      bounds = drawn_in @terminal.size
+      @terminal_size = @terminal.size
+      bounds = drawn_in @terminal_size
 
       @play = Ui::Play.new Session.starting(viewer, @rng, generate), console
 
@@ -494,6 +500,27 @@ module Roguelike
       end
     end
 
+    # What this session adds to the settings a parcel reports. See
+    # `Submit.settings`.
+    #
+    # A theme the person made or changed reports as `custom`, since its name
+    # is text they typed.
+    def reported : Hash(String, JSON::Any)
+      {
+        "theme"            => JSON::Any.new(Session.theme_reported),
+        "terminal.columns" => JSON::Any.new(@terminal_size.columns.to_i64),
+        "terminal.rows"    => JSON::Any.new(@terminal_size.rows.to_i64),
+      }
+    end
+
+    # The name of the built-in theme the game draws with, or `custom`.
+    def self.theme_reported : String
+      theme = Ui::Theme.current
+      name = Ui::Theme.current_name
+      built_in = name ? Ui::ThemeLibrary.built_in(name) : Ui::ThemeLibrary::BUILT_INS.first
+      built_in && built_in.theme == theme ? built_in.name : "custom"
+    end
+
     # The part of a terminal of *size* the game draws in. It is the top left
     # corner, cut down to the caps.
     private def drawn_in(size : TermBuf::ScreenSize) : TermBuf::Rect
@@ -508,6 +535,7 @@ module Roguelike
     # on the screen when the area shrinks. The terminal is cleared once then,
     # and the next frame fills the area again.
     private def sized(size : TermBuf::ScreenSize) : Nil
+      @terminal_size = size
       bounds = drawn_in size
       @terminal.clear unless bounds.contains? @app.tree.screen
 

@@ -341,6 +341,35 @@ module Roguelike
       raise KeyError.new "no option #{key.inspect}"
     end
 
+    # The settings a parcel's meta reports, by key, in the order the screen
+    # shows them.
+    #
+    # A text setting holds what the person typed, such as a name, and is
+    # left out. So is a key that is no property of `Options`.
+    def report : Hash(String, JSON::Any)
+      found = {} of String => JSON::Any
+      SETTINGS.each do |setting|
+        next if setting.kind.text?
+
+        begin
+          found[setting.key] = Options.json_value self[setting.key]
+        rescue KeyError
+        end
+      end
+      found
+    end
+
+    # *value* as JSON.
+    protected def self.json_value(value : Value) : JSON::Any
+      case value
+      in Bool          then JSON::Any.new value
+      in Int32         then JSON::Any.new value.to_i64
+      in String        then JSON::Any.new value
+      in ControlScheme then JSON::Any.new value.to_s.underscore
+      in Nil           then JSON::Any.new nil
+      end
+    end
+
     # The flag that set *key* for this run, as it was typed, or `nil` when no
     # flag did.
     #

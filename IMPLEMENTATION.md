@@ -5668,6 +5668,12 @@ default.
   `--no-autosubmit` nothing is sent, so nothing shows.
 * **The address is a constant.** `Submit::ENDPOINT` is empty until the upload stack exists. An empty
   address sends nothing and says nothing, and parcels wait.
+* **The meta carries the person's settings.** `Submit.settings` writes each `Options::SETTINGS` key
+  with its value, so a setting added later is sent with no change in `Submit`. Text settings are
+  left out, because they hold what the person typed. `Session#reported` adds `theme` (a built-in
+  name or `custom`), `terminal.columns` and `terminal.rows`. A process without options, such as
+  the bot, sends no `settings` key. Saves, replay logs and events files do not change, and a meta
+  without settings still reads.
 
 ## The events file
 

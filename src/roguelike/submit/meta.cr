@@ -46,10 +46,17 @@ module Roguelike
       @[JSON::Field(emit_null: false)]
       @snapshot : Bool? = nil
 
+      # The person's settings when the parcel was packed, by key. See
+      # `Submit.settings`. A parcel packed before settings were reported,
+      # or by a process with none, has no settings.
+      @[JSON::Field(emit_null: false)]
+      getter settings : Hash(String, JSON::Any)?
+
       def initialize(@version : String, @platform : String, @outcome : String,
                      @turn : Int32, @seed : UInt64, @character : String,
                      @log : String, @events : Bool = false, @tester : Tester? = nil,
-                     disqualified : Bool = false, snapshot : Bool = false)
+                     disqualified : Bool = false, snapshot : Bool = false,
+                     @settings : Hash(String, JSON::Any)? = nil)
         @disqualified = true if disqualified
         @snapshot = true if snapshot
       end
@@ -60,7 +67,7 @@ module Roguelike
                   snapshot : Bool = false) : Meta
         new VERSION, PLATFORM, game.outcome.to_s.downcase, game.turn,
           game.world.seed, game.player.name, log, events, Tester.current,
-          game.disqualified?, snapshot
+          game.disqualified?, snapshot, Submit.settings
       end
 
       # Whether the parcel carries a snapshot of the run.
@@ -71,7 +78,7 @@ module Roguelike
       # This with *events* and *snapshot* in place of what it says.
       def carrying(events : Bool, snapshot : Bool) : Meta
         Meta.new @version, @platform, @outcome, @turn, @seed, @character,
-          @log, events, @tester, disqualified?, snapshot
+          @log, events, @tester, disqualified?, snapshot, @settings
       end
 
       # Whether the run was carried on from a save the replay viewer wrote.

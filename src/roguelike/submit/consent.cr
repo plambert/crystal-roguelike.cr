@@ -23,8 +23,11 @@ module Roguelike
         Unless disabled, event records include item and combat details and
         changes to character stats. The character name, platform, outcome and
         turn are included. Your tester name and ID are sent when set, to label
-        your runs for the developer. No local filesystem paths or host names
-        are included, and no other files or data from this computer are sent.
+        your runs for the developer. Your game settings are included, such as
+        the control scheme, the theme name and the terminal size, so the
+        developer can see which settings are used. A theme you named yourself
+        is sent only as "custom". No local filesystem paths or host names are
+        included, and no other files or data from this computer are sent.
 
         A record is sent when the game exits, for each save made and each run
         that ended. --no-autosubmit turns this off for a run. Your answer is

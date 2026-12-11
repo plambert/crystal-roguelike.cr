@@ -25,6 +25,9 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
   replay, as it was loaded. The replay viewer and the other replay commands start from the latest
   such copy, and say that the turns before it were played under an earlier version and are not
   shown. Uploaded runs carry the copy.
+* Uploaded runs carry the player's settings from the options screen, except the tester name, plus
+  the theme and the terminal size. A theme the player named is sent as "custom". The question
+  that asks whether to send runs says so.
 
 ### Changed
 

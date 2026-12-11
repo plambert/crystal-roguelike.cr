@@ -151,6 +151,7 @@ Spectator.describe Roguelike::Submit do
   alias Save = Roguelike::Save
   alias Game = Roguelike::Game
   alias Tester = Roguelike::Tester
+  alias Options = Roguelike::Options
 
   # A directory nothing else writes to.
   def root : Path
@@ -288,6 +289,89 @@ Spectator.describe Roguelike::Submit do
       expect(meta.tester.try(&.id)).to eq("12345678-1234-1234-1234-123456789abc")
     ensure
       Tester.current = previous
+    end
+
+    it "reports no settings when the process has none" do
+      game = Game.dug Roguelike::Rng.new(Recording::SEED)
+      meta = Submit::Meta.of game, "ab" * 16
+
+      expect(meta.settings).to be_nil
+      expect(JSON.parse(meta.to_json).as_h.has_key?("settings")).to be_false
+    end
+
+    it "reports every setting but the text ones, by key" do
+      previous = Options.current
+      options = Options.new
+      options.control_scheme = Options::ControlScheme::Modern
+      options.motion = false
+      Options.current = options
+      game = Game.dug Roguelike::Rng.new(Recording::SEED)
+      settings = Submit::Meta.of(game, "ab" * 16).settings || raise "no settings"
+
+      wanted = Options::SETTINGS.reject(&.kind.text?).map(&.key)
+      expect(settings.keys).to eq(wanted)
+      expect(settings.has_key?("name")).to be_false
+      expect(settings["control_scheme"]).to eq(JSON::Any.new "modern")
+      expect(settings["motion"]).to eq(JSON::Any.new false)
+      expect(settings["bar_color"]).to eq(JSON::Any.new "gradient")
+      expect(settings["explore.reach"].as_i?).not_to be_nil
+    ensure
+      Options.current = previous
+    end
+
+    it "reports a control scheme nobody chose as null" do
+      previous = Options.current
+      Options.current = Options.new
+      game = Game.dug Roguelike::Rng.new(Recording::SEED)
+      meta = Submit::Meta.of game, "ab" * 16
+
+      expect(JSON.parse(meta.to_json)["settings"]["control_scheme"].raw).to be_nil
+    ensure
+      Options.current = previous
+    end
+
+    it "adds what the terminal side reports, under the settings" do
+      previous = Options.current
+      Options.current = Options.new
+      Submit.display = -> do
+        {"theme" => JSON::Any.new("Paper"), "motion" => JSON::Any.new("shadowed")}
+      end
+      game = Game.dug Roguelike::Rng.new(Recording::SEED)
+      settings = Submit::Meta.of(game, "ab" * 16).settings || raise "no settings"
+
+      expect(settings["theme"]).to eq(JSON::Any.new "Paper")
+      expect(settings["motion"]).to eq(JSON::Any.new true)
+    ensure
+      Submit.display = nil
+      Options.current = previous
+    end
+
+    it "keeps the settings through a round trip and a repack" do
+      settings = {"mouse" => JSON::Any.new(false), "explore.reach" => JSON::Any.new(3_i64)}
+      meta = Submit::Meta.new "0.0.1", "test-x", "playing", 4, 7_u64, "x",
+        "cd" * 16, settings: settings
+
+      expect(Submit::Meta.from_json(meta.to_json).settings).to eq(settings)
+      expect(meta.carrying(true, true).settings).to eq(settings)
+    end
+
+    it "reads a meta written before settings were reported" do
+      old = %({"version":"0.2.3","platform":"darwin-aarch64","outcome":"left",) +
+            %("turn":4,"seed":7,"character":"x","log":"#{"cd" * 16}","events":true})
+      meta = Submit::Meta.from_json old
+
+      expect(meta.settings).to be_nil
+      expect(meta.version).to eq("0.2.3")
+      expect(JSON.parse(meta.to_json).as_h.has_key?("settings")).to be_false
+    end
+
+    it "reads a setting it does not know" do
+      text = %({"version":"9.9.9","platform":"darwin-aarch64","outcome":"left",) +
+             %("turn":4,"seed":7,"character":"x","log":"#{"cd" * 16}",) +
+             %("settings":{"later":{"nested":[1,2]},"motion":true}})
+      meta = Submit::Meta.from_json text
+
+      expect(meta.settings.try &.["later"]["nested"][1]).to eq(JSON::Any.new 2_i64)
     end
   end
 
@@ -1210,6 +1294,7 @@ Spectator.describe Roguelike::Submit do
       expect(output.to_s).to contain("event records")
       expect(output.to_s).to contain("tester name and ID")
       expect(output.to_s).to contain("compiler versions")
+      expect(output.to_s).to contain("game settings are included")
       expect(output.to_s).to contain("No local filesystem paths")
       expect(output.to_s).to contain(consent.path.to_s)
       expect(consent.answer).to be_true
