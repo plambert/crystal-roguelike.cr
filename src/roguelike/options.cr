@@ -95,6 +95,8 @@ module Roguelike
         :choice, [{"gradient", "Gradient"}, {"bands", "Bands"}]),
       Setting.new("mouse", "Input", "Mouse",
         "Report the mouse at the start of a run. Off lets you select text", :toggle),
+      Setting.new("hover", "Input", "Hover box",
+        "Show what is under the pointer in a box beside it. ` switches it", :toggle),
       Setting.new("control_scheme", "Input", "Control scheme",
         "Choose traditional command keys or modern spatial controls", :choice,
         [{"traditional", "Traditional"}, {"modern", "Modern"}]),
@@ -153,6 +155,9 @@ module Roguelike
     property bar_color : BarColor = BarColor::Gradient
 
     property? mouse : Bool = true
+
+    # Whether the box beside the pointer shows what is under it on the map.
+    property? hover : Bool = false
 
     @[JSON::Field(converter: Roguelike::Options::ControlSchemeValue, emit_null: true)]
     property control_scheme : ControlScheme? = nil

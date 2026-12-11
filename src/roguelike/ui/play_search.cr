@@ -105,7 +105,7 @@ module Roguelike::Ui
       @searching_map = true
       search_pane.hide
       unless @hovering
-        toggle_hover
+        self.hovering = true
         @search_forced_hover = true
       end
 
@@ -201,7 +201,7 @@ module Roguelike::Ui
     private def unforce_hover : Nil
       forced = @search_forced_hover
       @search_forced_hover = false
-      toggle_hover if forced && @hovering
+      self.hovering = false if forced
     end
 
     # Whether the entries were worked out on this turn and this floor.

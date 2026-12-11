@@ -368,7 +368,7 @@ Spectator.describe "the modern controls" do
     it "opens the comparison from Options and preserves the form" do
       run = modern
       run.press "r", "d", "d", "d", "d", "d", "d", "d", "f"
-      run.press "Down", "Down", "Down", "Down", "Down", "Down", "Enter"
+      run.press "Down", "Down", "Down", "Down", "Down", "Down", "Down", "Enter"
       form = run.play.options_screen.form
       expect(run.play.options_screen.control_setup.picker.showing?).to be_true
       run.press "a", "f"

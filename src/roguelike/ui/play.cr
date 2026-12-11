@@ -410,8 +410,8 @@ module Roguelike::Ui
     HOVER_DWELL = 330.milliseconds
 
     # Whether the items on the square under the pointer go in a box beside
-    # it rather than in the info panel. `` ` `` turns it on and off, and it
-    # lasts until the program ends.
+    # it rather than in the info panel. The `hover` option holds it between
+    # runs, and `` ` `` turns it on and off.
     getter? hovering : Bool = false
 
     # The box that shows them.
@@ -4416,14 +4416,36 @@ module Roguelike::Ui
       @pointer.away
     end
 
-    # Turns hover mode on or off. `` ` `` does this.
-    #
-    # Either way the box comes down. With hover mode on, the next rest of the
-    # pointer on a square puts it up.
+    # Turns hover mode on or off and writes it to the `hover` option. `` ` ``
+    # does this.
     def toggle_hover : Nil
-      @hovering = !@hovering
+      self.hovering = !@hovering
+      keep_hover
+    end
+
+    # Turns hover mode on or off for this run alone.
+    #
+    # A change takes the box down. With hover mode on, the next rest of the
+    # pointer on a square puts it up.
+    def hovering=(wanted : Bool) : Bool
+      return wanted if wanted == @hovering
+
+      @hovering = wanted
       drop_hover
-      @examiner.hovering = @hovering
+      @examiner.hovering = wanted
+      wanted
+    end
+
+    # Writes hover mode to the options file. Without `Options.current` there
+    # is no file to write.
+    private def keep_hover : Nil
+      options = Options.current
+      return unless options
+
+      options.hover = @hovering
+      options.write @options_screen.root
+    rescue error : IO::Error
+      report_warning "Hover mode could not be saved. It applies for this session: #{error.message}"
     end
 
     # Takes the hover box down and stops the wait for it. Nothing puts it up

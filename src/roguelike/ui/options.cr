@@ -14,9 +14,10 @@ module Roguelike
       apply_to session
     end
 
-    # Applies the two session-owned display preferences to *display*.
+    # Applies the session-owned display preferences to *display*.
     def apply_to(display) : Nil
       display.mousing = mouse?
+      display.hovering = hover?
       display.flickering = flicker?
     end
   end

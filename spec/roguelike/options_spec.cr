@@ -35,6 +35,7 @@ Spectator.describe Roguelike::Options do
       expect(options.flicker?).to be_true
       expect(options.bar_color).to eq Options::BarColor::Gradient
       expect(options.mouse?).to be_true
+      expect(options.hover?).to be_false
       expect(options.update_check?).to be_true
       expect(options.autosubmit?).to eq Roguelike::TEST_BUILD
     end
@@ -58,6 +59,7 @@ Spectator.describe Roguelike::Options do
       expect(options.motion?).to be_false
       expect(options.flicker?).to be_true
       expect(options.bar_color).to eq Options::BarColor::Gradient
+      expect(options.hover?).to be_false
     end
 
     it "ignores a key it does not know" do
@@ -86,7 +88,7 @@ Spectator.describe Roguelike::Options do
       Options.new.write root
 
       expect(written(root).as_h.keys).to contain_exactly(
-        "motion", "flicker", "bar_color", "mouse", "control_scheme",
+        "motion", "flicker", "bar_color", "mouse", "hover", "control_scheme",
         "update_check", "autosubmit", "explore", "pickup")
     end
   end

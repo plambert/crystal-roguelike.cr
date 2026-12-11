@@ -3,6 +3,7 @@ require "../spec_helper"
 private class DisplayProbe
   property? mousing : Bool = true
   property? flickering : Bool = true
+  property? hovering : Bool = false
 end
 
 Spectator.describe "replay display preferences" do
@@ -30,7 +31,7 @@ Spectator.describe "replay display preferences" do
   end
 
   it "loads saved theme and display settings before drawing" do
-    options_file = %({"motion":false,"flicker":false,"mouse":false,"bar_color":"bands"})
+    options_file = %({"motion":false,"flicker":false,"mouse":false,"hover":true,"bar_color":"bands"})
     theme_file = %({"granite":"#010203"})
     File.write Options.path(root), options_file
     File.write Theme.path(root), theme_file
@@ -51,6 +52,7 @@ Spectator.describe "replay display preferences" do
     options.apply_to display
     expect(display.mousing?).to be_false
     expect(display.flickering?).to be_false
+    expect(display.hovering?).to be_true
     meter = Meter.new("HP", 90, 100, Palette.health)
     expect(meter.fill).to eq Palette.meter(Palette.health, 90, banded: true)
     expect(Dir.children(root).sort).to eq %w[options.json theme.json themes]

@@ -25,6 +25,11 @@ Spectator.describe "the hover box" do
     "###################",
   ]
 
+  # A state directory of the spec's own, so nothing reaches the person's.
+  let(root) do
+    Path[File.tempname "roguelike-hover", nil].tap { |made| Dir.mkdir_p made }
+  end
+
   # A run on `ROOM` with a clock to fire by hand and the mouse on.
   def room(scheme : Scheme = Scheme::Traditional, clock : Bool = true,
            console : Bool = false) : Playing::Run
@@ -41,6 +46,7 @@ Spectator.describe "the hover box" do
     game = Roguelike::Game.new Roguelike::World.new(Playing::SEED, {"room" => floor}), player
 
     run = Playing.open game, clock: clock, console: console
+    run.play.options_screen.root = root
     run.clear_monsters
     run.play.mousing = true
     run
@@ -74,7 +80,10 @@ Spectator.describe "the hover box" do
     run.play.hover_box.written
   end
 
-  after_each { Options.current = nil }
+  after_each do
+    Options.current = nil
+    FileUtils.rm_rf root.to_s
+  end
 
   describe "the key" do
     it "is the backquote, listed in the help" do
@@ -96,6 +105,26 @@ Spectator.describe "the hover box" do
         run.press Keys::HOVER
         expect(run.play.hovering?).to be_false
       end
+    end
+
+    it "writes the hover option each time it is pressed" do
+      run = room
+
+      run.press Keys::HOVER
+      expect(Options.read(root).hover?).to be_true
+      expect(Options.current.try &.hover?).to be_true
+
+      run.press Keys::HOVER
+      expect(Options.read(root).hover?).to be_false
+    end
+
+    it "writes nothing when hover mode is set for the run alone" do
+      run = room
+
+      run.play.hovering = true
+
+      expect(run.play.hovering?).to be_true
+      expect(File.exists? Options.path(root)).to be_false
     end
 
     it "is in the modern action catalog" do

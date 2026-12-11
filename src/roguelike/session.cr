@@ -74,7 +74,7 @@ module Roguelike
           playing_flicker = resolve_flicker(options, flicker)
           played = new terminal, Rng.for(seed), playing_flicker, generate, console,
             store, character, previous, news: news, size_cap: size_cap,
-            tester_root: tester_root, mouse: options.mouse?,
+            tester_root: tester_root, mouse: options.mouse?, hover: options.hover?,
             startup_controls: startup_controls, after_controls: after_controls
           ran = played
           played.run
@@ -124,7 +124,8 @@ module Roguelike
         options = display_preferences
         playing_flicker = resolve_flicker(options, flicker)
         played = new terminal, Rng.for(viewer.game.world.seed), playing_flicker,
-          viewer: viewer, mouse: options.mouse?, startup_controls: startup_controls
+          viewer: viewer, mouse: options.mouse?, hover: options.hover?,
+          startup_controls: startup_controls
         ran = played
         played.run
       end
@@ -220,6 +221,7 @@ module Roguelike
                    @size_cap : SizeCap = SizeCap.new,
                    tester_root : Path? = nil,
                    mouse : Bool = true,
+                   hover : Bool = false,
                    startup_controls : Bool = false,
                    after_controls : Proc(Nil)? = nil)
       bounds = drawn_in @terminal.size
@@ -274,6 +276,7 @@ module Roguelike
       @play.on_mouse = -> { self.mousing = !mousing?; nil }
 
       self.mousing = mouse
+      self.hovering = hover
       @play.on_options = ->(options : Options) do
         options.apply self
         rebind_controls(options)
@@ -457,6 +460,11 @@ module Roguelike
 
       status
       wanted
+    end
+
+    # Turns hover mode on or off for the run being played.
+    def hovering=(wanted : Bool) : Bool
+      @play.hovering = wanted
     end
 
     # Tells the status line whether the mouse is reporting. The terminal knows

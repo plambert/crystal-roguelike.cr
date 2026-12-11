@@ -28,6 +28,9 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 
 ### Changed
 
+* The hover box is a setting, "Hover box" under Input on the options screen, and the game
+  remembers it between sessions and for every character. `` ` `` still turns it on and off, and
+  now saves the choice.
 * Replays recorded by version 0.8.0 and earlier no longer load. The game says which version still
   plays them. Saved games from 0.8.0 still load.
 * Readying darts or rocks puts them in your quiver, and your melee weapon stays in your hand.
