@@ -304,6 +304,7 @@ Spectator.describe Roguelike::Submit do
       options = Options.new
       options.control_scheme = Options::ControlScheme::Modern
       options.motion = false
+      options.hover = true
       Options.current = options
       game = Game.dug Roguelike::Rng.new(Recording::SEED)
       settings = Submit::Meta.of(game, "ab" * 16).settings || raise "no settings"
@@ -313,6 +314,7 @@ Spectator.describe Roguelike::Submit do
       expect(settings.has_key?("name")).to be_false
       expect(settings["control_scheme"]).to eq(JSON::Any.new "modern")
       expect(settings["motion"]).to eq(JSON::Any.new false)
+      expect(settings["hover"]).to eq(JSON::Any.new true)
       expect(settings["bar_color"]).to eq(JSON::Any.new "gradient")
       expect(settings["explore.reach"].as_i?).not_to be_nil
     ensure
