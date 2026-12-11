@@ -435,6 +435,9 @@ module Roguelike
     # The `ensure` puts the pointer shape back however the run ends.
     # `Terminal#close` restores every mode termbuf set. termbuf never sets
     # `OSC 22`. This class set it. This class restores it.
+    #
+    # It gives up the lock on the character as well, so a run started after
+    # this one in the same process can load that character again.
     def run : Nil
       loop do
         draw
@@ -443,6 +446,7 @@ module Roguelike
         break unless @app.wait
       end
     ensure
+      @play.release_lock
       tell @play.pointer_away
     end
 

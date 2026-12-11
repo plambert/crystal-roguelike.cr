@@ -273,7 +273,7 @@ module Roguelike::Ui
       held.each do |character|
         entries << value_entry(
           ModernChoice.new(ModernChoiceKind::TitleCharacter, character: character.name),
-          Placards.saved_row(character))
+          Placards.saved_row(character, open_elsewhere?(character.name)))
       end
       entries << value_entry(ModernChoice.new(ModernChoiceKind::TitleOptions), Placards::OPTIONS_ROW)
       entries << value_entry(ModernChoice.new(ModernChoiceKind::TitleNews), Placards::WHATS_NEW_ROW) unless @news.empty?

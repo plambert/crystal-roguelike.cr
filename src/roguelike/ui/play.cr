@@ -112,6 +112,10 @@ module Roguelike::Ui
     # a spec does writes to a person's saved characters.
     getter store : Save::Store? = nil
 
+    # The lock on the character being played, or `nil` before one is named
+    # and after the run is retired. See `Save::Lock`.
+    getter lock : Save::Lock? = nil
+
     # How the flames waver. `Session` advances it on a timer.
     getter flicker : Flicker
 
@@ -747,7 +751,8 @@ module Roguelike::Ui
         break unless key
 
         @carrying[key] = found.name
-        rows << Widgets::Menu::Entry.new key, Placards.saved_row(found),
+        rows << Widgets::Menu::Entry.new key,
+          Placards.saved_row(found, open_elsewhere?(found.name)),
           faint: !found.loadable?
       end
 
@@ -899,6 +904,20 @@ module Roguelike::Ui
         placeholder: Tester::ANONYMOUS
     end
 
+    # Whether another window has the character called *name* open. The lock
+    # this window holds does not count.
+    private def open_elsewhere?(name : String) : Bool
+      store = @store
+      return false unless store
+
+      held = @lock
+      return false if held && held.held? && held.path == store.lock_path(name)
+
+      store.open_elsewhere? name
+    rescue ArgumentError
+      false
+    end
+
     # Every character in the store, or nothing when there is no store.
     private def saved : Array(Save::Header)
       @store.try(&.characters) || [] of Save::Header
@@ -972,6 +991,7 @@ module Roguelike::Ui
       store = @store
       found = store.try &.header(name)
       return refuse found if found && !found.loadable?
+      return refuse_open name unless claimed name
 
       held = store.try &.held(name)
       return start_as name unless store && held
@@ -997,6 +1017,52 @@ module Roguelike::Ui
       else
         @placard.show application, Placards::REFUSED_HEADING,
           Placards.refused(held), Placards::REFUSED_KEY.to_s,
+          default: Placards::REFUSED_KEY, footer: Placards::REFUSED_FOOTER
+      end
+    end
+
+    # Takes the lock on *name* for this window. Answers `false` when another
+    # window has that character open.
+    #
+    # A lock this window already holds on the same file is kept. Any other
+    # lock it holds is given up once the new one is taken.
+    private def claimed(name : String) : Bool
+      store = @store
+      return true unless store
+
+      wanted = store.lock_path name
+      held = @lock
+      return true if held && held.held? && held.path == wanted
+
+      taken = store.lock name
+      return false unless taken
+
+      held.try &.release
+      @lock = taken
+      true
+    end
+
+    # Gives up the lock on the character, so another window may load it.
+    #
+    # `Session` calls this as a run ends, and `#keep` once the run is retired.
+    def release_lock : Nil
+      @lock.try &.release
+      @lock = nil
+    end
+
+    # Says that *name* is open in another window. Closing the page puts the
+    # title screen back.
+    private def refuse_open(name : String) : Nil
+      @placard.on_answer = ->(_key : Char?) { show_title; nil }
+
+      if modern_controls?
+        choices = [Widgets::Prompt::Choice.new(Placards::REFUSED_KEY, "Back")]
+        @placard.show_named application, Placards::REFUSED_HEADING,
+          Placards.open_elsewhere(name), choices, Placards::REFUSED_KEY,
+          footer: "f choose · Esc=Back"
+      else
+        @placard.show application, Placards::REFUSED_HEADING,
+          Placards.open_elsewhere(name), Placards::REFUSED_KEY.to_s,
           default: Placards::REFUSED_KEY, footer: Placards::REFUSED_FOOTER
       end
     end
@@ -1100,6 +1166,7 @@ module Roguelike::Ui
 
       store.retire @game.player.name, @game.outcome
       @retired = true
+      release_lock
     rescue error : File::Error | IO::Error | ArgumentError
       @game.log.add "The game could not be saved: #{error.message}"
     end

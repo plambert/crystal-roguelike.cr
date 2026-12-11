@@ -213,6 +213,136 @@ Spectator.describe "how a run starts and ends" do
       expect(File.read where).to eq before
     end
 
+    describe "a character open in another window" do
+      # A run in another window that has carried *name* on from *store*.
+      def elsewhere(store : Roguelike::Save::Store, name : String = "Sparky") : Playing::Run
+        other = playing store: store
+        other.play.play_as name
+        raise "the other window did not take the lock" unless other.play.lock.try &.held?
+
+        other
+      end
+
+      it "says so on its row" do
+        store = Playing.store
+        kept store, "Sparky"
+        kept store, "Bolt"
+        other = elsewhere store
+
+        run = playing title: true, store: store
+        rows = run.menu.entries.map &.text
+
+        expect(rows.find(&.starts_with? "Sparky").to_s).to end_with Placards::OPEN_ELSEWHERE_MARK
+        expect(rows.find(&.starts_with? "Bolt").to_s).to start_with "Bolt"
+        expect(rows.find(&.starts_with? "Bolt").to_s).not_to contain Placards::OPEN_ELSEWHERE_MARK
+      ensure
+        other.try &.play.release_lock
+      end
+
+      it "refuses to load it, and goes back to the title screen" do
+        store = Playing.store
+        kept store, "Sparky"
+        where = store.path "Sparky"
+        other = elsewhere store
+        before = File.read where
+
+        run = playing title: true, store: store
+        run.press run.menu.entries[1].key.to_s
+
+        expect(run.placard.showing?).to be_true
+        expect(run.placard.heading).to eq Placards::REFUSED_HEADING
+        expect(run.placard.lines.first).to eq "Sparky is already open in another window."
+        expect(run.game.player.name).not_to eq "Sparky"
+        expect(File.read where).to eq before
+
+        run.press Placards::REFUSED_KEY.to_s
+
+        expect(run.placard.showing?).to be_false
+        expect(run.menu.showing?).to be_true
+      ensure
+        other.try &.play.release_lock
+      end
+
+      it "refuses its name at the name question" do
+        store = Playing.store
+        kept store, "Sparky"
+        other = elsewhere store
+
+        run = playing title: true, store: store
+        run.press Placards::NEW_KEY.to_s
+        run.type "Sparky"
+        run.press "Enter"
+
+        expect(run.placard.showing?).to be_true
+        expect(run.placard.lines.first).to contain "already open in another window"
+      ensure
+        other.try &.play.release_lock
+      end
+
+      it "refuses it from the command line" do
+        store = Playing.store
+        kept store, "Sparky"
+        other = elsewhere store
+
+        run = playing store: store
+        run.play.play_as "Sparky"
+
+        expect(run.placard.showing?).to be_true
+        expect(run.game.player.name).not_to eq "Sparky"
+        expect(run.play.lock).to be_nil
+      ensure
+        other.try &.play.release_lock
+      end
+
+      it "loads it once the other window lets it go" do
+        store = Playing.store
+        kept store, "Sparky"
+        other = elsewhere store
+        other.play.release_lock
+
+        run = playing title: true, store: store
+        run.press run.menu.entries[1].key.to_s
+
+        expect(run.placard.showing?).to be_false
+        expect(run.game.player.name).to eq "Sparky"
+        expect(run.play.lock.try &.held?).to be_true
+      ensure
+        run.try &.play.release_lock
+      end
+
+      # Two new characters with different names do not get in each other's way.
+      it "starts a new character under another name" do
+        store = Playing.store
+        other = elsewhere store, "Sparky"
+
+        run = playing title: true, store: store
+        run.press Placards::NEW_KEY.to_s
+        run.type "Bolt"
+        run.press "Enter"
+
+        expect(run.placard.showing?).to be_false
+        expect(run.game.player.name).to eq "Bolt"
+        expect(store.holds? "Bolt").to be_true
+      ensure
+        other.try &.play.release_lock
+        run.try &.play.release_lock
+      end
+
+      # A new character holds its lock from the moment its save first exists.
+      it "keeps a second window off a new character" do
+        store = Playing.store
+        other = elsewhere store, "Sparky"
+        expect(store.holds? "Sparky").to be_true
+
+        run = playing store: store
+        run.play.play_as "Sparky"
+
+        expect(run.placard.showing?).to be_true
+      ensure
+        other.try &.play.release_lock
+      end
+    end
+
     it "leaves on Escape" do
       run = playing title: true
 

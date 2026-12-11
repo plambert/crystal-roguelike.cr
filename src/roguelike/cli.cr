@@ -307,24 +307,27 @@ module Roguelike
     private def listed : Nil
       store = Save::Store.default
 
-      print_held store.directory, store.characters, "nobody is playing"
+      print_held store.directory, store.characters, "nobody is playing", store
       puts
       print_held store.deaths, store.died, "nobody has died"
       puts
       print_held store.wins, store.won, "nobody has come out alive"
     end
 
-    # Prints *held*, under the directory it came out of.
+    # Prints *held*, under the directory it came out of. A character that
+    # another window has open in *store* says so.
     private def print_held(where : Path, held : Array(Save::Header),
-                           empty : String) : Nil
+                           empty : String, store : Save::Store? = nil) : Nil
       puts where
       return puts empty if held.empty?
 
       held.each do |one|
+        open = store.try(&.open_elsewhere? one.name) || false
         puts "#{one.name}\t#{Save.slug one.name}\tlevel #{one.level}" \
              "\tturn #{one.turn}\t#{one.outcome.to_s.downcase}\t#{one.saved}" \
              "#{"\tdisqualified" if one.disqualified?}" \
-             "#{"\tcannot be loaded by this version" unless one.loadable?}"
+             "#{"\tcannot be loaded by this version" unless one.loadable?}" \
+             "#{"\topen in another window" if open}"
       end
     end
 

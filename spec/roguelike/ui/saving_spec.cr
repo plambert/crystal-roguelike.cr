@@ -255,6 +255,25 @@ Spectator.describe "when a run is written to the store" do
       expect(store.won).to be_empty
     end
 
+    # The name is free, so another window may start a character under it
+    # while this one still shows how the run ended.
+    it "gives up the lock on the character" do
+      store = Playing.store
+      run = playing store, map: FIGHT, hit_points: hp(1)
+      run.play.play_as "Sparky"
+      expect(store.open_elsewhere? "Sparky").to be_true
+
+      SWINGS.times do
+        break if run.game.over?
+
+        run.press "k"
+      end
+
+      expect(run.game.outcome.died?).to be_true
+      expect(run.play.lock).to be_nil
+      expect(store.open_elsewhere? "Sparky").to be_false
+    end
+
     it "leaves the name free for somebody new" do
       store = Playing.store
       run = playing store

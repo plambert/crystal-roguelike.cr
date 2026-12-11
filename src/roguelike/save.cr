@@ -262,6 +262,7 @@ module Roguelike
       SAVES  = "saves"
       DEATHS = "deaths"
       WINS   = "wins"
+      LOCKS  = "locks"
 
       def initialize(@directory : Path, @deaths : Path, @wins : Path)
       end
@@ -301,6 +302,30 @@ module Roguelike
         raise ArgumentError.new "#{name.inspect} makes no file name" if slug.empty?
 
         @directory / "#{slug}#{EXTENSION}"
+      end
+
+      # The file a process locks while it plays the character called *name*.
+      # See `Lock`.
+      #
+      # Two names that make one save file make one lock file as well.
+      def lock_path(name : String) : Path
+        slug = Save.slug name
+        raise ArgumentError.new "#{name.inspect} makes no file name" if slug.empty?
+
+        root / LOCKS / "#{slug}.lock"
+      end
+
+      # Takes the lock on the character called *name*. Answers `nil` when
+      # another window has that character open.
+      def lock(name : String) : Lock?
+        Lock.take lock_path(name)
+      end
+
+      # Whether another window has the character called *name* open.
+      def open_elsewhere?(name : String) : Bool
+        Lock.held? lock_path(name)
+      rescue ArgumentError
+        false
       end
 
       # Whether there is a file for *name*.

@@ -96,10 +96,24 @@ module Roguelike::Ui
     end
 
     # What one saved character's row says.
-    def self.saved_row(held : Save::Header) : String
+    def self.saved_row(held : Save::Header, open : Bool = false) : String
       return "#{held.name} — saved by #{held.version}, cannot be loaded by this version" unless held.loadable?
 
-      "#{held.name} — #{standing held}#{DISQUALIFIED_MARK if held.disqualified?}"
+      "#{held.name} — #{standing held}#{DISQUALIFIED_MARK if held.disqualified?}" \
+      "#{OPEN_ELSEWHERE_MARK if open}"
+    end
+
+    # What a saved character's row ends with when another window has that
+    # character open.
+    OPEN_ELSEWHERE_MARK = " — open in another window"
+
+    # What the page says about *name* when another window has it open.
+    def self.open_elsewhere(name : String) : Array(String)
+      [
+        "#{name} is already open in another window.",
+        "",
+        "Quit the game in that window first, then load #{name} here.",
+      ]
     end
 
     # What a saved character's row ends with when the run was carried on

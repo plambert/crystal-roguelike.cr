@@ -28,6 +28,11 @@ and a tag of the form `vX.Y.Z` builds and publishes a release.
 * Uploaded runs carry the player's settings from the options screen, except the tester name, plus
   the theme and the terminal size. A theme the player named is sent as "custom". The question
   that asks whether to send runs says so.
+* A saved game can be open in only one window at a time. Loading it in a second window, from the
+  title screen or with `--character`, says "Sparky is already open in another window." and goes
+  back to the title screen. The title screen and `--saves` mark a game that is open elsewhere. A
+  game that crashed or was killed does not stay locked. The replay commands still read the replay
+  of a game that is open.
 
 ### Changed
 
